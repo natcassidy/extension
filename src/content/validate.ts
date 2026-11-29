@@ -1,6 +1,7 @@
 // Shared content validation, used by the CLI validator and the unit tests.
 import {
   cardFileSchema,
+  examFileSchema,
   linesFileSchema,
   rulesSchema,
   skillsFileSchema,
@@ -29,6 +30,7 @@ export function validateContent(input: {
   skills: unknown;
   traits?: unknown;
   lines?: unknown;
+  exam?: unknown;
 }): ValidationResult {
   const errors: string[] = [];
   const cards: Card[] = [];
@@ -61,6 +63,26 @@ export function validateContent(input: {
   } else {
     const ids = skills.data.skills.map((s) => s.id).sort();
     if (ids.join() !== [...SKILLS].sort().join()) errors.push('skills.json must list each skill exactly once');
+  }
+
+  if (input.exam !== undefined) {
+    const exam = examFileSchema.safeParse(input.exam);
+    if (!exam.success) for (const issue of exam.error.issues) errors.push(`exam.json: ${issue.path.join('.')}: ${issue.message}`);
+  }
+
+  const prompts = new Map<string, string>();
+  for (const c of cards) {
+    const key = `${c.prompt}\u0000${c.code?.text ?? ''}\u0000${c.speak?.text ?? ''}`;
+    if (prompts.has(key)) errors.push(`cards "${prompts.get(key)}" and "${c.id}" ask the same thing`);
+    prompts.set(key, c.id);
+  }
+
+  // The French track opens with a placement: at least two cards per level.
+  if (cards.some((c) => c.skill === 'french')) {
+    for (const level of ['a2', 'b1', 'b2']) {
+      const n = cards.filter((c) => c.skill === 'french' && c.tags.includes('placement') && c.tags.includes(`cefr:${level}`)).length;
+      if (n < 2) errors.push(`French placement needs at least 2 cards tagged cefr:${level} and placement (has ${n})`);
+    }
   }
 
   if (input.traits !== undefined) errors.push(...validateTraits(input.traits));

@@ -23,6 +23,11 @@ export function card(id: string, skill: Card['skill'], difficulty: number): Card
 }
 
 let nextId = 1;
+/** A card with a given size in seconds (and kind-appropriate fields). */
+export function sized(id: string, skill: Card['skill'], difficulty: number, seconds: number): Card {
+  return { ...card(id, skill, difficulty), seconds };
+}
+
 export function answered(c: Card, correct: boolean, ts: number): PipEvent {
   return { id: nextId++, v: 1, ts, type: 'card_answered', cardId: c.id, skill: c.skill, difficulty: c.difficulty, correct, choice: correct ? 0 : 1, ms: 3000 };
 }

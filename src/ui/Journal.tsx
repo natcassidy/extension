@@ -148,7 +148,7 @@ function TraitEntry({ trait, state, bird, earned, waiting }: { trait: Trait; sta
             <>
               <p class="muted">
                 {how}
-                {trait.skill === 'research' && progress.kind === 'food' ? ' (research quests arrive in a later update)' : ''}
+                {trait.skill === 'research' && progress.kind === 'food' ? ' (from research quests: see RESEARCH)' : ''}
               </p>
               <span class="bar" role="meter" aria-valuemin={0} aria-valuemax={progress.need} aria-valuenow={Math.min(progress.have, progress.need)} aria-label={`${trait.name} progress`}>
                 <span style={{ width: `${Math.min(100, (progress.have / progress.need) * 100)}%` }} />

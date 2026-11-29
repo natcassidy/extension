@@ -1,0 +1,746 @@
+{
+  "cards": [
+    {
+      "id": "math-live-sum-multiples",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 1,
+      "seconds": 120,
+      "prompt": "Live code: return the sum of all numbers below n that are multiples of 3 or 5.",
+      "js": {
+        "name": "sumMultiples",
+        "starter": "function sumMultiples(n) {\n  // your code here\n}\n",
+        "solution": "function sumMultiples(n) {\n  let s = 0;\n  for (let i = 1; i < n; i++) if (i % 3 === 0 || i % 5 === 0) s += i;\n  return s;\n}",
+        "tests": [
+          {
+            "args": [
+              10
+            ],
+            "expected": 23
+          },
+          {
+            "args": [
+              1
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              16
+            ],
+            "expected": 60
+          },
+          {
+            "args": [
+              1000
+            ],
+            "expected": 233168
+          }
+        ]
+      },
+      "explanation": "Loop and test i % 3 and i % 5. For big n, inclusion-exclusion with triangular numbers does it in O(1).",
+      "food": "pie",
+      "tags": [
+        "live",
+        "modulo"
+      ],
+      "source": {
+        "title": "Wikipedia: Inclusion-exclusion principle",
+        "url": "https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle"
+      }
+    },
+    {
+      "id": "math-live-gcd",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live code: return the greatest common divisor of two non-negative integers (gcd(0, 0) = 0).",
+      "js": {
+        "name": "gcd",
+        "starter": "function gcd(a, b) {\n  // your code here\n}\n",
+        "solution": "function gcd(a, b) {\n  while (b !== 0) [a, b] = [b, a % b];\n  return a;\n}",
+        "tests": [
+          {
+            "args": [
+              12,
+              18
+            ],
+            "expected": 6
+          },
+          {
+            "args": [
+              17,
+              5
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              0,
+              9
+            ],
+            "expected": 9
+          },
+          {
+            "args": [
+              270,
+              192
+            ],
+            "expected": 6
+          },
+          {
+            "args": [
+              0,
+              0
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "explanation": "Euclid: gcd(a, b) = gcd(b, a mod b) until b is 0. It takes O(log min(a, b)) steps.",
+      "food": "pie",
+      "tags": [
+        "live",
+        "gcd",
+        "number-theory"
+      ],
+      "source": {
+        "title": "Wikipedia: Euclidean algorithm",
+        "url": "https://en.wikipedia.org/wiki/Euclidean_algorithm"
+      }
+    },
+    {
+      "id": "math-live-lcm",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live code: return the least common multiple of two positive integers.",
+      "js": {
+        "name": "lcm",
+        "starter": "function lcm(a, b) {\n  // your code here\n}\n",
+        "solution": "function lcm(a, b) {\n  const gcd = (x, y) => (y === 0 ? x : gcd(y, x % y));\n  return (a / gcd(a, b)) * b;\n}",
+        "tests": [
+          {
+            "args": [
+              4,
+              6
+            ],
+            "expected": 12
+          },
+          {
+            "args": [
+              21,
+              6
+            ],
+            "expected": 42
+          },
+          {
+            "args": [
+              7,
+              13
+            ],
+            "expected": 91
+          },
+          {
+            "args": [
+              12,
+              12
+            ],
+            "expected": 12
+          }
+        ]
+      },
+      "explanation": "lcm(a, b) = a / gcd(a, b) * b. Dividing first keeps the intermediate value small.",
+      "food": "pie",
+      "tags": [
+        "live",
+        "gcd",
+        "number-theory"
+      ],
+      "source": {
+        "title": "Wikipedia: Least common multiple",
+        "url": "https://en.wikipedia.org/wiki/Least_common_multiple"
+      }
+    },
+    {
+      "id": "math-live-is-prime",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live code: return true if n is prime, false otherwise (n is a whole number from 0 up).",
+      "js": {
+        "name": "isPrime",
+        "starter": "function isPrime(n) {\n  // your code here\n}\n",
+        "solution": "function isPrime(n) {\n  if (n < 2) return false;\n  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;\n  return true;\n}",
+        "tests": [
+          {
+            "args": [
+              0
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              1
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              2
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              9
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              97
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              7919
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              7917
+            ],
+            "expected": false
+          }
+        ]
+      },
+      "explanation": "Trial division only needs divisors up to √n: if n = a × b, one factor is at most √n.",
+      "food": "pie",
+      "tags": [
+        "live",
+        "primes"
+      ],
+      "source": {
+        "title": "Wikipedia: Primality test",
+        "url": "https://en.wikipedia.org/wiki/Primality_test"
+      }
+    },
+    {
+      "id": "math-live-count-primes",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 3,
+      "seconds": 300,
+      "prompt": "Live code: count the primes strictly less than n (like LeetCode 204). Aim for a sieve.",
+      "js": {
+        "name": "countPrimes",
+        "starter": "function countPrimes(n) {\n  // your code here\n}\n",
+        "solution": "function countPrimes(n) {\n  if (n < 3) return 0;\n  const sieve = new Uint8Array(n).fill(1);\n  sieve[0] = sieve[1] = 0;\n  for (let i = 2; i * i < n; i++)\n    if (sieve[i]) for (let j = i * i; j < n; j += i) sieve[j] = 0;\n  return sieve.reduce((a, b) => a + b, 0);\n}",
+        "tests": [
+          {
+            "args": [
+              10
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              0
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              2
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              3
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              100
+            ],
+            "expected": 25
+          },
+          {
+            "args": [
+              100000
+            ],
+            "expected": 9592
+          }
+        ]
+      },
+      "explanation": "The Sieve of Eratosthenes crosses out multiples of each prime from i² upward: O(n log log n).",
+      "food": "pie",
+      "tags": [
+        "live",
+        "primes",
+        "sieve"
+      ],
+      "source": {
+        "title": "Wikipedia: Sieve of Eratosthenes",
+        "url": "https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes"
+      }
+    },
+    {
+      "id": "math-live-power-of-two",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live code: return true if n is a power of two (1, 2, 4, 8, …). Try a bit trick.",
+      "js": {
+        "name": "isPowerOfTwo",
+        "starter": "function isPowerOfTwo(n) {\n  // your code here\n}\n",
+        "solution": "function isPowerOfTwo(n) {\n  return n > 0 && (n & (n - 1)) === 0;\n}",
+        "tests": [
+          {
+            "args": [
+              1
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              16
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              18
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              0
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              1024
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              -8
+            ],
+            "expected": false
+          }
+        ]
+      },
+      "explanation": "A power of two has one set bit. n & (n - 1) clears the lowest set bit, leaving 0 only for powers of two.",
+      "food": "pie",
+      "tags": [
+        "live",
+        "bit-tricks"
+      ],
+      "source": {
+        "title": "Wikipedia: Power of two",
+        "url": "https://en.wikipedia.org/wiki/Power_of_two"
+      }
+    },
+    {
+      "id": "math-live-count-bits",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live code: return how many 1 bits are in the binary form of a non-negative integer.",
+      "js": {
+        "name": "countBits",
+        "starter": "function countBits(n) {\n  // your code here\n}\n",
+        "solution": "function countBits(n) {\n  let c = 0;\n  while (n > 0) {\n    n &= n - 1;\n    c++;\n  }\n  return c;\n}",
+        "tests": [
+          {
+            "args": [
+              0
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              1
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              11
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              255
+            ],
+            "expected": 8
+          },
+          {
+            "args": [
+              1024
+            ],
+            "expected": 1
+          }
+        ]
+      },
+      "explanation": "Repeatedly clearing the lowest set bit with n &= n - 1 loops once per 1 bit (Kernighan's trick).",
+      "food": "pie",
+      "tags": [
+        "live",
+        "bit-tricks"
+      ],
+      "source": {
+        "title": "Wikipedia: Hamming weight",
+        "url": "https://en.wikipedia.org/wiki/Hamming_weight"
+      }
+    },
+    {
+      "id": "math-live-n-choose-k",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live code: return n choose k (ways to pick k of n, order not mattering). Results stay below 2^53.",
+      "js": {
+        "name": "choose",
+        "starter": "function choose(n, k) {\n  // your code here\n}\n",
+        "solution": "function choose(n, k) {\n  if (k < 0 || k > n) return 0;\n  k = Math.min(k, n - k);\n  let r = 1;\n  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;\n  return Math.round(r);\n}",
+        "tests": [
+          {
+            "args": [
+              5,
+              2
+            ],
+            "expected": 10
+          },
+          {
+            "args": [
+              10,
+              0
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              10,
+              10
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              52,
+              5
+            ],
+            "expected": 2598960
+          },
+          {
+            "args": [
+              4,
+              7
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              30,
+              15
+            ],
+            "expected": 155117520
+          }
+        ]
+      },
+      "explanation": "Multiply then divide step by step: each partial product is itself a binomial coefficient, so it stays whole.",
+      "food": "pie",
+      "tags": [
+        "live",
+        "combinatorics"
+      ],
+      "source": {
+        "title": "Wikipedia: Binomial coefficient",
+        "url": "https://en.wikipedia.org/wiki/Binomial_coefficient"
+      }
+    },
+    {
+      "id": "math-live-mod-pow",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 4,
+      "seconds": 300,
+      "prompt": "Live code: return (base ** exp) % mod using fast exponentiation. mod is at most 1,000,000; exp can be huge.",
+      "js": {
+        "name": "modPow",
+        "starter": "function modPow(base, exp, mod) {\n  // your code here\n}\n",
+        "solution": "function modPow(base, exp, mod) {\n  let result = 1 % mod;\n  base %= mod;\n  while (exp > 0) {\n    if (exp % 2 === 1) result = (result * base) % mod;\n    base = (base * base) % mod;\n    exp = Math.floor(exp / 2);\n  }\n  return result;\n}",
+        "tests": [
+          {
+            "args": [
+              2,
+              10,
+              1000
+            ],
+            "expected": 24
+          },
+          {
+            "args": [
+              3,
+              0,
+              7
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              3,
+              200,
+              13
+            ],
+            "expected": 9
+          },
+          {
+            "args": [
+              7,
+              1000000000,
+              999983
+            ],
+            "expected": 175380
+          },
+          {
+            "args": [
+              5,
+              3,
+              1
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "explanation": "Square the base and halve the exponent each step: O(log exp) multiplications, reducing mod m each time to keep numbers small.",
+      "food": "pie",
+      "tags": [
+        "live",
+        "modular-arithmetic",
+        "fast-power"
+      ],
+      "source": {
+        "title": "Wikipedia: Modular exponentiation",
+        "url": "https://en.wikipedia.org/wiki/Modular_exponentiation"
+      }
+    },
+    {
+      "id": "math-live-fib-mod",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live code: return the nth Fibonacci number modulo 1,000,000,007 (fib(0) = 0, fib(1) = 1).",
+      "js": {
+        "name": "fibMod",
+        "starter": "function fibMod(n) {\n  // your code here\n}\n",
+        "solution": "function fibMod(n) {\n  const M = 1000000007;\n  let a = 0, b = 1;\n  for (let i = 0; i < n; i++) [a, b] = [b, (a + b) % M];\n  return a;\n}",
+        "tests": [
+          {
+            "args": [
+              0
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              1
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              10
+            ],
+            "expected": 55
+          },
+          {
+            "args": [
+              50
+            ],
+            "expected": 586268941
+          },
+          {
+            "args": [
+              1000
+            ],
+            "expected": 517691607
+          }
+        ]
+      },
+      "explanation": "Keep only the last two values and reduce each sum mod 1e9+7, so numbers never pass 2^31.",
+      "food": "pie",
+      "tags": [
+        "live",
+        "modular-arithmetic",
+        "dp"
+      ],
+      "source": {
+        "title": "Wikipedia: Fibonacci sequence",
+        "url": "https://en.wikipedia.org/wiki/Fibonacci_sequence"
+      }
+    },
+    {
+      "id": "math-live-reverse-int",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live code: reverse the digits of an integer, keeping its sign (reverse(-120) = -21).",
+      "js": {
+        "name": "reverse",
+        "starter": "function reverse(n) {\n  // your code here\n}\n",
+        "solution": "function reverse(n) {\n  const r = Number(String(Math.abs(n)).split('').reverse().join(''));\n  return n < 0 ? -r : r;\n}",
+        "tests": [
+          {
+            "args": [
+              123
+            ],
+            "expected": 321
+          },
+          {
+            "args": [
+              -120
+            ],
+            "expected": -21
+          },
+          {
+            "args": [
+              0
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              5
+            ],
+            "expected": 5
+          },
+          {
+            "args": [
+              1000
+            ],
+            "expected": 1
+          }
+        ]
+      },
+      "explanation": "Work on the absolute value, reverse its digits (as a string or with % 10), then restore the sign. Leading zeros drop off.",
+      "food": "pie",
+      "tags": [
+        "live",
+        "digits"
+      ],
+      "source": {
+        "title": "Wikipedia: Digit reversal",
+        "url": "https://en.wikipedia.org/wiki/Palindromic_number"
+      }
+    },
+    {
+      "id": "math-live-percentile",
+      "skill": "math",
+      "type": "js_function",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live code: the p-th percentile of an unsorted array by the nearest-rank method: the value at rank ceil(p/100 × n).",
+      "js": {
+        "name": "percentile",
+        "starter": "function percentile(values, p) {\n  // your code here\n}\n",
+        "solution": "function percentile(values, p) {\n  const s = [...values].sort((a, b) => a - b);\n  const rank = Math.max(1, Math.ceil((p / 100) * s.length));\n  return s[rank - 1];\n}",
+        "tests": [
+          {
+            "args": [
+              [
+                15,
+                20,
+                35,
+                40,
+                50
+              ],
+              30
+            ],
+            "expected": 20
+          },
+          {
+            "args": [
+              [
+                15,
+                20,
+                35,
+                40,
+                50
+              ],
+              40
+            ],
+            "expected": 20
+          },
+          {
+            "args": [
+              [
+                15,
+                20,
+                35,
+                40,
+                50
+              ],
+              50
+            ],
+            "expected": 35
+          },
+          {
+            "args": [
+              [
+                15,
+                20,
+                35,
+                40,
+                50
+              ],
+              100
+            ],
+            "expected": 50
+          },
+          {
+            "args": [
+              [
+                3,
+                1,
+                2
+              ],
+              0
+            ],
+            "expected": 1
+          }
+        ]
+      },
+      "explanation": "Sort first (numerically: JavaScript sorts strings by default), then take the value at rank ⌈p/100 · n⌉, counting from 1.",
+      "food": "pie",
+      "tags": [
+        "live",
+        "statistics",
+        "percentiles"
+      ],
+      "source": {
+        "title": "Wikipedia: Percentile (nearest-rank method)",
+        "url": "https://en.wikipedia.org/wiki/Percentile"
+      }
+    }
+  ]
+}

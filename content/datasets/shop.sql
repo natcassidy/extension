@@ -1,0 +1,230 @@
+-- Pip's e-commerce dataset for SQL interview practice. Small on purpose:
+-- every table fits on one screen. Dates are ISO-8601 text (SQLite has no
+-- DATE type). Made-up data; any resemblance to real shops is chance.
+
+CREATE TABLE customers (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  city TEXT NOT NULL,
+  country TEXT NOT NULL,
+  signup_date TEXT NOT NULL
+);
+CREATE TABLE categories (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL
+);
+CREATE TABLE products (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  category_id INTEGER NOT NULL REFERENCES categories(id),
+  price REAL NOT NULL
+);
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers(id),
+  order_date TEXT NOT NULL,
+  status TEXT NOT NULL -- delivered, shipped, cancelled, returned
+);
+CREATE TABLE order_items (
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  product_id INTEGER NOT NULL REFERENCES products(id),
+  quantity INTEGER NOT NULL,
+  unit_price REAL NOT NULL,
+  PRIMARY KEY (order_id, product_id)
+);
+CREATE TABLE logins (
+  customer_id INTEGER NOT NULL REFERENCES customers(id),
+  login_date TEXT NOT NULL
+);
+CREATE TABLE signups (
+  id INTEGER PRIMARY KEY,
+  email TEXT NOT NULL,
+  source TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE employees (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  department TEXT NOT NULL,
+  salary INTEGER NOT NULL,
+  manager_id INTEGER REFERENCES employees(id)
+);
+
+INSERT INTO customers VALUES
+  (1, 'Ada Moreau', 'ada@example.com', 'Lyon', 'France', '2025-11-03'),
+  (2, 'Ben Okafor', 'ben@example.com', 'Leeds', 'UK', '2025-11-20'),
+  (3, 'Chloé Martin', 'chloe@example.com', 'Paris', 'France', '2025-12-01'),
+  (4, 'Dev Patel', 'dev@example.com', 'Toronto', 'Canada', '2025-12-15'),
+  (5, 'Elena Rossi', 'elena@example.com', 'Milan', 'Italy', '2026-01-04'),
+  (6, 'Farid Haddad', 'farid@example.com', 'Montreal', 'Canada', '2026-01-10'),
+  (7, 'Grace Kim', 'grace@example.com', 'Leeds', 'UK', '2026-01-22'),
+  (8, 'Hugo Silva', 'hugo@example.com', 'Lisbon', 'Portugal', '2026-02-02'),
+  (9, 'Iris Novak', 'iris@example.com', 'Paris', 'France', '2026-02-14'),
+  (10, 'Jonas Berg', 'jonas@example.com', 'Oslo', 'Norway', '2026-03-01'),
+  (11, 'Keiko Ito', 'keiko@example.com', 'Toronto', 'Canada', '2026-03-18'),
+  (12, 'Liam Byrne', 'liam@example.com', 'Dublin', 'Ireland', '2026-04-05');
+INSERT INTO categories VALUES
+  (1, 'Books'),
+  (2, 'Coffee'),
+  (3, 'Games'),
+  (4, 'Stationery'),
+  (5, 'Audio');
+INSERT INTO products VALUES
+  (1, 'SQL Pocket Guide', 1, 24.0),
+  (2, 'Learning Java', 1, 39.5),
+  (3, 'French Short Stories', 1, 12.0),
+  (4, 'House Blend 1kg', 2, 18.0),
+  (5, 'Espresso Beans 500g', 2, 11.5),
+  (6, 'Pour-over Kit', 2, 32.0),
+  (7, 'Pixel Puzzle Box', 3, 27.0),
+  (8, 'Card Game: Cloud Clash', 3, 15.0),
+  (9, 'Dot Grid Notebook', 4, 8.5),
+  (10, 'Fountain Pen', 4, 45.0),
+  (11, 'Sticky Tabs', 4, 3.0),
+  (12, 'Wireless Earbuds', 5, 79.0),
+  (13, 'Desk Speaker', 5, 55.0),
+  (14, 'Vinyl Cleaning Kit', 5, 19.0);
+INSERT INTO orders VALUES
+  (1, 1, '2026-01-05', 'delivered'),
+  (2, 2, '2026-01-07', 'delivered'),
+  (3, 3, '2026-01-12', 'delivered'),
+  (4, 1, '2026-01-20', 'returned'),
+  (5, 4, '2026-01-28', 'delivered'),
+  (6, 5, '2026-02-02', 'delivered'),
+  (7, 2, '2026-02-09', 'cancelled'),
+  (8, 6, '2026-02-11', 'delivered'),
+  (9, 7, '2026-02-15', 'delivered'),
+  (10, 3, '2026-02-21', 'delivered'),
+  (11, 1, '2026-02-27', 'delivered'),
+  (12, 8, '2026-03-03', 'delivered'),
+  (13, 9, '2026-03-08', 'delivered'),
+  (14, 4, '2026-03-10', 'returned'),
+  (15, 5, '2026-03-14', 'delivered'),
+  (16, 10, '2026-03-19', 'delivered'),
+  (17, 2, '2026-03-25', 'delivered'),
+  (18, 6, '2026-03-30', 'cancelled'),
+  (19, 11, '2026-04-02', 'delivered'),
+  (20, 1, '2026-04-06', 'delivered'),
+  (21, 3, '2026-04-11', 'delivered'),
+  (22, 7, '2026-04-17', 'delivered'),
+  (23, 9, '2026-04-22', 'shipped'),
+  (24, 4, '2026-04-29', 'delivered'),
+  (25, 8, '2026-05-03', 'delivered'),
+  (26, 2, '2026-05-09', 'delivered'),
+  (27, 10, '2026-05-15', 'delivered'),
+  (28, 5, '2026-05-21', 'shipped'),
+  (29, 11, '2026-05-28', 'delivered'),
+  (30, 1, '2026-06-02', 'shipped');
+INSERT INTO order_items VALUES
+  (1, 3, 3, 12.0),
+  (1, 7, 1, 27.0),
+  (2, 13, 2, 55.0),
+  (3, 6, 2, 32.0),
+  (4, 9, 1, 8.5),
+  (5, 2, 2, 39.5),
+  (6, 2, 1, 39.5),
+  (6, 4, 2, 18.0),
+  (7, 1, 1, 24.0),
+  (7, 10, 1, 45.0),
+  (8, 1, 2, 24.0),
+  (8, 10, 1, 45.0),
+  (8, 13, 1, 55.0),
+  (9, 9, 1, 8.5),
+  (10, 3, 2, 12.0),
+  (10, 7, 1, 27.0),
+  (11, 5, 1, 11.5),
+  (11, 9, 1, 8.5),
+  (11, 11, 2, 3.0),
+  (12, 4, 1, 18.0),
+  (12, 6, 2, 32.0),
+  (12, 11, 3, 3.0),
+  (13, 10, 1, 45.0),
+  (14, 4, 2, 18.0),
+  (14, 8, 2, 15.0),
+  (14, 11, 1, 3.0),
+  (15, 8, 1, 15.0),
+  (15, 10, 1, 45.0),
+  (16, 13, 1, 55.0),
+  (17, 2, 2, 39.5),
+  (18, 8, 1, 15.0),
+  (18, 9, 3, 8.5),
+  (19, 5, 1, 11.5),
+  (19, 10, 1, 45.0),
+  (20, 3, 1, 12.0),
+  (20, 6, 2, 32.0),
+  (20, 7, 2, 27.0),
+  (21, 11, 1, 3.0),
+  (22, 6, 1, 32.0),
+  (22, 10, 3, 45.0),
+  (22, 13, 1, 55.0),
+  (23, 8, 1, 15.0),
+  (23, 10, 1, 45.0),
+  (23, 13, 1, 55.0),
+  (24, 11, 1, 3.0),
+  (24, 12, 1, 79.0),
+  (25, 10, 3, 45.0),
+  (25, 11, 2, 3.0),
+  (26, 7, 3, 27.0),
+  (26, 12, 1, 79.0),
+  (27, 8, 1, 15.0),
+  (28, 10, 1, 45.0),
+  (29, 1, 1, 24.0),
+  (29, 4, 1, 18.0),
+  (30, 7, 2, 27.0);
+INSERT INTO logins VALUES
+  (1, '2026-03-01'),
+  (1, '2026-03-02'),
+  (1, '2026-03-03'),
+  (1, '2026-03-04'),
+  (1, '2026-03-06'),
+  (1, '2026-03-07'),
+  (1, '2026-03-08'),
+  (1, '2026-03-09'),
+  (1, '2026-03-10'),
+  (2, '2026-03-02'),
+  (2, '2026-03-03'),
+  (2, '2026-03-04'),
+  (2, '2026-03-05'),
+  (3, '2026-03-01'),
+  (3, '2026-03-02'),
+  (3, '2026-03-03'),
+  (3, '2026-03-05'),
+  (3, '2026-03-06'),
+  (3, '2026-03-07'),
+  (3, '2026-03-09'),
+  (3, '2026-03-10'),
+  (3, '2026-03-11'),
+  (3, '2026-03-12'),
+  (7, '2026-03-05'),
+  (7, '2026-03-06'),
+  (7, '2026-03-07'),
+  (7, '2026-03-08'),
+  (7, '2026-03-09'),
+  (7, '2026-03-10'),
+  (9, '2026-03-10'),
+  (9, '2026-03-11');
+INSERT INTO signups VALUES
+  (1, 'ada@example.com', 'newsletter', '2025-11-01 09:12'),
+  (2, 'ben@example.com', 'ad', '2025-11-19 18:40'),
+  (3, 'ada@example.com', 'ad', '2025-11-02 21:05'),
+  (4, 'chloe@example.com', 'friend', '2025-11-30 10:00'),
+  (5, 'dev@example.com', 'newsletter', '2025-12-14 08:30'),
+  (6, 'ben@example.com', 'newsletter', '2025-11-25 07:55'),
+  (7, 'elena@example.com', 'ad', '2026-01-03 12:20'),
+  (8, 'chloe@example.com', 'ad', '2025-12-02 16:45'),
+  (9, 'farid@example.com', 'friend', '2026-01-09 19:10'),
+  (10, 'grace@example.com', 'newsletter', '2026-01-21 11:11'),
+  (11, 'ada@example.com', 'friend', '2025-11-05 14:00'),
+  (12, 'hugo@example.com', 'ad', '2026-02-01 09:09');
+INSERT INTO employees VALUES
+  (1, 'Rosa Diaz', 'Engineering', 185000, NULL),
+  (2, 'Sam Lee', 'Engineering', 142000, 1),
+  (3, 'Tara Singh', 'Engineering', 142000, 1),
+  (4, 'Umar Aziz', 'Engineering', 118000, 2),
+  (5, 'Vera Lind', 'Data', 131000, 1),
+  (6, 'Wes Park', 'Data', 109000, 5),
+  (7, 'Xia Chen', 'Data', 109000, 5),
+  (8, 'Yusuf Kaya', 'Sales', 98000, 1),
+  (9, 'Zoe Adams', 'Sales', 87000, 8),
+  (10, 'Aaron Fox', 'Sales', 91000, 8);

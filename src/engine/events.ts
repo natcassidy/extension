@@ -17,10 +17,14 @@ export interface CardAnsweredEvent extends EventBase {
   skill: Skill;
   difficulty: number;
   correct: boolean;
-  /** Index into the card's original (unshuffled) choices. */
+  /** Index into the card's original (unshuffled) choices; -1 for typed and live cards. */
   choice: number;
   /** Time from card shown to answer, in ms. */
   ms: number;
+  /** Live code cards: how many checks it took. */
+  attempts?: number;
+  /** True when the user asked to see the solution (counts as a miss). */
+  revealed?: boolean;
 }
 
 export interface CardSkippedEvent extends EventBase {
@@ -47,11 +51,76 @@ export interface StageReachedEvent extends EventBase {
   stage: Stage;
 }
 
-export type CardEvent = CardAnsweredEvent | CardSkippedEvent;
-export type PipEvent = CardEvent | TraitUnlockedEvent | StageReachedEvent;
+/** A longer card (or research quest) was offered after a win and the user said "not now". */
+export interface OfferDeclinedEvent extends EventBase {
+  type: 'offer_declined';
+  cardId: string;
+  skill: Skill;
+}
 
-export function isCardEvent(e: PipEvent): e is CardEvent {
-  return e.type === 'card_answered' || e.type === 'card_skipped';
+// ---------- Research quests ----------
+
+export interface ResearchVideoAddedEvent extends EventBase {
+  type: 'research_video_added';
+  videoId: string;
+  topic: string;
+}
+
+export interface ResearchQuestionAddedEvent extends EventBase {
+  type: 'research_question_added';
+  videoId: string;
+  questionId: string;
+  text: string;
+}
+
+/** The user finished a research quest: found a source, answered a question or logged a quote. */
+export interface ResearchLoggedEvent extends EventBase {
+  type: 'research_logged';
+  videoId: string;
+  questionId: string | null;
+  kind: 'source' | 'answer' | 'quote';
+  /** The answer, the quote, or a note about the source. */
+  text: string;
+  /** Where it came from: a title and (optionally) a link. */
+  title?: string;
+  url?: string;
+}
+
+/** The user marked a video as done (it leaves the quest rotation; its inbox is kept). */
+export interface ResearchVideoDoneEvent extends EventBase {
+  type: 'research_video_done';
+  videoId: string;
+}
+
+export type ResearchEvent = ResearchVideoAddedEvent | ResearchQuestionAddedEvent | ResearchLoggedEvent | ResearchVideoDoneEvent;
+export type CardEvent = CardAnsweredEvent | CardSkippedEvent | OfferDeclinedEvent;
+export type PipEvent = CardEvent | TraitUnlockedEvent | StageReachedEvent | ResearchEvent;
+
+/** Events that are something the user did with a card (they keep a session going). */
+export function isCardEvent(e: PipEvent): e is CardEvent | ResearchLoggedEvent {
+  return e.type === 'card_answered' || e.type === 'card_skipped' || e.type === 'offer_declined' || e.type === 'research_logged';
+}
+
+/** One rep: an answered card or a logged research quest. Research quests always count as a win. */
+export interface Rep {
+  ts: number;
+  cardId: string;
+  skill: Skill;
+  difficulty: number;
+  correct: boolean;
+}
+
+/** The rep in an event, if it is one. Research quests are worth a correct card of `researchDifficulty`. */
+export function repOf(e: PipEvent, researchDifficulty: number): Rep | null {
+  if (e.type === 'card_answered') return e;
+  if (e.type === 'research_logged') {
+    return { ts: e.ts, cardId: questCardId(e.videoId, e.questionId, e.kind), skill: 'research', difficulty: researchDifficulty, correct: true };
+  }
+  return null;
+}
+
+export function questCardId(videoId: string, questionId: string | null, kind: string): string {
+  return `research-${videoId}-${questionId ?? 'video'}-${kind}`;
 }
 export type PipEventInput = DistributiveOmit<PipEvent, 'id' | 'v' | 'ts'>;
 

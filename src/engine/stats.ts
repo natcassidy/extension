@@ -2,11 +2,12 @@
 // No side effects, no clock reads: callers pass `now`.
 import type { Food, Rules, Skill } from '../content/schema.ts';
 import { FOOD_FOR_SKILL, SKILLS } from '../content/constants.ts';
-import { isCardEvent, type PipEvent } from './events.ts';
+import { isCardEvent, repOf, type PipEvent } from './events.ts';
 
 export function xpForEvent(e: PipEvent, rules: Rules): number {
-  if (e.type !== 'card_answered') return 0;
-  return e.correct ? rules.xp.correctBase + rules.xp.correctPerDifficulty * e.difficulty : rules.xp.wrong;
+  const rep = repOf(e, rules.research.difficulty);
+  if (!rep) return 0;
+  return rep.correct ? rules.xp.correctBase + rules.xp.correctPerDifficulty * rep.difficulty : rules.xp.wrong;
 }
 
 export interface LevelInfo {
@@ -43,6 +44,15 @@ export interface SessionState {
   answered: number;
   /** Id of the most recent card, so a reset pool never repeats it back to back. */
   lastCardId: string | null;
+  /** Whether the most recent answer in this session was right (longer cards only follow a win). */
+  lastWasWin: boolean;
+  /** Cards answered since the last long card was shown or declined (or since the session began). */
+  sinceLong: number;
+}
+
+/** A fresh session: nothing seen, easy first card. */
+export function emptySession(rules: Rules): SessionState {
+  return { seen: new Set(), target: rules.warmup.start, combo: 0, answered: 0, lastCardId: null, lastWasWin: false, sinceLong: 0 };
 }
 
 /**
@@ -50,7 +60,12 @@ export interface SessionState {
  * rules.sessionGapMinutes, ending now. A longer gap starts a fresh session,
  * which restarts the warm-up ramp with an easy card.
  */
-export function sessionState(events: readonly PipEvent[], now: number, rules: Rules): SessionState {
+export function sessionState(
+  events: readonly PipEvent[],
+  now: number,
+  rules: Rules,
+  isLong: (cardId: string) => boolean = () => false,
+): SessionState {
   const gap = rules.sessionGapMinutes * 60_000;
   let start = events.length;
   let cursor = now;
@@ -63,21 +78,28 @@ export function sessionState(events: readonly PipEvent[], now: number, rules: Ru
   }
 
   const w = rules.warmup;
-  const state: SessionState = { seen: new Set(), target: w.start, combo: 0, answered: 0, lastCardId: null };
+  const state = emptySession(rules);
   for (let i = start; i < events.length; i++) {
     const e = events[i]!;
     if (!isCardEvent(e)) continue;
-    state.seen.add(e.cardId);
-    state.lastCardId = e.cardId;
-    if (e.type === 'card_answered') {
-      state.answered += 1;
-      if (e.correct) {
-        state.combo += 1;
-        state.target = Math.min(w.max, state.target + w.stepUpOnCorrect);
-      } else {
-        state.combo = 0;
-        state.target = Math.max(1, state.target - w.stepDownOnWrong);
-      }
+    const rep = repOf(e, rules.research.difficulty);
+    const id = rep?.cardId ?? (e as { cardId: string }).cardId;
+    state.seen.add(id);
+    state.lastCardId = id;
+    if (e.type === 'offer_declined') {
+      state.sinceLong = 0;
+      continue;
+    }
+    if (!rep) continue;
+    state.answered += 1;
+    state.sinceLong = e.type === 'research_logged' || isLong(id) ? 0 : state.sinceLong + 1;
+    state.lastWasWin = rep.correct;
+    if (rep.correct) {
+      state.combo += 1;
+      state.target = Math.min(w.max, state.target + w.stepUpOnCorrect);
+    } else {
+      state.combo = 0;
+      state.target = Math.max(1, state.target - w.stepDownOnWrong);
     }
   }
   return state;
@@ -123,9 +145,10 @@ export function computeStats(events: readonly PipEvent[], now: number, rules: Ru
   let correct = 0;
   const today: DayStats = { answered: 0, correct: 0, xp: 0 };
 
-  for (const e of events) {
-    if (e.type !== 'card_answered') continue;
-    const gained = xpForEvent(e, rules);
+  for (const event of events) {
+    const e = repOf(event, rules.research.difficulty);
+    if (!e) continue;
+    const gained = xpForEvent(event, rules);
     xp += gained;
     reps += 1;
     const s = perSkill[e.skill];

@@ -1,0 +1,968 @@
+{
+  "cards": [
+    {
+      "id": "aws-s3-multipart",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Uploading 5 GB video files to S3 keeps failing halfway. What helps most?",
+      "choices": [
+        "Multipart upload",
+        "S3 Select",
+        "A lifecycle rule"
+      ],
+      "answer": 0,
+      "explanation": "Multipart upload sends parts in parallel and retries only failed parts; AWS recommends it for objects over 100 MB.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "s3",
+        "performance"
+      ],
+      "source": {
+        "title": "S3 User Guide: Uploading and copying objects using multipart upload",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+      }
+    },
+    {
+      "id": "aws-s3-transfer-acceleration",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Users on other continents upload large files to one S3 bucket and it's slow. Which feature speeds uploads?",
+      "choices": [
+        "S3 Transfer Acceleration",
+        "CloudFront caching",
+        "S3 Cross-Region Replication"
+      ],
+      "answer": 0,
+      "explanation": "Transfer Acceleration routes uploads through CloudFront edge locations and AWS's backbone to the bucket.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "s3",
+        "performance",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "S3 User Guide: Configuring fast, secure file transfers using Transfer Acceleration",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html"
+      }
+    },
+    {
+      "id": "aws-s3-prefix-performance",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "S3 supports at least how many GET requests per second per partitioned prefix?",
+      "choices": [
+        "5,500",
+        "300",
+        "100,000"
+      ],
+      "answer": 0,
+      "explanation": "S3 scales to at least 3,500 PUT/COPY/POST/DELETE and 5,500 GET/HEAD requests per second per partitioned prefix; more prefixes scale further.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "s3",
+        "performance"
+      ],
+      "source": {
+        "title": "S3 User Guide: Best practices design patterns: optimizing Amazon S3 performance",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html"
+      }
+    },
+    {
+      "id": "aws-ebs-gp3-vs-io2",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "A busy database needs sustained, very high IOPS with consistent sub-millisecond latency. Which EBS type?",
+      "choices": [
+        "Provisioned IOPS SSD (io2)",
+        "General Purpose SSD (gp3)",
+        "Throughput Optimized HDD (st1)"
+      ],
+      "answer": 0,
+      "explanation": "io2 volumes are built for I/O-intensive databases needing sustained IOPS. gp3 suits most workloads; st1 is for large sequential throughput.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "ebs",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Amazon EBS User Guide: Amazon EBS volume types",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+      }
+    },
+    {
+      "id": "aws-ebs-st1",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "A big-data job streams large files sequentially; throughput matters, not IOPS, and cost should be low.",
+      "choices": [
+        "Throughput Optimized HDD (st1)",
+        "Provisioned IOPS SSD (io2)",
+        "Cold HDD (sc1) as a boot volume"
+      ],
+      "answer": 0,
+      "explanation": "st1 is low-cost HDD for frequently accessed, throughput-heavy sequential workloads such as big data and log processing. HDD volumes can't be boot volumes.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "ebs",
+        "storage"
+      ],
+      "source": {
+        "title": "Amazon EBS User Guide: Amazon EBS volume types",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+      }
+    },
+    {
+      "id": "aws-instance-store",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "A cache needs the fastest local disk, and losing its data when the instance stops is fine.",
+      "choices": [
+        "Instance store",
+        "EBS gp3",
+        "Amazon EFS"
+      ],
+      "answer": 0,
+      "explanation": "Instance store is disk physically attached to the host: very fast, but its data is lost when the instance stops, hibernates or terminates.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "ec2",
+        "storage",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "EC2 User Guide: Instance store temporary block storage",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html"
+      }
+    },
+    {
+      "id": "aws-fsx-lustre",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "An HPC simulation needs a parallel file system with hundreds of GB/s, linked to an S3 bucket.",
+      "choices": [
+        "Amazon FSx for Lustre",
+        "Amazon EFS",
+        "Amazon FSx for Windows File Server"
+      ],
+      "answer": 0,
+      "explanation": "FSx for Lustre is a high-performance parallel file system for HPC and ML, and can link to S3 to load and write back data.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "fsx",
+        "storage",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "FSx for Lustre User Guide: What is Amazon FSx for Lustre?",
+        "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html"
+      }
+    },
+    {
+      "id": "aws-fsx-windows",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Windows servers need a shared SMB file system integrated with Active Directory.",
+      "choices": [
+        "Amazon FSx for Windows File Server",
+        "Amazon EFS",
+        "Amazon S3 with a mounted drive"
+      ],
+      "answer": 0,
+      "explanation": "FSx for Windows File Server provides managed SMB shares with AD integration. EFS uses NFS and is for Linux.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "fsx",
+        "storage"
+      ],
+      "source": {
+        "title": "FSx for Windows File Server User Guide: What is FSx for Windows File Server?",
+        "url": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html"
+      }
+    },
+    {
+      "id": "aws-placement-cluster",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Tightly coupled HPC nodes need the lowest latency and highest throughput between instances.",
+      "choices": [
+        "Cluster placement group",
+        "Spread placement group",
+        "Partition placement group"
+      ],
+      "answer": 0,
+      "explanation": "A cluster placement group packs instances close together in one AZ for low-latency networking. Spread groups separate instances across hardware.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "ec2",
+        "placement-groups",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "EC2 User Guide: Placement groups",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html"
+      }
+    },
+    {
+      "id": "aws-placement-spread",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "Five critical instances must each run on distinct hardware so one rack failure hits only one.",
+      "choices": [
+        "Spread placement group",
+        "Cluster placement group",
+        "A single Dedicated Host"
+      ],
+      "answer": 0,
+      "explanation": "Spread placement groups put each instance on distinct racks, limited to seven running instances per AZ per group.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "ec2",
+        "placement-groups",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "EC2 User Guide: Placement groups",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html"
+      }
+    },
+    {
+      "id": "aws-instance-family-memory",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "An in-memory analytics app needs lots of RAM per vCPU. Which instance family fits?",
+      "choices": [
+        "Memory optimized (R family)",
+        "Compute optimized (C family)",
+        "Burstable (T family)"
+      ],
+      "answer": 0,
+      "explanation": "Memory optimized instances such as R and X have a high memory-to-vCPU ratio for in-memory databases and analytics.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "ec2",
+        "instance-types"
+      ],
+      "source": {
+        "title": "EC2 Instance Types",
+        "url": "https://aws.amazon.com/ec2/instance-types/"
+      }
+    },
+    {
+      "id": "aws-instance-family-compute",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Video encoding is CPU-bound and needs little memory. Which family?",
+      "choices": [
+        "Compute optimized (C family)",
+        "Memory optimized (R family)",
+        "Storage optimized (I family)"
+      ],
+      "answer": 0,
+      "explanation": "Compute optimized instances give high-performance processors for batch processing, encoding and scientific modelling.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "ec2",
+        "instance-types"
+      ],
+      "source": {
+        "title": "EC2 Instance Types",
+        "url": "https://aws.amazon.com/ec2/instance-types/"
+      }
+    },
+    {
+      "id": "aws-lambda-memory-cpu",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "A CPU-heavy Lambda function is slow. Which setting also raises its CPU power?",
+      "choices": [
+        "Memory",
+        "Timeout",
+        "Reserved concurrency"
+      ],
+      "answer": 0,
+      "explanation": "Lambda allocates CPU in proportion to configured memory, so more memory means more CPU and often a faster, sometimes cheaper, run.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "lambda",
+        "performance"
+      ],
+      "source": {
+        "title": "Lambda Developer Guide: Configure Lambda function memory",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html"
+      }
+    },
+    {
+      "id": "aws-lambda-timeout",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "What is the maximum timeout for one Lambda invocation?",
+      "choices": [
+        "15 minutes",
+        "5 minutes",
+        "1 hour"
+      ],
+      "answer": 0,
+      "explanation": "A Lambda function can run for up to 900 seconds (15 minutes). Longer jobs belong on Fargate, Batch, EC2 or Step Functions.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "lambda",
+        "limits"
+      ],
+      "source": {
+        "title": "Lambda Developer Guide: Lambda quotas",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
+      }
+    },
+    {
+      "id": "aws-aws-batch",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Run thousands of containerised batch jobs with queues and priorities, provisioning compute automatically.",
+      "choices": [
+        "AWS Batch",
+        "AWS Step Functions",
+        "Amazon EMR"
+      ],
+      "answer": 0,
+      "explanation": "Batch manages job queues and provisions EC2, Spot or Fargate capacity for batch workloads. EMR is for big-data frameworks like Spark.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "batch",
+        "compute",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "AWS Batch User Guide: What is AWS Batch?",
+        "url": "https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html"
+      }
+    },
+    {
+      "id": "aws-emr",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Process petabytes with Apache Spark and Hadoop on managed clusters.",
+      "choices": [
+        "Amazon EMR",
+        "AWS Glue DataBrew",
+        "Amazon RDS"
+      ],
+      "answer": 0,
+      "explanation": "EMR runs big-data frameworks such as Spark, Hive and Hadoop on managed clusters, on EC2, EKS or serverless.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "emr",
+        "analytics"
+      ],
+      "source": {
+        "title": "Amazon EMR Management Guide: What is Amazon EMR?",
+        "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html"
+      }
+    },
+    {
+      "id": "aws-dynamodb-on-demand",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "A new app has unpredictable, spiky traffic and you don't want to plan DynamoDB capacity.",
+      "choices": [
+        "On-demand capacity mode",
+        "Provisioned capacity with no auto scaling",
+        "A larger partition key"
+      ],
+      "answer": 0,
+      "explanation": "On-demand mode charges per request and scales automatically; provisioned mode suits predictable traffic and can be cheaper.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "dynamodb",
+        "capacity",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "DynamoDB Developer Guide: Read/write capacity mode",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html"
+      }
+    },
+    {
+      "id": "aws-dax",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "A read-heavy DynamoDB app needs microsecond read latency with almost no code changes.",
+      "choices": [
+        "DynamoDB Accelerator (DAX)",
+        "ElastiCache for Memcached in front of RDS",
+        "DynamoDB Streams"
+      ],
+      "answer": 0,
+      "explanation": "DAX is an in-memory cache built for DynamoDB that gives microsecond reads and uses a DynamoDB-compatible API.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "dynamodb",
+        "caching",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "DynamoDB Developer Guide: In-memory acceleration with DAX",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html"
+      }
+    },
+    {
+      "id": "aws-dynamodb-hot-partition",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "A table keyed by \"date\" gets throttled though total capacity is fine. Likely cause?",
+      "choices": [
+        "A hot partition: most traffic hits one key",
+        "The table has too many attributes",
+        "On-demand mode is too slow"
+      ],
+      "answer": 0,
+      "explanation": "Throughput is spread by partition key. A low-cardinality key like today's date funnels traffic to one partition; choose a high-cardinality key.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "dynamodb",
+        "partition-keys"
+      ],
+      "source": {
+        "title": "DynamoDB Developer Guide: Best practices for designing and using partition keys",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html"
+      }
+    },
+    {
+      "id": "aws-dynamodb-gsi",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "You need to query a table by an attribute that isn't its partition key. What do you add?",
+      "choices": [
+        "A global secondary index",
+        "A second table with a scan",
+        "A read replica"
+      ],
+      "answer": 0,
+      "explanation": "A global secondary index has its own partition (and optional sort) key, so you can query by other attributes efficiently.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "dynamodb"
+      ],
+      "source": {
+        "title": "DynamoDB Developer Guide: Using global secondary indexes",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+      }
+    },
+    {
+      "id": "aws-elasticache-redis-vs-memcached",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "A cache needs replication, persistence and sorted sets for a leaderboard.",
+      "choices": [
+        "ElastiCache for Redis OSS (or Valkey)",
+        "ElastiCache for Memcached",
+        "DynamoDB Accelerator"
+      ],
+      "answer": 0,
+      "explanation": "Redis OSS and Valkey support replication, persistence and rich data types like sorted sets. Memcached is a simple multithreaded cache.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "elasticache",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "ElastiCache User Guide: Comparing Valkey, Memcached, and Redis OSS",
+        "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/SelectEngine.html"
+      }
+    },
+    {
+      "id": "aws-lazy-loading",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "In \"lazy loading\" caching, when is data written to the cache?",
+      "choices": [
+        "After a cache miss, when the app reads from the database",
+        "On every database write",
+        "Only at startup"
+      ],
+      "answer": 0,
+      "explanation": "Lazy loading fills the cache on a miss, so only requested data is cached, but the first read is slow and data can go stale. Write-through updates on writes.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "elasticache",
+        "caching"
+      ],
+      "source": {
+        "title": "ElastiCache User Guide: Caching strategies",
+        "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html"
+      }
+    },
+    {
+      "id": "aws-aurora-serverless",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "A relational database for an internal app is idle most of the day with short bursts of use.",
+      "choices": [
+        "Aurora Serverless v2",
+        "A large provisioned RDS instance",
+        "Amazon Redshift"
+      ],
+      "answer": 0,
+      "explanation": "Aurora Serverless v2 scales capacity up and down automatically with load, which suits variable or infrequent workloads.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "aurora",
+        "serverless"
+      ],
+      "source": {
+        "title": "Aurora User Guide: Using Aurora Serverless v2",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html"
+      }
+    },
+    {
+      "id": "aws-redshift",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Run complex SQL analytics over terabytes of historical sales data.",
+      "choices": [
+        "Amazon Redshift",
+        "Amazon RDS for MySQL",
+        "Amazon DynamoDB"
+      ],
+      "answer": 0,
+      "explanation": "Redshift is a columnar data warehouse built for analytical queries over large datasets. RDS and DynamoDB are tuned for transactions.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "redshift",
+        "analytics",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Redshift Management Guide: What is Amazon Redshift?",
+        "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html"
+      }
+    },
+    {
+      "id": "aws-kinesis-streams-vs-firehose",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Deliver clickstream data to S3 in near real time with no consumer code to write or scale.",
+      "choices": [
+        "Amazon Data Firehose",
+        "Kinesis Data Streams with custom consumers",
+        "Amazon SQS"
+      ],
+      "answer": 0,
+      "explanation": "Firehose loads streaming data into destinations like S3, Redshift or OpenSearch with no consumers to manage. Data Streams is for custom real-time processing.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "kinesis",
+        "streaming",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Amazon Data Firehose Developer Guide: What is Amazon Data Firehose?",
+        "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+      }
+    },
+    {
+      "id": "aws-kinesis-data-streams",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Several apps must each read the same real-time stream, replaying records from the last 24 hours if needed.",
+      "choices": [
+        "Kinesis Data Streams",
+        "Amazon SQS standard queue",
+        "Amazon SNS"
+      ],
+      "answer": 0,
+      "explanation": "Kinesis Data Streams keeps records for a retention period (24 hours by default) and lets multiple consumers read and replay them independently.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "kinesis",
+        "streaming"
+      ],
+      "source": {
+        "title": "Kinesis Data Streams Developer Guide: What is Amazon Kinesis Data Streams?",
+        "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html"
+      }
+    },
+    {
+      "id": "aws-athena",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Analysts want to run SQL directly on CSV and Parquet files in S3, with no servers to load data into.",
+      "choices": [
+        "Amazon Athena",
+        "Amazon RDS",
+        "Amazon EMR with HBase"
+      ],
+      "answer": 0,
+      "explanation": "Athena is serverless interactive SQL over data in S3, priced by the data each query scans.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "athena",
+        "analytics"
+      ],
+      "source": {
+        "title": "Athena User Guide: What is Amazon Athena?",
+        "url": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html"
+      }
+    },
+    {
+      "id": "aws-parquet-athena",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "Why convert CSV logs in S3 to Parquet before querying them with Athena?",
+      "choices": [
+        "Columnar and compressed: queries scan less data, so they're faster and cheaper",
+        "Athena can't read CSV",
+        "Parquet files are encrypted by default"
+      ],
+      "answer": 0,
+      "explanation": "Athena charges per data scanned. Columnar, compressed formats like Parquet let it read only the needed columns, cutting cost and time.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "athena",
+        "glue",
+        "formats"
+      ],
+      "source": {
+        "title": "Athena User Guide: Columnar storage formats",
+        "url": "https://docs.aws.amazon.com/athena/latest/ug/columnar-storage.html"
+      }
+    },
+    {
+      "id": "aws-glue",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Discover schemas of files in S3 into a catalog and run serverless ETL jobs to transform them.",
+      "choices": [
+        "AWS Glue",
+        "Amazon Athena",
+        "AWS DataSync"
+      ],
+      "answer": 0,
+      "explanation": "Glue crawlers populate the Data Catalog with schemas, and Glue runs serverless Spark ETL jobs. Athena queries; DataSync moves files.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "glue",
+        "etl",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "AWS Glue User Guide: What is AWS Glue?",
+        "url": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html"
+      }
+    },
+    {
+      "id": "aws-lake-formation",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Build an S3 data lake with fine-grained, column-level permissions managed centrally.",
+      "choices": [
+        "AWS Lake Formation",
+        "S3 bucket policies only",
+        "Amazon Macie"
+      ],
+      "answer": 0,
+      "explanation": "Lake Formation builds on the Glue Data Catalog to manage data lake permissions centrally, down to columns and rows.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "lake-formation",
+        "data-lake"
+      ],
+      "source": {
+        "title": "Lake Formation Developer Guide: What is AWS Lake Formation?",
+        "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
+      }
+    },
+    {
+      "id": "aws-datasync",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Copy 50 TB from an on-premises NFS share to EFS over the network, with scheduling and integrity checks.",
+      "choices": [
+        "AWS DataSync",
+        "AWS Storage Gateway",
+        "AWS Snowball Edge"
+      ],
+      "answer": 0,
+      "explanation": "DataSync moves data online between on-premises storage and AWS storage services, with encryption, validation and scheduling.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "datasync",
+        "migration",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "DataSync User Guide: What is AWS DataSync?",
+        "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+      }
+    },
+    {
+      "id": "aws-storage-gateway-file",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "On-premises apps keep using an SMB/NFS share, but files should land in S3 with a local cache.",
+      "choices": [
+        "Amazon S3 File Gateway (Storage Gateway)",
+        "AWS DataSync",
+        "Amazon FSx for Lustre"
+      ],
+      "answer": 0,
+      "explanation": "S3 File Gateway presents NFS or SMB shares on premises, caches recent data locally, and stores files as S3 objects.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "storage-gateway",
+        "hybrid",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Storage Gateway User Guide: What is Amazon S3 File Gateway?",
+        "url": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html"
+      }
+    },
+    {
+      "id": "aws-cloudfront-dynamic",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Can CloudFront help with dynamic, uncacheable API responses?",
+      "choices": [
+        "Yes: edge locations and the AWS backbone shorten the trip and reuse connections",
+        "No, CloudFront only serves static files",
+        "Only for S3 origins"
+      ],
+      "answer": 0,
+      "explanation": "CloudFront accelerates dynamic content too, with persistent connections to origins over the AWS network, even when responses aren't cached.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "cloudfront",
+        "performance"
+      ],
+      "source": {
+        "title": "CloudFront Developer Guide: What is Amazon CloudFront?",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+      }
+    },
+    {
+      "id": "aws-vpc-peering-transitive",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "VPC A peers with B, and B peers with C. Can A reach C through B?",
+      "choices": [
+        "No: peering isn't transitive",
+        "Yes, automatically",
+        "Yes, if B has a NAT gateway"
+      ],
+      "answer": 0,
+      "explanation": "VPC peering doesn't support transitive routing. Peer A with C directly, or use a Transit Gateway as a hub.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "vpc",
+        "peering"
+      ],
+      "source": {
+        "title": "VPC Peering Guide: VPC peering limitations",
+        "url": "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html"
+      }
+    },
+    {
+      "id": "aws-transit-gateway",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Connect 40 VPCs and two on-premises sites through one central hub.",
+      "choices": [
+        "AWS Transit Gateway",
+        "A full mesh of VPC peering connections",
+        "AWS PrivateLink"
+      ],
+      "answer": 0,
+      "explanation": "Transit Gateway is a regional hub that VPCs and VPN or Direct Connect links attach to, avoiding a mesh of peerings.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "transit-gateway",
+        "networking",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Transit Gateway Guide: What is a transit gateway?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html"
+      }
+    },
+    {
+      "id": "aws-enhanced-networking",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "Which feature gives EC2 instances higher bandwidth and lower latency using SR-IOV?",
+      "choices": [
+        "Enhanced networking (ENA)",
+        "Elastic IP addresses",
+        "VPC Flow Logs"
+      ],
+      "answer": 0,
+      "explanation": "Enhanced networking uses SR-IOV through the Elastic Network Adapter for higher packet rates, bandwidth and lower latency.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "ec2",
+        "networking"
+      ],
+      "source": {
+        "title": "EC2 User Guide: Enhanced networking on Amazon EC2 instances",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/enhanced-networking.html"
+      }
+    },
+    {
+      "id": "aws-opensearch",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Full-text search and log analytics with dashboards over application logs.",
+      "choices": [
+        "Amazon OpenSearch Service",
+        "Amazon Redshift",
+        "Amazon Neptune"
+      ],
+      "answer": 0,
+      "explanation": "OpenSearch Service runs managed OpenSearch clusters for search and log analytics, with OpenSearch Dashboards for visualisation.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "opensearch",
+        "analytics"
+      ],
+      "source": {
+        "title": "OpenSearch Service Developer Guide: What is Amazon OpenSearch Service?",
+        "url": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html"
+      }
+    },
+    {
+      "id": "aws-snowball",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Move 400 TB to AWS from a site whose internet link would take months.",
+      "choices": [
+        "AWS Snowball Edge devices",
+        "AWS DataSync over the internet",
+        "A Site-to-Site VPN"
+      ],
+      "answer": 0,
+      "explanation": "Snow Family devices ship data physically when transferring over the network would take too long.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "snow-family",
+        "migration"
+      ],
+      "source": {
+        "title": "AWS Snowball Edge Developer Guide: What is AWS Snowball Edge?",
+        "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html"
+      }
+    }
+  ]
+}

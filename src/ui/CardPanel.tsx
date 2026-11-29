@@ -1,13 +1,32 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { Card, CardType } from '../content/schema.ts';
+import { KIND_OF_TYPE } from '../content/constants.ts';
 import { skillInfo } from '../content/data.ts';
 import { canSpeak, speak } from './fx.ts';
+import { LiveJs } from './LiveJs.tsx';
+import { LiveSql } from './LiveSql.tsx';
+import { QuestForm, type QuestLog } from './QuestForm.tsx';
+import { TypedAnswer } from './TypedAnswer.tsx';
 
 export interface Answer {
-  /** Index into the card's original choices. */
+  /** Index into the card's original choices; -1 for typed, live and quest cards. */
   choice: number;
   correct: boolean;
   xp: number;
+  /** Typed cards: what was typed, and whether it only matched without accents. */
+  typed?: string;
+  accentNote?: boolean;
+  /** Live code cards: the solution was revealed. */
+  revealed?: boolean;
+}
+
+/** What a typed, live or quest card reports when it is done. */
+export interface Outcome {
+  correct: boolean;
+  typed?: string;
+  accentNote?: boolean;
+  attempts?: number;
+  revealed?: boolean;
 }
 
 interface Props {
@@ -17,31 +36,49 @@ interface Props {
   answer: Answer | null;
   combo: number;
   onChoose: (originalIndex: number, from: HTMLElement | null) => void;
+  onOutcome: (outcome: Outcome, from: HTMLElement | null) => void;
+  onLog: (log: QuestLog, from: HTMLElement | null) => void;
   onNext: () => void;
   onSkip: () => void;
 }
 
-const TYPE_LABEL: Record<CardType, string> = {
+export const TYPE_LABEL: Record<CardType, string> = {
   multiple_choice: 'QUICK PICK',
   what_does_this_print: 'WHAT DOES THIS PRINT?',
   vocab: 'VOCAB',
+  spot_the_bug: 'SPOT THE BUG',
+  scenario: 'SCENARIO',
+  lookalike: 'LOOKALIKES',
+  listening: 'LISTENING',
+  dialogue: 'MINI DIALOGUE',
+  estimate: 'ESTIMATE',
+  fill_in: 'FILL IT IN',
+  conjugation: 'CONJUGATE',
+  sql_query: 'LIVE SQL',
+  js_function: 'LIVE CODE',
+  research_quest: 'RESEARCH QUEST',
 };
 
-function timeLabel(seconds: number): string {
+export function timeLabel(seconds: number): string {
   return seconds < 60 ? `~${seconds} SEC` : `~${Math.round(seconds / 60)} MIN`;
 }
 
-export function CardPanel({ card, order, answer, combo, onChoose, onNext, onSkip }: Props) {
+export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onLog, onNext, onSkip }: Props) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const answered = answer !== null;
+  const kind = KIND_OF_TYPE[card.type];
+  const hideText = card.type === 'listening' && !answered;
 
   // After answering, move focus to NEXT so Enter (or Space) continues.
   useEffect(() => {
     if (answered) nextRef.current?.focus({ preventScroll: true });
   }, [answered]);
 
+  const rightAnswer =
+    kind === 'choice' ? card.choices![card.answer!]! : kind === 'typed' ? (card.accept?.[0] ?? '') : '';
+
   return (
-    <section class="panel card-panel" aria-label="Today's card" data-testid="card" data-card-id={card.id}>
+    <section class={`panel card-panel kind-${kind}`} aria-label="Today's card" data-testid="card" data-card-id={card.id} data-kind={kind}>
       <div class="card-bar">
         <span>{skillInfo[card.skill].label.toUpperCase()}</span>
         <span class="type">{TYPE_LABEL[card.type]}</span>
@@ -56,52 +93,67 @@ export function CardPanel({ card, order, answer, combo, onChoose, onNext, onSkip
             <code>{card.code.text}</code>
           </pre>
         )}
-        {card.speak && canSpeak() && (
-          <button type="button" class="btn speak" onClick={() => speak(card.speak!.text, card.speak!.lang)}>
-            ▶ HEAR IT
-          </button>
+        {card.speak && (
+          <div class="speak-row">
+            {canSpeak() && (
+              <button type="button" class="btn speak" onClick={() => speak(card.speak!.text, card.speak!.lang)} data-testid="speak">
+                ▶ HEAR IT
+              </button>
+            )}
+            {card.type === 'listening' && (
+              <span class="muted" data-testid="speak-text">
+                {hideText ? (canSpeak() ? 'Listen first; the words show after you answer.' : `“${card.speak.text}”`) : `“${card.speak.text}”`}
+              </span>
+            )}
+          </div>
         )}
 
-        <ol class="choices" aria-label="Answers">
-          {order.map((original, pos) => {
-            const isAnswer = original === card.answer;
-            const isChosen = answer?.choice === original;
-            let state = '';
-            if (answered) state = isAnswer ? 'correct' : isChosen ? 'wrong' : 'dim';
-            return (
-              <li key={`${card.id}-${original}`}>
-                <button
-                  type="button"
-                  class={`choice ${state}`}
-                  aria-disabled={answered}
-                  data-testid={`choice-${pos + 1}`}
-                  data-correct={answered && isAnswer ? 'true' : undefined}
-                  onClick={(e) => !answered && onChoose(original, e.currentTarget)}
-                >
-                  <span class="key" aria-hidden="true">
-                    {pos + 1}
-                  </span>
-                  <span>{card.choices[original]}</span>
-                  {answered && isAnswer && <span class="sr-only"> (correct answer)</span>}
-                  {answered && isChosen && !isAnswer && <span class="sr-only"> (your answer)</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        {kind === 'choice' && (
+          <ol class="choices" aria-label="Answers">
+            {order.map((original, pos) => {
+              const isAnswer = original === card.answer;
+              const isChosen = answer?.choice === original;
+              let state = '';
+              if (answered) state = isAnswer ? 'correct' : isChosen ? 'wrong' : 'dim';
+              return (
+                <li key={`${card.id}-${original}`}>
+                  <button
+                    type="button"
+                    class={`choice ${state}`}
+                    aria-disabled={answered}
+                    data-testid={`choice-${pos + 1}`}
+                    data-correct={answered && isAnswer ? 'true' : undefined}
+                    onClick={(e) => !answered && onChoose(original, e.currentTarget)}
+                  >
+                    <span class="key" aria-hidden="true">
+                      {pos + 1}
+                    </span>
+                    <span>{card.choices![original]}</span>
+                    {answered && isAnswer && <span class="sr-only"> (correct answer)</span>}
+                    {answered && isChosen && !isAnswer && <span class="sr-only"> (your answer)</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        {kind === 'typed' && <TypedAnswer key={card.id} card={card} answer={answer} onOutcome={onOutcome} />}
+        {kind === 'sql' && <LiveSql key={card.id} card={card} answered={answered} onOutcome={onOutcome} />}
+        {kind === 'js' && <LiveJs key={card.id} card={card} answered={answered} onOutcome={onOutcome} />}
+        {kind === 'quest' && <QuestForm key={card.id} card={card} answered={answered} onLog={onLog} />}
 
         <div class="feedback" aria-live="polite" data-testid="feedback">
           {answer && (
             <>
               <span class="toast" data-testid="toast">
-                {answer.correct
-                  ? `+${answer.xp} XP · ${skillInfo[card.skill].foodLabel.toUpperCase()} INTO THE PANTRY`
-                  : `IT'S “${card.choices[card.answer]}” · +${answer.xp} XP FOR TRYING`}
+                {toast(card, answer, rightAnswer)}
               </span>
               <p class="explain">{card.explanation}</p>
-              <a class="source" href={card.source.url} target="_blank" rel="noopener noreferrer">
-                Source: {card.source.title}
-              </a>
+              {kind !== 'quest' && (
+                <a class="source" href={card.source.url} target="_blank" rel="noopener noreferrer">
+                  Source: {card.source.title}
+                </a>
+              )}
             </>
           )}
         </div>
@@ -113,14 +165,39 @@ export function CardPanel({ card, order, answer, combo, onChoose, onNext, onSkip
             </button>
           ) : (
             <button type="button" class="btn" onClick={onSkip} data-testid="skip">
-              SKIP
+              {kind === 'choice' || kind === 'typed' ? 'SKIP' : 'NOT NOW'}
             </button>
           )}
           <span class="hint" aria-hidden="true">
-            {answered ? 'ENTER for the next one' : `press 1–${order.length} to answer · ESC to skip`}
+            {answered ? 'ENTER for the next one' : hintFor(kind, order.length)}
           </span>
         </div>
       </div>
     </section>
   );
+}
+
+function hintFor(kind: string, n: number): string {
+  switch (kind) {
+    case 'choice':
+      return `press 1–${n} to answer · ESC to skip`;
+    case 'typed':
+      return 'type, then ENTER · ESC to skip';
+    case 'quest':
+      return 'fill in, then LOG IT';
+    default:
+      return 'CTRL+ENTER to run';
+  }
+}
+
+function toast(card: Card, answer: Answer, right: string): string {
+  const food = skillInfo[card.skill].foodLabel.toUpperCase();
+  const kind = KIND_OF_TYPE[card.type];
+  if (kind === 'quest') return `+${answer.xp} XP · ${food} INTO THE PANTRY · LOGGED`;
+  if (answer.correct) {
+    const accent = answer.accentNote ? ` · WATCH THE ACCENTS: ${right}` : '';
+    return `+${answer.xp} XP · ${food} INTO THE PANTRY${accent}`;
+  }
+  if (kind === 'sql' || kind === 'js') return `SOLUTION SHOWN · +${answer.xp} XP FOR TRYING`;
+  return `IT'S “${right}” · +${answer.xp} XP FOR TRYING`;
 }

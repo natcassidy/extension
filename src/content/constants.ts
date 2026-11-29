@@ -2,7 +2,52 @@
 // these never pulls the validator into the new-tab bundle.
 export const SKILLS = ['java', 'aws', 'sql', 'math', 'french', 'research'] as const;
 export const FOODS = ['coffee', 'cloud', 'cracker', 'pie', 'croissant', 'ink'] as const;
-export const CARD_TYPES = ['multiple_choice', 'what_does_this_print', 'vocab'] as const;
+export const CARD_TYPES = [
+  'multiple_choice',
+  'what_does_this_print',
+  'vocab',
+  'spot_the_bug',
+  'scenario',
+  'lookalike',
+  'listening',
+  'dialogue',
+  'estimate',
+  'fill_in',
+  'conjugation',
+  'sql_query',
+  'js_function',
+  'research_quest',
+] as const;
+
+/**
+ * How a card is answered. 'choice': pick one of 2-4 answers. 'typed': type a
+ * short answer. 'sql' and 'js': live code checked by a runner. 'quest': a
+ * research quest, logged rather than graded.
+ */
+export type CardKind = 'choice' | 'typed' | 'sql' | 'js' | 'quest';
+export const KIND_OF_TYPE: Record<(typeof CARD_TYPES)[number], CardKind> = {
+  multiple_choice: 'choice',
+  what_does_this_print: 'choice',
+  vocab: 'choice',
+  spot_the_bug: 'choice',
+  scenario: 'choice',
+  lookalike: 'choice',
+  listening: 'choice',
+  dialogue: 'choice',
+  estimate: 'choice',
+  fill_in: 'typed',
+  conjugation: 'typed',
+  sql_query: 'sql',
+  js_function: 'js',
+  research_quest: 'quest',
+};
+
+/** Card sizes: a 10-second form, about a minute, or 3 to 10 minutes. */
+export type CardSize = 'tiny' | 'short' | 'long';
+
+/** French levels used by the reactivation track (CEFR). */
+export const FRENCH_LEVELS = ['a2', 'b1', 'b2'] as const;
+export type FrenchLevel = (typeof FRENCH_LEVELS)[number];
 
 /** Pip's growth stages in order. Adult species and legendary forms arrive in Stage 4. */
 export const STAGES = ['egg', 'hatchling', 'fledgling', 'songbird'] as const;

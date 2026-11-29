@@ -3,12 +3,14 @@ import type { Card, Priority, Skill } from '../src/content/schema.ts';
 import { cards as realCards } from '../src/content/data.ts';
 import { pickNextCard } from '../src/engine/picker.ts';
 import { seededRng } from '../src/engine/rng.ts';
-import { sessionState, type SessionState } from '../src/engine/stats.ts';
+import { emptySession, sessionState, type SessionState } from '../src/engine/stats.ts';
+import { cardSize } from '../src/engine/schedule.ts';
 import type { PipEvent } from '../src/engine/events.ts';
 import { answered, card, rules } from './helpers.ts';
 
 const allSteady: Record<Skill, Priority> = { java: 'steady', aws: 'steady', sql: 'steady', math: 'steady', french: 'steady', research: 'steady' };
-const fresh = (): SessionState => ({ seen: new Set(), target: 1, combo: 0, answered: 0, lastCardId: null });
+const fresh = (): SessionState => emptySession(rules);
+const quickCards = realCards.filter((c) => cardSize(c, rules) !== 'long');
 
 describe('pickNextCard', () => {
   it('opens every session with an easy card (difficulty 1) across many seeds', () => {
@@ -23,18 +25,18 @@ describe('pickNextCard', () => {
     const events: PipEvent[] = [];
     let t = 1_000_000;
     const ids = new Set<string>();
-    for (let i = 0; i < realCards.length; i++) {
+    for (let i = 0; i < quickCards.length; i++) {
       const s = sessionState(events, t, rules);
-      const c = pickNextCard({ cards: realCards, session: s, priority: rules.defaultPriority, rules, rng })!;
+      const c = pickNextCard({ cards: quickCards, session: s, priority: rules.defaultPriority, rules, rng })!;
       expect(ids.has(c.id)).toBe(false);
       ids.add(c.id);
       events.push(answered(c, true, t));
       t += 20_000;
     }
-    expect(ids.size).toBe(realCards.length);
+    expect(ids.size).toBe(quickCards.length);
     // Deck exhausted: it starts over but not with the card just shown.
     const s = sessionState(events, t, rules);
-    const next = pickNextCard({ cards: realCards, session: s, priority: rules.defaultPriority, rules, rng });
+    const next = pickNextCard({ cards: quickCards, session: s, priority: rules.defaultPriority, rules, rng });
     expect(next).not.toBeNull();
     expect(next!.id).not.toBe(s.lastCardId);
   });

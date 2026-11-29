@@ -1,0 +1,58 @@
+{
+  "exam": "SAA-C03",
+  "name": "AWS Certified Solutions Architect - Associate",
+  "guideVersion": "1.1 (Oct 29, 2026)",
+  "checked": "2026-11-29",
+  "source": {
+    "title": "AWS Certified Solutions Architect - Associate (SAA-C03) exam guide",
+    "url": "https://docs.aws.amazon.com/aws-certification/latest/examguides/solutions-architect-associate-03.html"
+  },
+  "domains": [
+    {
+      "id": 1,
+      "name": "Design Secure Architectures",
+      "short": "Secure",
+      "weight": 30,
+      "tasks": [
+        "1.1 Design secure access to AWS resources",
+        "1.2 Design secure workloads and applications",
+        "1.3 Determine appropriate data security controls"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Design Resilient Architectures",
+      "short": "Resilient",
+      "weight": 26,
+      "tasks": [
+        "2.1 Design scalable and loosely coupled architectures",
+        "2.2 Design highly available and/or fault-tolerant architectures"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Design High-Performing Architectures",
+      "short": "Performing",
+      "weight": 24,
+      "tasks": [
+        "3.1 Determine high-performing and/or scalable storage solutions",
+        "3.2 Design high-performing and elastic compute solutions",
+        "3.3 Determine high-performing database solutions",
+        "3.4 Determine high-performing and/or scalable network architectures",
+        "3.5 Determine high-performing data ingestion and transformation solutions"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Design Cost-Optimized Architectures",
+      "short": "Cost",
+      "weight": 20,
+      "tasks": [
+        "4.1 Design cost-optimized storage solutions",
+        "4.2 Design cost-optimized compute solutions",
+        "4.3 Design cost-optimized database solutions",
+        "4.4 Design cost-optimized network architectures"
+      ]
+    }
+  ]
+}

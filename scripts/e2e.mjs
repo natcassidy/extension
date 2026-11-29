@@ -24,6 +24,40 @@ const context = await chromium.launchPersistentContext(profile, {
 const step = (msg) => console.log(`  ✓ ${msg}`);
 let failed = false;
 
+/**
+ * Answers whatever card is showing, so the run doesn't depend on which card
+ * the scheduler deals: a choice card by pressing 1, a typed card by typing,
+ * a live code card by running the starter and revealing the solution. A
+ * longer card offered after a win is waved away with Escape (no rep).
+ */
+async function answerAny(page) {
+  for (let guard = 0; guard < 5; guard++) {
+    if (await page.getByTestId('offer').count()) {
+      await page.locator('body').click({ position: { x: 5, y: 5 } });
+      await page.keyboard.press('Escape');
+      await page.getByTestId('card').waitFor();
+      continue;
+    }
+    const kind = await page.getByTestId('card').getAttribute('data-kind');
+    if (kind === 'choice') {
+      await page.locator('body').click({ position: { x: 5, y: 5 } });
+      await page.keyboard.press('1');
+    } else if (kind === 'typed') {
+      await page.getByTestId('typed-input').fill('not it');
+      await page.getByTestId('typed-input').press('Enter');
+    } else if (kind === 'sql' || kind === 'js') {
+      await page.getByTestId('run').click();
+      await page.getByTestId('reveal').click({ timeout: 20000 });
+    } else {
+      await page.getByTestId('skip').click();
+      continue;
+    }
+    await page.getByTestId('toast').waitFor({ timeout: 2000 });
+    return kind;
+  }
+  throw new Error('could not answer a card');
+}
+
 try {
   const page = await context.newPage();
   const errors = [];
@@ -42,22 +76,22 @@ try {
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   const choices = page.locator('[data-testid^="choice-"]');
   const n = await choices.count();
-  assert.ok(n >= 2 && n <= 4, `expected 2-4 choices, got ${n}`);
+  if ((await card.getAttribute('data-kind')) === 'choice') assert.ok(n >= 2 && n <= 4, `expected 2-4 choices, got ${n}`);
   const xpBefore = Number((await page.getByTestId('xp').textContent()).replace(/,/g, ''));
 
-  // Press 1 whichever choice it is: right or wrong, both give feedback and XP.
-  await page.keyboard.press('1');
-  await page.getByTestId('toast').waitFor({ timeout: 1000 });
-  step('pressing 1 answers the card and shows feedback');
+  // Press 1 whichever choice it is (or type, on a typed card): right or wrong,
+  // both give feedback and XP.
+  const firstKind = await answerAny(page);
+  step(`answering the first card (${firstKind}) shows feedback`);
 
   await page.waitForTimeout(450); // let the XP ticker finish
   const xpAfter = Number((await page.getByTestId('xp').textContent()).replace(/,/g, ''));
   assert.ok(xpAfter > xpBefore, `XP should rise (was ${xpBefore}, now ${xpAfter})`);
   step(`XP ticked up ${xpBefore} → ${xpAfter}`);
   assert.equal(await page.getByTestId('reps').textContent(), '1');
-  assert.ok(await page.locator('[data-correct="true"]').count(), 'correct answer is highlighted');
+  if (firstKind === 'choice') assert.ok(await page.locator('[data-correct="true"]').count(), 'correct answer is highlighted');
   assert.ok((await page.locator('.explain').textContent()).length > 10, 'explanation shown');
-  step('correct answer highlighted, explanation shown');
+  step('answer shown, explanation shown');
 
   await page.keyboard.press('Enter');
   await page.waitForFunction((id) => document.querySelector('[data-testid="card"]')?.getAttribute('data-card-id') !== id, firstId);
@@ -65,6 +99,7 @@ try {
   step('Enter deals the next card');
 
   const secondId = await card.getAttribute('data-card-id');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('Escape');
   await page.waitForFunction((id) => document.querySelector('[data-testid="card"]')?.getAttribute('data-card-id') !== id, secondId);
   step('Escape skips to a different card');
@@ -157,9 +192,8 @@ try {
   await shot('1-egg');
   // One rep so far; four more cards hatch the egg.
   for (let i = 0; i < 4; i++) {
-    await page.keyboard.press('1');
-    await page.getByTestId('toast').waitFor();
-    await page.keyboard.press('Enter');
+    await answerAny(page);
+    await page.getByTestId('next').click();
     if (i < 3) await page.getByTestId('toast').waitFor({ state: 'detached' });
   }
   await page.getByTestId('reveal').waitFor({ timeout: 2000 });
@@ -198,9 +232,8 @@ try {
   await card.waitFor();
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   assert.ok(await page.getByTestId('speech').count(), 'Pip says something (or naps) once hatched');
-  await page.keyboard.press('1');
-  await page.getByTestId('toast').waitFor();
-  await page.keyboard.press('Enter');
+  await answerAny(page);
+  await page.getByTestId('next').click();
   await page.getByTestId('reveal').waitFor();
   assert.equal(await page.getByTestId('reveal').getAttribute('data-reveal'), 'fledgling');
   await page.waitForTimeout(1400);
@@ -226,6 +259,75 @@ try {
   await page.keyboard.press('Escape');
   await page.getByTestId('journal').waitFor({ state: 'detached' });
   step('the Field Journal lists found and locked traits, and Escape closes it');
+
+  // ---------- Stage 3: live code, typed answers, exam focus, research ----------
+  const openCard = async (id) => {
+    await page.goto(`chrome-extension://${extId}/newtab.html#card=${id}`);
+    await page.getByTestId('card').waitFor();
+    assert.equal(await page.getByTestId("card").getAttribute("data-card-id"), id, `opened ${page.url()}`);
+  };
+  const editor = page.getByTestId('editor');
+
+  await openCard('sql-live-never-ordered');
+  await editor.fill('SELECT name FROM customers');
+  await page.getByTestId('run').click();
+  await page.getByTestId('check-message').waitFor({ timeout: 20000 });
+  assert.match(await page.getByTestId('check-message').textContent(), /Expected 1 row, got 12/);
+  assert.equal(await page.locator('.result caption').count(), 2, 'shows your result and the expected one');
+  await shot('7-live-sql-miss');
+  await editor.fill('SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)');
+  await editor.press('Control+Enter');
+  await page.getByTestId('toast').waitFor({ timeout: 5000 });
+  assert.match(await page.getByTestId('check-message').textContent(), /Matches the expected result/);
+  await shot('8-live-sql-pass');
+  step('live SQL: SQLite runs in WebAssembly, a wrong query shows expected vs actual, a right one feeds Pip');
+
+  await openCard('math-live-gcd');
+  await page.getByTestId('run').click();
+  await page.getByTestId('check-message').waitFor({ timeout: 10000 });
+  assert.match(await page.getByTestId('check-message').textContent(), /0 of 5 tests pass/);
+  await editor.fill('function gcd(a, b) {\n  while (true) {}\n}');
+  await page.getByTestId('run').click();
+  await page.locator('.run-error', { hasText: 'Stopped after 2 seconds' }).waitFor({ timeout: 6000 });
+  await editor.fill('function gcd(a, b) {\n  return b === 0 ? a : gcd(b, a % b);\n}');
+  await page.getByTestId('run').click();
+  await page.getByTestId('toast').waitFor({ timeout: 6000 });
+  assert.match(await page.getByTestId('check-message').textContent(), /5 of 5 tests pass/);
+  await shot('9-live-js');
+  step('live JavaScript: runs in the sandbox, an endless loop is stopped after 2 s, passing tests feed Pip');
+
+  await openCard('java-fill-max');
+  await page.getByTestId('typed-input').fill('b');
+  await page.getByTestId('typed-input').press('Enter');
+  await page.getByTestId('toast').waitFor();
+  assert.match(await page.getByTestId('toast').textContent(), /XP/);
+  assert.ok(await page.locator('.typed-input.correct').count(), 'typed answer marked right');
+  step('typed answers are checked (Java fill-in)');
+
+  await openCard('french-listen-heure');
+  assert.match(await page.getByTestId('speak-text').textContent(), /Listen first|“/);
+  step('listening cards hide the French text until answered');
+
+  await page.getByTestId('exam-button').click();
+  await page.getByTestId('exam').waitFor();
+  assert.equal(await page.locator('[data-testid^="domain-"]').count(), 4);
+  await shot('10-exam');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('exam').waitFor({ state: 'detached' });
+  step('Exam focus shows readiness for the four exam domains');
+
+  await page.getByTestId('research-button').click();
+  await page.getByTestId('research').waitFor();
+  await page.getByTestId('video-topic').fill('Test video');
+  await page.getByTestId('add-video').click();
+  await page.getByTestId('video').waitFor();
+  await page.getByTestId('question-text').fill('When did it begin?');
+  await page.getByTestId('add-question').click();
+  await page.locator('.questions li').waitFor();
+  assert.match(await page.getByTestId('video').textContent(), /0 of 5 quests done/);
+  await shot('11-research');
+  await page.keyboard.press('Escape');
+  step('research inbox: add a video and a question; quests are counted');
 
   assert.deepEqual(errors, [], `page errors: ${errors.join('; ')}`);
   step('no console errors');

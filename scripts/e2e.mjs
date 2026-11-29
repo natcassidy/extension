@@ -69,6 +69,25 @@ try {
   await page.waitForFunction((id) => document.querySelector('[data-testid="card"]')?.getAttribute('data-card-id') !== id, secondId);
   step('Escape skips to a different card');
 
+  // Saving is async (feedback comes first), so wait until both events are in
+  // IndexedDB before reloading; otherwise the reload can cut off the last write.
+  const storedCount = () =>
+    page.evaluate(
+      () =>
+        new Promise((done) => {
+          const req = indexedDB.open('pip');
+          req.onsuccess = () => {
+            const count = req.result.transaction('events').objectStore('events').count();
+            count.onsuccess = () => {
+              req.result.close();
+              done(count.result);
+            };
+          };
+        }),
+    );
+  for (let i = 0; i < 50 && (await storedCount()) < 2; i++) await page.waitForTimeout(20);
+  assert.equal(await storedCount(), 2, 'both events are saved');
+
   // Persistence: reload and the rep is still there (computed from IndexedDB events).
   await page.reload();
   await card.waitFor();

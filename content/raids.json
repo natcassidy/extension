@@ -1,0 +1,112 @@
+{
+  "raids": [
+    {
+      "id": "off-by-one-imp",
+      "name": "Off-by-One Imp",
+      "skill": "math",
+      "blurb": "Always one step ahead. Or is it behind?",
+      "shape": "horned",
+      "body": "r",
+      "accent": "o"
+    },
+    {
+      "id": "n-plus-one-hydra",
+      "name": "N+1 Hydra",
+      "skill": "sql",
+      "blurb": "Grows a new head for every query in a loop.",
+      "shape": "blob",
+      "body": "f",
+      "accent": "g"
+    },
+    {
+      "id": "cold-start-yeti",
+      "name": "Cold Start Yeti",
+      "skill": "aws",
+      "blurb": "Takes ages to wake up, then won't stop.",
+      "shape": "horned",
+      "body": "s",
+      "accent": "c"
+    },
+    {
+      "id": "null-pointer-gremlin",
+      "name": "NullPointer Gremlin",
+      "skill": "java",
+      "blurb": "Hides where you least expect nothing.",
+      "shape": "horned",
+      "body": "b",
+      "accent": "o"
+    },
+    {
+      "id": "le-faux-ami",
+      "name": "Le Faux Ami",
+      "skill": "french",
+      "blurb": "Looks friendly. Means something else entirely.",
+      "shape": "ghost",
+      "body": "l",
+      "accent": "p"
+    },
+    {
+      "id": "latency-slug",
+      "name": "Latency Slug",
+      "skill": "aws",
+      "blurb": "Gets there eventually. Very eventually.",
+      "shape": "blob",
+      "body": "u",
+      "accent": "p"
+    },
+    {
+      "id": "deadlock-twins",
+      "name": "Deadlock Twins",
+      "skill": "sql",
+      "blurb": "Each one waits for the other to go first.",
+      "shape": "winged",
+      "body": "n",
+      "accent": "c"
+    },
+    {
+      "id": "infinite-loop-moth",
+      "name": "Infinite Loop Moth",
+      "skill": "java",
+      "blurb": "Circles the same lamp forever.",
+      "shape": "winged",
+      "body": "d",
+      "accent": "y"
+    },
+    {
+      "id": "outlier-ogre",
+      "name": "The Outlier Ogre",
+      "skill": "math",
+      "blurb": "Drags every average off course.",
+      "shape": "horned",
+      "body": "f",
+      "accent": "y"
+    },
+    {
+      "id": "lost-footnote",
+      "name": "The Lost Footnote",
+      "skill": "research",
+      "blurb": "Somewhere, a citation went missing.",
+      "shape": "ghost",
+      "body": "s",
+      "accent": "y"
+    },
+    {
+      "id": "silent-e-sprite",
+      "name": "Silent E Sprite",
+      "skill": "french",
+      "blurb": "Present on the page, never in the sound.",
+      "shape": "ghost",
+      "body": "c",
+      "accent": "w"
+    },
+    {
+      "id": "egress-dragonling",
+      "name": "Egress Dragonling",
+      "skill": "aws",
+      "blurb": "Hoards data-transfer fees in a tiny cave.",
+      "shape": "winged",
+      "body": "r",
+      "accent": "y"
+    }
+  ]
+}

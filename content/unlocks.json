@@ -1,0 +1,84 @@
+{
+  "unlocks": [
+    {
+      "id": "typed-answers",
+      "level": 2,
+      "name": "Typed answers",
+      "blurb": "Some cards now ask you to type a word or two instead of picking.",
+      "types": [
+        "fill_in",
+        "conjugation"
+      ]
+    },
+    {
+      "id": "exam-screen",
+      "level": 3,
+      "name": "Exam focus",
+      "blurb": "The EXAM button: your AWS domains, a readiness meter and weak spots.",
+      "screen": "exam"
+    },
+    {
+      "id": "listening",
+      "level": 3,
+      "name": "Listening and dialogues",
+      "blurb": "French cards you hear before you read.",
+      "types": [
+        "listening",
+        "dialogue"
+      ]
+    },
+    {
+      "id": "scenarios",
+      "level": 4,
+      "name": "Scenarios and bug hunts",
+      "blurb": "Pick the architecture for a story, and spot the bug in AI-written code.",
+      "types": [
+        "scenario",
+        "spot_the_bug"
+      ]
+    },
+    {
+      "id": "research-quests",
+      "level": 5,
+      "name": "Research quests",
+      "blurb": "The RESEARCH button: add your video's questions and Pip turns them into quests.",
+      "types": [
+        "research_quest"
+      ],
+      "screen": "research"
+    },
+    {
+      "id": "crafting",
+      "level": 6,
+      "name": "Craft an architecture",
+      "blurb": "Pick the AWS services that build a pattern.",
+      "types": [
+        "craft"
+      ]
+    },
+    {
+      "id": "wardrobe",
+      "level": 6,
+      "name": "Wardrobe",
+      "blurb": "The WARDROBE button: choose which traits Pip wears.",
+      "screen": "wardrobe"
+    },
+    {
+      "id": "live-code",
+      "level": 7,
+      "name": "Live SQL and JavaScript",
+      "blurb": "Longer cards with a real editor, offered after a win.",
+      "types": [
+        "sql_query",
+        "js_function"
+      ]
+    },
+    {
+      "id": "teach",
+      "level": 8,
+      "name": "Teach Pip",
+      "blurb": "The TEACH button: write cards of your own.",
+      "screen": "teach"
+    }
+  ]
+}

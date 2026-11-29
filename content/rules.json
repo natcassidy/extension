@@ -164,5 +164,18 @@
   "reveals": {
     "traitGapDays": 3,
     "traitsPerMoment": 3
+  },
+  "advent": {
+    "lastDoor": 24,
+    "correctPerFeather": 10,
+    "missedDoorFeathers": 3,
+    "xp": 20
+  },
+  "raids": {
+    "hpPerActiveDay": 1,
+    "minHp": 5,
+    "maxHp": 30,
+    "lookbackDays": 14,
+    "xp": 50
   }
 }

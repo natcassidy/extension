@@ -110,25 +110,462 @@
       "New feathers, new me!"
     ],
     "bonjour_morning": [
-      { "text": "Bonjour !", "en": "Hello!" },
-      { "text": "Bonjour, ça va ?", "en": "Hello, how are you?" },
-      { "text": "Bien dormi ?", "en": "Sleep well?" },
-      { "text": "Coucou ! Bonne matinée !", "en": "Hi! Have a good morning!" },
-      { "text": "On mange un croissant ?", "en": "Shall we eat a croissant?" }
+      {
+        "text": "Bonjour !",
+        "en": "Hello!"
+      },
+      {
+        "text": "Bonjour, ça va ?",
+        "en": "Hello, how are you?"
+      },
+      {
+        "text": "Bien dormi ?",
+        "en": "Sleep well?"
+      },
+      {
+        "text": "Coucou ! Bonne matinée !",
+        "en": "Hi! Have a good morning!"
+      },
+      {
+        "text": "On mange un croissant ?",
+        "en": "Shall we eat a croissant?"
+      }
     ],
     "bonjour_afternoon": [
-      { "text": "Bon après-midi !", "en": "Good afternoon!" },
-      { "text": "Coucou ! Ça va ?", "en": "Hi! How are you?" },
-      { "text": "Salut ! Une petite carte ?", "en": "Hi! A little card?" },
-      { "text": "Rebonjour !", "en": "Hello again!" },
-      { "text": "C'est l'heure du goûter !", "en": "It's snack time!" }
+      {
+        "text": "Bon après-midi !",
+        "en": "Good afternoon!"
+      },
+      {
+        "text": "Coucou ! Ça va ?",
+        "en": "Hi! How are you?"
+      },
+      {
+        "text": "Salut ! Une petite carte ?",
+        "en": "Hi! A little card?"
+      },
+      {
+        "text": "Rebonjour !",
+        "en": "Hello again!"
+      },
+      {
+        "text": "C'est l'heure du goûter !",
+        "en": "It's snack time!"
+      }
     ],
     "bonjour_evening": [
-      { "text": "Bonsoir !", "en": "Good evening!" },
-      { "text": "Bonsoir, ça va ?", "en": "Good evening, how are you?" },
-      { "text": "Bonne soirée !", "en": "Have a nice evening!" },
-      { "text": "Une carte avant de dormir ?", "en": "A card before bed?" },
-      { "text": "Coucou ! Belle soirée, non ?", "en": "Hi! Lovely evening, isn't it?" }
+      {
+        "text": "Bonsoir !",
+        "en": "Good evening!"
+      },
+      {
+        "text": "Bonsoir, ça va ?",
+        "en": "Good evening, how are you?"
+      },
+      {
+        "text": "Bonne soirée !",
+        "en": "Have a nice evening!"
+      },
+      {
+        "text": "Une carte avant de dormir ?",
+        "en": "A card before bed?"
+      },
+      {
+        "text": "Coucou ! Belle soirée, non ?",
+        "en": "Hi! Lovely evening, isn't it?"
+      }
+    ],
+    "pun": [
+      "Why do birds love SQL? Great at SELECTing seeds.",
+      "I tried Java once. Too much bean counting.",
+      "My favourite AWS service? Tweet-ly... no, Route 53.",
+      "I'm not lazy. I'm in low-power perch mode.",
+      "Why did the bird join the cloud? Better uplift.",
+      "I'd tell a UDP joke, but you might not get it.",
+      "My code has no bugs. I eat them.",
+      "Recursion? I'd explain, but first I'd explain recursion.",
+      "There are 10 kinds of birds: binary and not.",
+      "I asked for a raise. They gave me a higher perch.",
+      "Arrays start at zero. So does my patience. Kidding!",
+      "Why was the function sad? It didn't get called."
+    ],
+    "story": [
+      "A sparrow counted stars, lost count, and started again happily.",
+      "Once, a tiny bird carried one seed home. Then another.",
+      "The heron waited all day. The query was worth it.",
+      "A crow found a shiny number and kept it forever.",
+      "The owl read one page a night. Soon, a library.",
+      "A swift slept on the wind and dreamt of servers.",
+      "One bird asked why. The whole flock learned something.",
+      "The nest grew one twig at a time. Then, home.",
+      "A woodpecker tapped one key. Then the whole program.",
+      "The parrot said bonjour to the moon. It shone back.",
+      "Two birds shared one worm. Both called it a feast.",
+      "The smallest bird reached the top branch by hopping."
+    ],
+    "moult": [
+      "Ooh, new feathers! Who's this handsome bird?",
+      "I moulted! Do I look different to you?",
+      "Fresh feathers for a new season!",
+      "Look at me now! Same Pip, new plumes."
     ]
+  },
+  "voices": {
+    "punny": {
+      "greeting": [
+        "Hello! Ready to wing it?",
+        "Hi! Let's have a tweet little card.",
+        "Oh hey, my favourite human bean.",
+        "Hi! I'm feeling egg-cellent today.",
+        "Welcome back! Let's crack on.",
+        "Hey! Owl be here if you need me.",
+        "Hello! Let's not beak around. A card?",
+        "Hi! I've got a feather-light one for you.",
+        "Hey there! Nest time for a card?",
+        "Hi! Seed you got a minute?"
+      ],
+      "win": [
+        "Egg-cellent!",
+        "That was un-beak-lievable!",
+        "Nailed it. Toucan play at that game.",
+        "Wow, you're on a roll. A bread roll.",
+        "Correct! That's tweet music to my ears.",
+        "Fowl play? No, pure skill.",
+        "You really ruffled that question's feathers.",
+        "Right! You're the cream of the crop. Crop!",
+        "Bird is the word, and the word is yes.",
+        "Top of the pecking order!"
+      ],
+      "miss": [
+        "Oops, that one flew the coop.",
+        "Not quite. Even eagles miss sometimes.",
+        "Close! Just a bit of a fowl-up.",
+        "That one was a real tweet-ser.",
+        "Hmm, a wing and a miss.",
+        "No worries, we'll hatch a better plan.",
+        "Missed it by a feather!",
+        "Tricky! Even I got my feathers crossed.",
+        "Ah well, it's not the end of the worm.",
+        "Nest time, we'll get it."
+      ]
+    },
+    "philosophical": {
+      "greeting": [
+        "Know thyself, said Delphi. Shall we learn a little?",
+        "A journey of a thousand miles begins beneath one's feet.",
+        "Festina lente: make haste slowly.",
+        "Every expert was once a beginner. Hello!",
+        "Small steps are still steps. Hello again.",
+        "Ora et labora: pray and work, say the Benedictines.",
+        "What do we know today that we didn't yesterday?",
+        "The river is never the same twice. Neither are we.",
+        "Curiosity first. Answers follow.",
+        "A quiet mind learns best. Welcome."
+      ],
+      "win": [
+        "Understanding, like dawn, arrives quietly.",
+        "A seed of knowledge, planted.",
+        "That is how mountains are climbed: one step.",
+        "Wisdom grows in small, steady rings.",
+        "Well seen. Clarity feels good, doesn't it?",
+        "One more thing known. The world got bigger.",
+        "Patience bore fruit there.",
+        "A small light, now lit.",
+        "Good. Knowing is a kind of freedom.",
+        "The path reveals itself to those who walk."
+      ],
+      "miss": [
+        "Mistakes are teachers in disguise.",
+        "To learn, first we notice what we don't know.",
+        "The tree bends, and grows stronger.",
+        "Now it's known. That counts.",
+        "Even the moon has phases.",
+        "Every error points somewhere new.",
+        "Not knowing is where learning begins.",
+        "The stream goes around the stone.",
+        "A stumble is part of walking.",
+        "Gently now. Read, and carry on."
+      ]
+    },
+    "dramatic": {
+      "greeting": [
+        "You're HERE! The day is saved!",
+        "At last! I've waited AGES. Well, minutes.",
+        "Gasp! A visitor! Quick, a card!",
+        "The hero returns! Trumpets, please!",
+        "Oh, the anticipation! Shall we begin?",
+        "Behold! A card appears!",
+        "My heart! It's you! Let's do this!",
+        "The curtain rises. Our scene: one card.",
+        "Destiny calls! Or maybe just a quiz.",
+        "Hold me back! I'm too excited!"
+      ],
+      "win": [
+        "MAGNIFICENT!",
+        "I'm swooning! Truly swooning!",
+        "Bravo! Bravissimo! Encore!",
+        "The crowd goes WILD!",
+        "Legendary! They'll sing songs about this!",
+        "I can't breathe. That was perfect.",
+        "Stop it, you're too brilliant!",
+        "History will remember this answer!",
+        "A triumph! A TRIUMPH!",
+        "I need to lie down. Wow."
+      ],
+      "miss": [
+        "Oh, the drama! The twist! Next scene!",
+        "A setback! But every hero has one.",
+        "Gasp! Plot twist! We rise again!",
+        "Tragic! Beautiful! Onward!",
+        "Alas! But the story isn't over.",
+        "Woe! Ah well, snack break?",
+        "The villain card wins this round!",
+        "Ooh, suspense! We'll get it next time.",
+        "My feathers! A cliffhanger!",
+        "Fear not! Act two awaits!"
+      ]
+    },
+    "calm": {
+      "greeting": [
+        "Hello. No rush tonight.",
+        "Hi. Breathe in. One small card?",
+        "Welcome. Take your time.",
+        "Hello, friend. Easy does it.",
+        "Hi. Let's go gently.",
+        "Evening. Just one, if you like.",
+        "Hello. Quiet card, quiet mind.",
+        "Hi there. Slow and steady.",
+        "Welcome back. Nothing to hurry for.",
+        "Hello. Shall we ease in?"
+      ],
+      "win": [
+        "Lovely. Nicely done.",
+        "Mm. That felt easy, didn't it?",
+        "Calm and correct.",
+        "Gently does it. Well done.",
+        "That's it. Softly now.",
+        "Nice and steady.",
+        "Good. Breathe out.",
+        "Right. No rush for the next.",
+        "Peaceful work.",
+        "Mm, that was good."
+      ],
+      "miss": [
+        "That's alright. Take a breath.",
+        "No hurry. It'll come.",
+        "Gently. Read the note.",
+        "It's fine. Learning takes time.",
+        "Mm, tricky. Let it settle.",
+        "Okay. Nothing lost.",
+        "Easy now. Next one's calmer.",
+        "That's how learning feels.",
+        "Soft landing. We carry on.",
+        "No worry at all."
+      ]
+    },
+    "cheeky": {
+      "greeting": [
+        "Oh hi! Reddit can wait, right?",
+        "Back so soon? I'm flattered.",
+        "Hello! I'm more fun than doomscrolling.",
+        "Hey! Bet this card beats the front page.",
+        "Hi! I promise I'm less angry than comments.",
+        "Oh, it's you! Fancy a snack?",
+        "Hey! No upvotes here, just snacks.",
+        "Hi! My threads are shorter, I promise.",
+        "Well hello! Did a cat video send you?",
+        "Hiya! One card, then wherever you like."
+      ],
+      "win": [
+        "Ha! Take that, front page.",
+        "Smarter than a top comment.",
+        "Have an upvote. From me.",
+        "Nailed it. Reddit's jealous.",
+        "Right! Gold award for you.",
+        "Correct! No moderators needed.",
+        "Ooh, karma well earned.",
+        "See? This is the good stuff.",
+        "Look at you, all clever.",
+        "Yes! Better than any thread."
+      ],
+      "miss": [
+        "Ha, even Reddit gets things wrong.",
+        "Not quite! Still nicer than comments.",
+        "Oops! No downvote from me.",
+        "Close! I won't screenshot it.",
+        "Wrong, but charmingly so.",
+        "Eh, nobody reads the rules either.",
+        "Ooh, sneaky card. Rude!",
+        "Missed! Let's pretend I didn't see.",
+        "No shame. The card started it.",
+        "Plot twist! Read the note?"
+      ]
+    },
+    "nerdy": {
+      "greeting": [
+        "S3 is designed for eleven nines of durability. Hello!",
+        "Fun fact: NULL isn't equal to NULL. Hi!",
+        "There are 25 primes below 100. Card time?",
+        "0.1 + 0.2 isn't exactly 0.3 in floating point.",
+        "An Availability Zone is one or more data centres.",
+        "Lambda functions can run for up to 15 minutes.",
+        "SQL runs WHERE before SELECT, though you write SELECT first.",
+        "1 + 2 + … + 100 = 5050. Gauss would approve.",
+        "A byte holds 256 different values. Hi!",
+        "SQS standard queues deliver at least once. Hello!"
+      ],
+      "win": [
+        "Correct, with probability one.",
+        "Query returned one row: you, being right.",
+        "That's O(1) brilliance.",
+        "Highly available and correct.",
+        "Q.E.D.",
+        "Right! Statistically significant.",
+        "Accepted. All tests pass.",
+        "True. Bitwise and otherwise.",
+        "Yes! Zero errors, zero warnings.",
+        "Correct. Fully normalised."
+      ],
+      "miss": [
+        "An edge case! Those are the interesting ones.",
+        "Off by one? Happens to everyone.",
+        "Error logged. Lesson learned.",
+        "Every bug is a test we didn't write.",
+        "Hmm, a null result. Read the note?",
+        "That's a known issue now.",
+        "Retry with exponential backoff?",
+        "Interesting! A counterexample.",
+        "Not quite. Let's debug it together.",
+        "Eventually consistent. We'll get there."
+      ]
+    },
+    "bilingue": {
+      "greeting": [
+        {
+          "text": "Coucou ! Une petite carte ?",
+          "en": "Hi! A little card?"
+        },
+        {
+          "text": "Salut ! Tu vas bien ?",
+          "en": "Hi! Are you well?"
+        },
+        {
+          "text": "Te revoilà ! On joue ?",
+          "en": "You're back! Shall we play?"
+        },
+        {
+          "text": "Bonjour ! J'ai faim de savoir.",
+          "en": "Hello! I'm hungry for knowledge."
+        },
+        {
+          "text": "Allez, on commence doucement.",
+          "en": "Come on, let's start gently."
+        },
+        {
+          "text": "Quelle belle journée pour apprendre !",
+          "en": "What a lovely day to learn!"
+        },
+        {
+          "text": "Hé ! Une question pour toi.",
+          "en": "Hey! A question for you."
+        },
+        {
+          "text": "Bienvenue ! Tu as une minute ?",
+          "en": "Welcome! Do you have a minute?"
+        },
+        {
+          "text": "Ah, te voilà ! Super.",
+          "en": "Ah, there you are! Great."
+        },
+        {
+          "text": "On mange une carte ensemble ?",
+          "en": "Shall we eat a card together?"
+        }
+      ],
+      "win": [
+        {
+          "text": "Bravo !",
+          "en": "Well done!"
+        },
+        {
+          "text": "Exactement !",
+          "en": "Exactly!"
+        },
+        {
+          "text": "C'est ça !",
+          "en": "That's it!"
+        },
+        {
+          "text": "Trop fort !",
+          "en": "So good!"
+        },
+        {
+          "text": "Miam, délicieux !",
+          "en": "Yum, delicious!"
+        },
+        {
+          "text": "Parfait !",
+          "en": "Perfect!"
+        },
+        {
+          "text": "Génial, continue !",
+          "en": "Great, keep going!"
+        },
+        {
+          "text": "Tu as tout bon !",
+          "en": "You got it all right!"
+        },
+        {
+          "text": "Chapeau !",
+          "en": "Hats off!"
+        },
+        {
+          "text": "Bien joué !",
+          "en": "Well played!"
+        }
+      ],
+      "miss": [
+        {
+          "text": "Pas grave !",
+          "en": "No big deal!"
+        },
+        {
+          "text": "Presque !",
+          "en": "Almost!"
+        },
+        {
+          "text": "Oups, ça arrive.",
+          "en": "Oops, it happens."
+        },
+        {
+          "text": "On apprend comme ça.",
+          "en": "That's how we learn."
+        },
+        {
+          "text": "Ce n'est rien.",
+          "en": "It's nothing."
+        },
+        {
+          "text": "La prochaine, c'est la bonne.",
+          "en": "The next one's the one."
+        },
+        {
+          "text": "Pas de souci.",
+          "en": "No worries."
+        },
+        {
+          "text": "Lis la note avec moi ?",
+          "en": "Read the note with me?"
+        },
+        {
+          "text": "Courage, on continue.",
+          "en": "Chin up, we carry on."
+        },
+        {
+          "text": "Hmm, piège ! Bien tenté.",
+          "en": "Hmm, a trap! Nice try."
+        }
+      ]
+    }
   }
 }

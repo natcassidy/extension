@@ -21,6 +21,10 @@ const result = validateContent({
   traits: read(join(root, 'traits.json')),
   lines: read(join(root, 'lines.json')),
   exam: read(join(root, 'exam.json')),
+  species: read(join(root, 'species.json')),
+  loot: read(join(root, 'loot.json')),
+  quests: read(join(root, 'quests.json')),
+  bosses: read(join(root, 'bosses.json')),
 });
 
 if (result.errors.length > 0) {

@@ -17,14 +17,16 @@ export const CARD_TYPES = [
   'sql_query',
   'js_function',
   'research_quest',
+  'craft',
 ] as const;
 
 /**
  * How a card is answered. 'choice': pick one of 2-4 answers. 'typed': type a
  * short answer. 'sql' and 'js': live code checked by a runner. 'quest': a
- * research quest, logged rather than graded.
+ * research quest, logged rather than graded. 'craft': pick the tiles that
+ * build an architecture.
  */
-export type CardKind = 'choice' | 'typed' | 'sql' | 'js' | 'quest';
+export type CardKind = 'choice' | 'typed' | 'sql' | 'js' | 'quest' | 'craft';
 export const KIND_OF_TYPE: Record<(typeof CARD_TYPES)[number], CardKind> = {
   multiple_choice: 'choice',
   what_does_this_print: 'choice',
@@ -40,6 +42,7 @@ export const KIND_OF_TYPE: Record<(typeof CARD_TYPES)[number], CardKind> = {
   sql_query: 'sql',
   js_function: 'js',
   research_quest: 'quest',
+  craft: 'craft',
 };
 
 /** Card sizes: a 10-second form, about a minute, or 3 to 10 minutes. */
@@ -49,15 +52,76 @@ export type CardSize = 'tiny' | 'short' | 'long';
 export const FRENCH_LEVELS = ['a2', 'b1', 'b2'] as const;
 export type FrenchLevel = (typeof FRENCH_LEVELS)[number];
 
-/** Pip's growth stages in order. Adult species and legendary forms arrive in Stage 4. */
-export const STAGES = ['egg', 'hatchling', 'fledgling', 'songbird'] as const;
+/** Pip's growth stages in order. Adults moult into a species; legendary forms are traits. */
+export const STAGES = ['egg', 'hatchling', 'fledgling', 'songbird', 'adult'] as const;
+
+/** The seven adult species. */
+export const SPECIES = ['swift', 'heron', 'crow', 'woodpecker', 'parrot', 'owl', 'kingfisher'] as const;
 
 /**
  * Trait slots in drawing order, back to front. 'base' is the bird itself and
  * is not a trait slot. 'voice' traits change what Pip says and have no art.
+ * 'colour' traits recolour the bird; 'nest' traits sit beside the nest.
  */
 export const SLOT_ORDER = ['aura', 'tail', 'base', 'plumage', 'feet', 'neck', 'face', 'head', 'held', 'floating'] as const;
-export const SLOTS = ['aura', 'tail', 'plumage', 'feet', 'neck', 'face', 'head', 'held', 'floating', 'voice'] as const;
+export const SLOTS = ['aura', 'tail', 'plumage', 'feet', 'neck', 'face', 'head', 'held', 'floating', 'voice', 'nest', 'colour'] as const;
+
+/** Trait families, in the order the journal lists them. */
+export const FAMILIES = ['skill', 'life', 'pair', 'grand', 'habit', 'voice', 'nest', 'rare', 'seasonal'] as const;
+
+/** Life-win buttons. Each feeds Pip a berry of its own colour. */
+export const LIFE_WINS = ['video', 'code', 'reading'] as const;
+
+/** Personality voices (the 'voice' slot). Chatty is Pip's everyday voice. */
+export const VOICES = ['chatty', 'punny', 'philosophical', 'dramatic', 'calm', 'cheeky', 'nerdy', 'bilingue'] as const;
+
+/**
+ * Counters the engine computes from the event log, for {"stat": …} trait
+ * conditions. See src/engine/habits.ts for what each one counts.
+ */
+export const STATS = [
+  'activeDays',
+  'earlyDays',
+  'nightDays',
+  'lunchDays',
+  'fastCorrect',
+  'bestCombo',
+  'combos8',
+  'weekends',
+  'steadyWindow',
+  'comebacks',
+  'bestSitting',
+  'typesInDay',
+  'tollCards',
+  'tollVisits',
+  'bugsSolved',
+  'bestCleanRun',
+  'longFinished',
+  'warmupCards',
+  'researchQuests',
+  'lateSessions',
+  'punsLaughed',
+  'bossesBeaten',
+  'bossNoHints',
+  'practiceBeaten',
+  'goldenFeathers',
+  'shinyRolls',
+  'cardsMade',
+  'adventDoors',
+  'midnightCards',
+  'decemberCards',
+  'newYearCards',
+  'aprilBest',
+  'julyBest',
+  'octoberBest',
+  'halloweenCards',
+  'hatchdayCards',
+  'examPassed',
+  'life:video',
+  'life:code',
+  'life:reading',
+  'life:published',
+] as const;
 
 export const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const;
 
@@ -76,6 +140,9 @@ export const LINE_SITUATIONS = [
   'bonjour_morning',
   'bonjour_afternoon',
   'bonjour_evening',
+  'pun',
+  'story',
+  'moult',
 ] as const;
 
 export type Skill = (typeof SKILLS)[number];
@@ -84,6 +151,11 @@ export type Stage = (typeof STAGES)[number];
 export type Slot = (typeof SLOTS)[number];
 export type Rarity = (typeof RARITIES)[number];
 export type LineSituation = (typeof LINE_SITUATIONS)[number];
+export type Species = (typeof SPECIES)[number];
+export type Family = (typeof FAMILIES)[number];
+export type LifeWin = (typeof LIFE_WINS)[number];
+export type Voice = (typeof VOICES)[number];
+export type StatName = (typeof STATS)[number];
 
 /** Each skill has exactly one food. */
 export const FOOD_FOR_SKILL: Record<Skill, Food> = {

@@ -4,7 +4,10 @@ import { PALETTE, SPRITE_CODES, TEXT_PAIRS, contrast } from '../src/sprites/pale
 import { NEUTRAL, STAGE_ART, posedBody, FRAME, type BirdStage } from '../src/sprites/bird.ts';
 import { pipLayers } from '../src/sprites/compose.ts';
 import { FADED_MAP, dusty, faded, recolour } from '../src/sprites/filters.ts';
-import { TRAIT_ART } from '../src/sprites/traitArt.ts';
+import { COLOUR_MAPS, TRAIT_ART } from '../src/sprites/traitArt.ts';
+import { NEST_ART } from '../src/sprites/nestArt.ts';
+import { SPECIES_ART } from '../src/sprites/speciesArt.ts';
+import { SPECIES } from '../src/content/constants.ts';
 import traitsJson from '../content/traits.json';
 import type { Trait } from '../src/content/schema.ts';
 
@@ -56,7 +59,8 @@ describe('palette', () => {
 // ---------- Stage 2: the bird, its traits and its looks ----------
 
 const traits = traitsJson.traits as Trait[];
-const birdStages: BirdStage[] = ['hatchling', 'fledgling', 'songbird'];
+const birdStages: BirdStage[] = ['hatchling', 'fledgling', 'songbird', 'adult'];
+const drawn = traits.filter((t) => !['voice', 'nest', 'colour'].includes(t.slot));
 const pixels = (s: Sprite) => s.rows.join('').replace(/\./g, '').length;
 
 describe('bird', () => {
@@ -81,7 +85,7 @@ describe('bird', () => {
   });
 
   it('stages grow: each is bigger than the last', () => {
-    const sizes = birdStages.map((s) => pixels(STAGE_ART[s].body));
+    const sizes = birdStages.slice(0, 3).map((s) => pixels(STAGE_ART[s].body));
     expect(sizes[1]).toBeGreaterThan(sizes[0]!);
     expect(sizes[2]).toBeGreaterThan(sizes[1]!);
   });
@@ -105,11 +109,44 @@ describe('bird', () => {
 
 describe('trait art', () => {
   it('every trait in the catalogue has art', () => {
-    for (const t of traits) expect(TRAIT_ART[t.id], t.id).toBeTypeOf('function');
+    for (const t of traits) {
+      if (t.slot === 'nest') expect(NEST_ART[t.id], t.id).toBeDefined();
+      else if (t.slot === 'colour') expect(COLOUR_MAPS[t.id], t.id).toBeDefined();
+      else if (t.slot !== 'voice') expect(TRAIT_ART[t.id], t.id).toBeTypeOf('function');
+    }
+  });
+
+  it('nest decorations fit beside the nest and use palette codes', () => {
+    for (const [id, s] of Object.entries(NEST_ART)) {
+      expect(s.w, id).toBeLessThanOrEqual(12);
+      expect(s.h, id).toBeLessThanOrEqual(12);
+      for (const row of s.rows) {
+        expect(row.length, id).toBe(s.w);
+        for (const ch of row) expect(ch === '.' || ch in SPRITE_CODES, id).toBe(true);
+      }
+    }
+  });
+
+  it('colour palettes and species only map to palette codes', () => {
+    const maps = [...Object.values(COLOUR_MAPS), ...SPECIES.map((s) => SPECIES_ART[s].palette)];
+    for (const m of maps) for (const [a, b] of Object.entries(m)) expect(a in SPRITE_CODES && b in SPRITE_CODES).toBe(true);
+  });
+
+  it.each(SPECIES)('the %s stays inside the frame, with every trait on top', (species) => {
+    for (const t of drawn) {
+      const layers = pipLayers({ stage: 'adult', species, palette: COLOUR_MAPS.shiny, traits: [{ id: t.id, slot: t.slot, look: 'fresh' }] });
+      for (const { sprite: s, x, y } of layers) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(x + s.w, `${t.id} on ${species}`).toBeLessThanOrEqual(FRAME);
+        expect(y + s.h, `${t.id} on ${species}`).toBeLessThanOrEqual(FRAME + 1); // +1: the bob frame
+        for (const row of s.rows) for (const ch of row) expect(ch === '.' || ch in SPRITE_CODES).toBe(true);
+      }
+    }
   });
 
   it.each(birdStages)('every trait stays inside the frame on a %s, in every look and frame', (stage) => {
-    for (const t of traits) {
+    for (const t of drawn) {
       for (const look of ['fresh', 'dusty', 'faded'] as const) {
         for (const frame of [0, 1]) {
           const layers = pipLayers({ stage, frame, drizzle: true, traits: [{ id: t.id, slot: t.slot, look }] });
@@ -132,9 +169,9 @@ describe('trait art', () => {
 
   it('traits with art add pixels to the picture; voices add none', () => {
     for (const t of traits) {
-      const layers = TRAIT_ART[t.id]!({ stage: 'songbird', frame: 0 });
+      const layers = TRAIT_ART[t.id]?.({ stage: 'songbird', frame: 0 }) ?? [];
       const n = layers.reduce((sum, l) => sum + pixels(l.sprite), 0);
-      if (t.slot === 'voice') expect(n).toBe(0);
+      if (['voice', 'nest', 'colour'].includes(t.slot)) expect(n, t.id).toBe(0);
       else expect(n, t.id).toBeGreaterThan(0);
     }
   });

@@ -1,6 +1,6 @@
 // Picks what Pip says. Pure: callers pass the state, the time and an RNG.
-import type { LineSituation } from '../content/constants.ts';
-import type { Line, Lines, Rules } from '../content/schema.ts';
+import type { LineSituation, Voice } from '../content/constants.ts';
+import type { Line, Lines, Rules, Trait, VoiceLines } from '../content/schema.ts';
 import { isLateNight, type PipState } from './pip.ts';
 import type { Rng } from './rng.ts';
 
@@ -38,6 +38,55 @@ export function bonjourFor(now: number): LineSituation {
   if (h >= 5 && h < 12) return 'bonjour_morning';
   if (h >= 12 && h < 18) return 'bonjour_afternoon';
   return 'bonjour_evening';
+}
+
+/** The personality voice in use: the shown voice-slot trait's voice, or Chatty. */
+export function activeVoice(shown: PipState['shown'], traits: ReadonlyMap<string, Trait>): Voice {
+  const id = shown.voice;
+  return (id && traits.get(id)?.voice) || 'chatty';
+}
+
+/**
+ * Like pickLine, but a personality voice uses its own greeting, win and miss
+ * lines. Other situations (late night, waking, hungry) stay in Pip's
+ * everyday voice.
+ */
+export function pickVoiced(lines: Lines, voices: VoiceLines, voice: Voice, situation: LineSituation, recent: string[], rng: Rng): Spoken | null {
+  const lib = voice === 'chatty' ? undefined : voices[voice];
+  if (lib && (situation === 'greeting' || situation === 'win' || situation === 'miss')) {
+    return pickLine({ ...lines, [situation]: lib[situation] }, situation, recent, rng);
+  }
+  return pickLine(lines, situation, recent, rng);
+}
+
+export interface OpeningContext {
+  /** The user's own logged research quotes and answers (Scholar reads them back). */
+  notes: readonly string[];
+  /** Chance of a pun on opening (only before Punny is earned it's a teaser). */
+  punChance: number;
+}
+
+/**
+ * Sometimes a trait changes what Pip says when a tab opens: Storyteller tells
+ * a one-line story, Scholar reads back one of your own notes (never a fact of
+ * its own), Archivist reports your stats as SQL, and now and then Pip tries
+ * a pun. Returns null to use the normal greeting.
+ */
+export function openingExtra(state: PipState, lines: Lines, ctx: OpeningContext, recent: string[], rng: Rng): Spoken | null {
+  if (state.stage === 'egg' || state.stage === 'hatchling' || state.mood === 'asleep') return null;
+  const roll = rng();
+  const wearing = new Set(Object.values(state.shown));
+  if (wearing.has('storyteller') && roll < 0.35) return pickLine(lines, 'story', recent, rng);
+  if (wearing.has('scholar') && ctx.notes.length > 0 && roll < 0.35) {
+    const note = ctx.notes[Math.floor(rng() * ctx.notes.length)]!;
+    const short = note.length > 70 ? `${note.slice(0, 67).trimEnd()}…` : note;
+    return { text: `From your notes: “${short}”`, situation: 'greeting' };
+  }
+  if (wearing.has('archivist') && roll < 0.25) {
+    return { text: `SELECT COUNT(*) FROM cards; -- ${state.reps}`, situation: 'greeting' };
+  }
+  if (rng() < ctx.punChance) return pickLine(lines, 'pun', recent, rng);
+  return null;
 }
 
 /**

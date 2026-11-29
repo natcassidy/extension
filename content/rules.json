@@ -40,7 +40,7 @@
     ]
   },
   "growth": {
-    "fledgling": 100,
+    "fledgling": 60,
     "songbird": 500
   },
   "tiers": [
@@ -114,5 +114,55 @@
   "research": {
     "difficulty": 3,
     "quotesPerVideo": 3
+  },
+  "adult": {
+    "reps": 1500,
+    "activeDays": 30,
+    "windowDays": 30,
+    "balancedBelow": 0.3,
+    "remoultDays": 91
+  },
+  "combo": {
+    "step": 0.1,
+    "maxMultiplier": 2
+  },
+  "loot": {
+    "goldenFeather": 0.01,
+    "shiny": 0.002,
+    "palette": 0.01,
+    "rareCard": 0.04,
+    "rareCardXp": 3
+  },
+  "lifeWins": {
+    "xp": 15,
+    "perDayCap": 3,
+    "hunger": 12
+  },
+  "habits": {
+    "earlyBefore": 9,
+    "nightFrom": 22,
+    "lunchFrom": 12,
+    "lunchTo": 14,
+    "fastMs": 5000,
+    "warmupCards": 3,
+    "comebackDays": 7,
+    "steadyWindowDays": 10,
+    "midnightMinutes": 30
+  },
+  "toll": {
+    "tinyMinutes": 1,
+    "longerMinutes": 2,
+    "defaultDailyCap": 20,
+    "defaultSkipMinutes": 10
+  },
+  "quests": {
+    "perDay": 3
+  },
+  "bosses": {
+    "offerChance": 0.25
+  },
+  "reveals": {
+    "traitGapDays": 3,
+    "traitsPerMoment": 3
   }
 }

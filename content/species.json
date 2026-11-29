@@ -1,0 +1,11 @@
+{
+  "species": [
+    { "id": "swift", "name": "Swift", "food": "cloud", "personality": "Lives in the sky, barely lands, talks about scale." },
+    { "id": "heron", "name": "Heron", "food": "cracker", "personality": "Patient; waits by its data lake for the perfect query." },
+    { "id": "crow", "name": "Crow", "food": "pie", "personality": "A clever puzzle solver who collects shiny numbers." },
+    { "id": "woodpecker", "name": "Woodpecker", "food": "coffee", "personality": "Pecks out code one keystroke at a time." },
+    { "id": "parrot", "name": "Parrot", "food": "croissant", "personality": "Talks constantly, mostly in French." },
+    { "id": "owl", "name": "Owl", "food": "ink", "personality": "Wise, quotes old texts, loves your video research." },
+    { "id": "kingfisher", "name": "Kingfisher", "food": "balanced", "personality": "Every colour at once: the rarest everyday species." }
+  ]
+}

@@ -9,6 +9,7 @@
       "rarity": "common",
       "slot": "aura",
       "look": "Steam curls off its crest.",
+      "how": "Eat 10 coffee beans",
       "when": {
         "tier": {
           "java": 1
@@ -24,9 +25,42 @@
       "rarity": "uncommon",
       "slot": "held",
       "look": "Holds a tiny cup and is slightly jittery.",
+      "how": "Eat 50 coffee beans",
       "when": {
         "tier": {
           "java": 2
+        }
+      }
+    },
+    {
+      "id": "barista",
+      "name": "Barista",
+      "family": "skill",
+      "skill": "java",
+      "tier": 3,
+      "rarity": "rare",
+      "slot": "neck",
+      "look": "A tiny apron, with latte art in its speech bubbles.",
+      "how": "Eat 150 coffee beans",
+      "when": {
+        "tier": {
+          "java": 3
+        }
+      }
+    },
+    {
+      "id": "compiler",
+      "name": "Compiler",
+      "family": "skill",
+      "skill": "java",
+      "tier": 4,
+      "rarity": "epic",
+      "slot": "feet",
+      "look": "A tiny anvil; hammers out code with a clang.",
+      "how": "Eat 400 coffee beans",
+      "when": {
+        "tier": {
+          "java": 4
         }
       }
     },
@@ -39,6 +73,7 @@
       "rarity": "common",
       "slot": "neck",
       "look": "Its feathers puff up like a little cumulus.",
+      "how": "Eat 10 cloud puffs",
       "when": {
         "tier": {
           "aws": 1
@@ -54,9 +89,42 @@
       "rarity": "uncommon",
       "slot": "floating",
       "look": "A small cloud floats overhead. It drizzles on misses.",
+      "how": "Eat 50 cloud puffs",
       "when": {
         "tier": {
           "aws": 2
+        }
+      }
+    },
+    {
+      "id": "sky-architect",
+      "name": "Sky Architect",
+      "family": "skill",
+      "skill": "aws",
+      "tier": 3,
+      "rarity": "rare",
+      "slot": "head",
+      "look": "A yellow hard hat, ready to build in the sky.",
+      "how": "Eat 150 cloud puffs",
+      "when": {
+        "tier": {
+          "aws": 3
+        }
+      }
+    },
+    {
+      "id": "well-architected",
+      "name": "Well-Architected",
+      "family": "skill",
+      "skill": "aws",
+      "tier": 4,
+      "rarity": "epic",
+      "slot": "floating",
+      "look": "A little cloud castle floats beside it.",
+      "how": "Eat 400 cloud puffs",
+      "when": {
+        "tier": {
+          "aws": 4
         }
       }
     },
@@ -69,6 +137,7 @@
       "rarity": "common",
       "slot": "tail",
       "look": "Tail feathers sorted into neat rows.",
+      "how": "Eat 10 table crackers",
       "when": {
         "tier": {
           "sql": 1
@@ -84,9 +153,42 @@
       "rarity": "uncommon",
       "slot": "face",
       "look": "Round reading glasses.",
+      "how": "Eat 50 table crackers",
       "when": {
         "tier": {
           "sql": 2
+        }
+      }
+    },
+    {
+      "id": "archivist",
+      "name": "Archivist",
+      "family": "skill",
+      "skill": "sql",
+      "tier": 3,
+      "rarity": "rare",
+      "slot": "held",
+      "look": "Holds a clipboard; answers questions about your stats in SQL.",
+      "how": "Eat 150 table crackers",
+      "when": {
+        "tier": {
+          "sql": 3
+        }
+      }
+    },
+    {
+      "id": "query-whisperer",
+      "name": "Query Whisperer",
+      "family": "skill",
+      "skill": "sql",
+      "tier": 4,
+      "rarity": "epic",
+      "slot": "aura",
+      "look": "Tiny table rows orbit its head.",
+      "how": "Eat 400 table crackers",
+      "when": {
+        "tier": {
+          "sql": 4
         }
       }
     },
@@ -99,6 +201,7 @@
       "rarity": "common",
       "slot": "plumage",
       "look": "Polka dots on the wings.",
+      "how": "Eat 10 slices of pie",
       "when": {
         "tier": {
           "math": 1
@@ -114,9 +217,42 @@
       "rarity": "uncommon",
       "slot": "plumage",
       "look": "Triangle patterns across its feathers.",
+      "how": "Eat 50 slices of pie",
       "when": {
         "tier": {
           "math": 2
+        }
+      }
+    },
+    {
+      "id": "golden-spiral",
+      "name": "Golden Spiral",
+      "family": "skill",
+      "skill": "math",
+      "tier": 3,
+      "rarity": "rare",
+      "slot": "tail",
+      "look": "Its tail curls into a golden spiral.",
+      "how": "Eat 150 slices of pie",
+      "when": {
+        "tier": {
+          "math": 3
+        }
+      }
+    },
+    {
+      "id": "infinite",
+      "name": "Infinite",
+      "family": "skill",
+      "skill": "math",
+      "tier": 4,
+      "rarity": "epic",
+      "slot": "floating",
+      "look": "An ∞-shaped halo hovers overhead.",
+      "how": "Eat 400 slices of pie",
+      "when": {
+        "tier": {
+          "math": 4
         }
       }
     },
@@ -129,6 +265,7 @@
       "rarity": "common",
       "slot": "voice",
       "look": "Greets you in French, by time of day.",
+      "how": "Eat 10 croissants",
       "when": {
         "tier": {
           "french": 1
@@ -144,9 +281,42 @@
       "rarity": "uncommon",
       "slot": "head",
       "look": "A red beret, worn at an angle.",
+      "how": "Eat 50 croissants",
       "when": {
         "tier": {
           "french": 2
+        }
+      }
+    },
+    {
+      "id": "parisian",
+      "name": "Parisian",
+      "family": "skill",
+      "skill": "french",
+      "tier": 3,
+      "rarity": "rare",
+      "slot": "neck",
+      "look": "A striped scarf, worn with flair.",
+      "how": "Eat 150 croissants",
+      "when": {
+        "tier": {
+          "french": 3
+        }
+      }
+    },
+    {
+      "id": "academicien",
+      "name": "Académicien",
+      "family": "skill",
+      "skill": "french",
+      "tier": 4,
+      "rarity": "epic",
+      "slot": "plumage",
+      "look": "An embroidered green coat with gold trim.",
+      "how": "Eat 400 croissants",
+      "when": {
+        "tier": {
+          "french": 4
         }
       }
     },
@@ -159,6 +329,7 @@
       "rarity": "common",
       "slot": "face",
       "look": "An ink-stained beak tip.",
+      "how": "Eat 10 ink drops",
       "when": {
         "tier": {
           "research": 1
@@ -174,10 +345,1510 @@
       "rarity": "uncommon",
       "slot": "face",
       "look": "A gold monocle on a chain.",
+      "how": "Eat 50 ink drops",
       "when": {
         "tier": {
           "research": 2
         }
+      }
+    },
+    {
+      "id": "scholar",
+      "name": "Scholar",
+      "family": "skill",
+      "skill": "research",
+      "tier": 3,
+      "rarity": "rare",
+      "slot": "head",
+      "look": "A quill in its crest; quotes your own research notes back to you.",
+      "how": "Eat 150 ink drops",
+      "when": {
+        "tier": {
+          "research": 3
+        }
+      }
+    },
+    {
+      "id": "lorekeeper",
+      "name": "Lorekeeper",
+      "family": "skill",
+      "skill": "research",
+      "tier": 4,
+      "rarity": "epic",
+      "slot": "floating",
+      "look": "An old book floats beside it, pages turning.",
+      "how": "Eat 400 ink drops",
+      "when": {
+        "tier": {
+          "research": 4
+        }
+      }
+    },
+    {
+      "id": "on-air",
+      "name": "On Air",
+      "family": "life",
+      "rarity": "common",
+      "slot": "nest",
+      "look": "A tiny \"on air\" light glows by the nest.",
+      "how": "Log 5 video logs",
+      "when": {
+        "stat": "life:video",
+        "gte": 5
+      }
+    },
+    {
+      "id": "director",
+      "name": "Director",
+      "family": "life",
+      "rarity": "uncommon",
+      "slot": "held",
+      "look": "Holds a clapperboard and shouts \"action\".",
+      "how": "Log 20 video logs",
+      "when": {
+        "stat": "life:video",
+        "gte": 20
+      }
+    },
+    {
+      "id": "premiere",
+      "name": "Premiere",
+      "family": "life",
+      "rarity": "rare",
+      "slot": "aura",
+      "look": "A spotlight follows it around.",
+      "how": "Publish a video (tick \"it went out\" when you log it)",
+      "when": {
+        "stat": "life:published",
+        "gte": 1
+      }
+    },
+    {
+      "id": "handmade",
+      "name": "Handmade",
+      "family": "life",
+      "rarity": "common",
+      "slot": "feet",
+      "look": "Taps away at a tiny keyboard.",
+      "how": "Log 5 coding-without-AI logs",
+      "when": {
+        "stat": "life:code",
+        "gte": 5
+      }
+    },
+    {
+      "id": "wild-crest",
+      "name": "Wild Crest",
+      "family": "life",
+      "rarity": "uncommon",
+      "slot": "head",
+      "look": "Its crest sticks straight up, hacker style.",
+      "how": "Log 20 coding-without-AI logs",
+      "when": {
+        "stat": "life:code",
+        "gte": 20
+      }
+    },
+    {
+      "id": "artisan",
+      "name": "Artisan",
+      "family": "life",
+      "rarity": "rare",
+      "slot": "neck",
+      "look": "A \"made by hand\" badge on hand-stitched feathers.",
+      "how": "Log 50 coding-without-AI logs",
+      "when": {
+        "stat": "life:code",
+        "gte": 50
+      }
+    },
+    {
+      "id": "bookworm-buddy",
+      "name": "Bookworm Buddy",
+      "family": "life",
+      "rarity": "common",
+      "slot": "feet",
+      "look": "A worm friend has moved in.",
+      "how": "Log 5 reading logs",
+      "when": {
+        "stat": "life:reading",
+        "gte": 5
+      }
+    },
+    {
+      "id": "reading-nook",
+      "name": "Reading Nook",
+      "family": "life",
+      "rarity": "uncommon",
+      "slot": "nest",
+      "look": "A tiny reading lamp glows in the nest.",
+      "how": "Log 20 reading logs",
+      "when": {
+        "stat": "life:reading",
+        "gte": 20
+      }
+    },
+    {
+      "id": "bibliophile",
+      "name": "Bibliophile",
+      "family": "life",
+      "rarity": "rare",
+      "slot": "feet",
+      "look": "Perches on a stack of books.",
+      "how": "Log 50 reading logs",
+      "when": {
+        "stat": "life:reading",
+        "gte": 50
+      }
+    },
+    {
+      "id": "backend-bird",
+      "name": "Backend Bird",
+      "family": "pair",
+      "parents": [
+        "aws",
+        "java"
+      ],
+      "rarity": "rare",
+      "slot": "neck",
+      "look": "A tiny hoodie and a sticker-covered laptop.",
+      "how": "AWS and Java at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "aws": 2,
+              "java": 2
+            }
+          },
+          {
+            "fresh": [
+              "aws",
+              "java"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-lake-duck",
+      "name": "Data Lake Duck",
+      "family": "pair",
+      "parents": [
+        "aws",
+        "sql"
+      ],
+      "rarity": "rare",
+      "slot": "feet",
+      "look": "Webbed feet, paddling in a little pond.",
+      "how": "AWS and SQL at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "aws": 2,
+              "sql": 2
+            }
+          },
+          {
+            "fresh": [
+              "aws",
+              "sql"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost-optimizer",
+      "name": "Cost Optimizer",
+      "family": "pair",
+      "parents": [
+        "aws",
+        "math"
+      ],
+      "rarity": "rare",
+      "slot": "held",
+      "look": "A tiny calculator and a coin purse.",
+      "how": "AWS and Math at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "aws": 2,
+              "math": 2
+            }
+          },
+          {
+            "fresh": [
+              "aws",
+              "math"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "jet-setter",
+      "name": "Jet-setter",
+      "family": "pair",
+      "parents": [
+        "aws",
+        "french"
+      ],
+      "rarity": "rare",
+      "slot": "held",
+      "look": "A passport and a little suitcase.",
+      "how": "AWS and French at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "aws": 2,
+              "french": 2
+            }
+          },
+          {
+            "fresh": [
+              "aws",
+              "french"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cloud-detective",
+      "name": "Cloud Detective",
+      "family": "pair",
+      "parents": [
+        "aws",
+        "research"
+      ],
+      "rarity": "rare",
+      "slot": "head",
+      "look": "A deerstalker cap and a magnifying glass.",
+      "how": "AWS and Research at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "aws": 2,
+              "research": 2
+            }
+          },
+          {
+            "fresh": [
+              "aws",
+              "research"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "full-stack",
+      "name": "Full Stack",
+      "family": "pair",
+      "parents": [
+        "java",
+        "sql"
+      ],
+      "rarity": "rare",
+      "slot": "held",
+      "look": "Balances a stack of tiny pancakes.",
+      "how": "Java and SQL at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "java": 2,
+              "sql": 2
+            }
+          },
+          {
+            "fresh": [
+              "java",
+              "sql"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "algorithmist",
+      "name": "Algorithmist",
+      "family": "pair",
+      "parents": [
+        "java",
+        "math"
+      ],
+      "rarity": "rare",
+      "slot": "held",
+      "look": "Flicks the beads of a tiny abacus.",
+      "how": "Java and Math at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "java": 2,
+              "math": 2
+            }
+          },
+          {
+            "fresh": [
+              "java",
+              "math"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "polyglot",
+      "name": "Polyglot",
+      "family": "pair",
+      "parents": [
+        "java",
+        "french"
+      ],
+      "rarity": "rare",
+      "slot": "floating",
+      "look": "Speech bubbles switch between French and code.",
+      "how": "Java and French at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "java": 2,
+              "french": 2
+            }
+          },
+          {
+            "fresh": [
+              "java",
+              "french"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-archaeologist",
+      "name": "Code Archaeologist",
+      "family": "pair",
+      "parents": [
+        "java",
+        "research"
+      ],
+      "rarity": "rare",
+      "slot": "held",
+      "look": "A brush and a fossilised semicolon.",
+      "how": "Java and Research at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "java": 2,
+              "research": 2
+            }
+          },
+          {
+            "fresh": [
+              "java",
+              "research"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-sage",
+      "name": "Data Sage",
+      "family": "pair",
+      "parents": [
+        "sql",
+        "math"
+      ],
+      "rarity": "rare",
+      "slot": "floating",
+      "look": "A glowing data orb hovers beside it.",
+      "how": "SQL and Math at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "sql": 2,
+              "math": 2
+            }
+          },
+          {
+            "fresh": [
+              "sql",
+              "math"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bibliothecaire",
+      "name": "Bibliothécaire",
+      "family": "pair",
+      "parents": [
+        "sql",
+        "french"
+      ],
+      "rarity": "rare",
+      "slot": "nest",
+      "look": "A tiny card-catalogue drawer.",
+      "how": "SQL and French at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "sql": 2,
+              "french": 2
+            }
+          },
+          {
+            "fresh": [
+              "sql",
+              "french"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fact-checker",
+      "name": "Fact Checker",
+      "family": "pair",
+      "parents": [
+        "sql",
+        "research"
+      ],
+      "rarity": "rare",
+      "slot": "held",
+      "look": "A red pencil for ticking facts.",
+      "how": "SQL and Research at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "sql": 2,
+              "research": 2
+            }
+          },
+          {
+            "fresh": [
+              "sql",
+              "research"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pascals-pupil",
+      "name": "Pascal's Pupil",
+      "family": "pair",
+      "parents": [
+        "math",
+        "french"
+      ],
+      "rarity": "rare",
+      "slot": "head",
+      "look": "A powdered wig and a tiny triangle of numbers.",
+      "how": "Math and French at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "math": 2,
+              "french": 2
+            }
+          },
+          {
+            "fresh": [
+              "math",
+              "french"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sacred-geometry",
+      "name": "Sacred Geometry",
+      "family": "pair",
+      "parents": [
+        "math",
+        "research"
+      ],
+      "rarity": "rare",
+      "slot": "aura",
+      "look": "A soft halo of geometric patterns.",
+      "how": "Math and Research at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "math": 2,
+              "research": 2
+            }
+          },
+          {
+            "fresh": [
+              "math",
+              "research"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sorbonne-scholar",
+      "name": "Sorbonne Scholar",
+      "family": "pair",
+      "parents": [
+        "french",
+        "research"
+      ],
+      "rarity": "rare",
+      "slot": "neck",
+      "look": "An academic gown and a French book.",
+      "how": "French and Research at tier 2, both fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "french": 2,
+              "research": 2
+            }
+          },
+          {
+            "fresh": [
+              "french",
+              "research"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-engineer",
+      "name": "Data Engineer",
+      "family": "grand",
+      "parents": [
+        "aws",
+        "sql",
+        "math"
+      ],
+      "rarity": "epic",
+      "slot": "head",
+      "look": "A hard hat with a data orb on top: the career-goal trait.",
+      "how": "AWS, SQL and Math at tier 3, all fresh",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "aws": 3,
+              "sql": 3,
+              "math": 3
+            }
+          },
+          {
+            "fresh": [
+              "aws",
+              "sql",
+              "math"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "interview-ready",
+      "name": "Interview Ready",
+      "family": "grand",
+      "parents": [
+        "java",
+        "math"
+      ],
+      "rarity": "epic",
+      "slot": "neck",
+      "look": "A tiny tie and a confident strut.",
+      "how": "Java and Math at tier 3, plus 20 coding-without-AI logs",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "java": 3,
+              "math": 3
+            }
+          },
+          {
+            "fresh": [
+              "java",
+              "math"
+            ]
+          },
+          {
+            "stat": "life:code",
+            "gte": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "documentary-maker",
+      "name": "Documentary Maker",
+      "family": "grand",
+      "parents": [
+        "french",
+        "research"
+      ],
+      "rarity": "epic",
+      "slot": "held",
+      "look": "A boom mic, ready to record.",
+      "how": "French and Research at tier 2, plus 20 video logs",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "french": 2,
+              "research": 2
+            }
+          },
+          {
+            "fresh": [
+              "french",
+              "research"
+            ]
+          },
+          {
+            "stat": "life:video",
+            "gte": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "storyteller",
+      "name": "Storyteller",
+      "family": "grand",
+      "rarity": "epic",
+      "slot": "held",
+      "look": "Holds a storybook; reads you a one-line story when a tab opens.",
+      "how": "Research at tier 2, 20 video logs and 20 reading logs",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "research": 2
+            }
+          },
+          {
+            "stat": "life:video",
+            "gte": 20
+          },
+          {
+            "stat": "life:reading",
+            "gte": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "renaissance-bird",
+      "name": "Renaissance Bird",
+      "family": "grand",
+      "parents": [
+        "java",
+        "aws",
+        "sql",
+        "math",
+        "french",
+        "research"
+      ],
+      "rarity": "epic",
+      "slot": "plumage",
+      "look": "Shimmering plumage that cycles through every skill colour.",
+      "how": "All six skills at tier 2 and fresh at once",
+      "when": {
+        "all": [
+          {
+            "tier": {
+              "java": 2,
+              "aws": 2,
+              "sql": 2,
+              "math": 2,
+              "french": 2,
+              "research": 2
+            }
+          },
+          {
+            "fresh": [
+              "java",
+              "aws",
+              "sql",
+              "math",
+              "french",
+              "research"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "early-bird",
+      "name": "Early Bird",
+      "family": "habit",
+      "rarity": "common",
+      "slot": "aura",
+      "look": "A sunrise halo.",
+      "how": "Cards before 9 AM on 5 days",
+      "when": {
+        "stat": "earlyDays",
+        "gte": 5
+      }
+    },
+    {
+      "id": "night-owl",
+      "name": "Night Owl",
+      "family": "habit",
+      "rarity": "common",
+      "slot": "face",
+      "look": "Glowing eyes and little ear tufts.",
+      "how": "Cards after 10 PM on 5 days",
+      "when": {
+        "stat": "nightDays",
+        "gte": 5
+      }
+    },
+    {
+      "id": "lunch-break",
+      "name": "Lunch Break",
+      "family": "habit",
+      "rarity": "common",
+      "slot": "held",
+      "look": "Holds a tiny sandwich.",
+      "how": "Cards between noon and 2 PM on 5 days",
+      "when": {
+        "stat": "lunchDays",
+        "gte": 5
+      }
+    },
+    {
+      "id": "speed-stripes",
+      "name": "Speed Stripes",
+      "family": "habit",
+      "rarity": "uncommon",
+      "slot": "aura",
+      "look": "Motion lines streak behind it.",
+      "how": "25 right answers in under 5 seconds",
+      "when": {
+        "stat": "fastCorrect",
+        "gte": 25
+      }
+    },
+    {
+      "id": "combo-crest",
+      "name": "Combo Crest",
+      "family": "habit",
+      "rarity": "uncommon",
+      "slot": "head",
+      "look": "A tall crest that grows with your best combo.",
+      "how": "Reach a 10-card combo",
+      "when": {
+        "stat": "bestCombo",
+        "gte": 10
+      }
+    },
+    {
+      "id": "weekend-warrior",
+      "name": "Weekend Warrior",
+      "family": "habit",
+      "rarity": "common",
+      "slot": "head",
+      "look": "A red sweatband.",
+      "how": "Study on 4 different weekends",
+      "when": {
+        "stat": "weekends",
+        "gte": 4
+      }
+    },
+    {
+      "id": "steady-wings",
+      "name": "Steady Wings",
+      "family": "habit",
+      "rarity": "uncommon",
+      "slot": "plumage",
+      "look": "A calm, even glow along its wings.",
+      "how": "Active on 7 of any 10 days",
+      "when": {
+        "stat": "steadyWindow",
+        "gte": 7
+      }
+    },
+    {
+      "id": "comeback-kid",
+      "name": "Comeback Kid",
+      "family": "habit",
+      "rarity": "common",
+      "slot": "plumage",
+      "look": "One bright new feather.",
+      "how": "Come back after 7 or more days away",
+      "when": {
+        "stat": "comebacks",
+        "gte": 1
+      }
+    },
+    {
+      "id": "snack-attack",
+      "name": "Snack Attack",
+      "family": "habit",
+      "rarity": "uncommon",
+      "slot": "face",
+      "look": "Round, chubby cheeks.",
+      "how": "20 cards in one sitting",
+      "when": {
+        "stat": "bestSitting",
+        "gte": 20
+      }
+    },
+    {
+      "id": "explorer",
+      "name": "Explorer",
+      "family": "habit",
+      "rarity": "uncommon",
+      "slot": "held",
+      "look": "A tiny backpack, packed for adventure.",
+      "how": "6 different card types in one day",
+      "when": {
+        "stat": "typesInDay",
+        "gte": 6
+      }
+    },
+    {
+      "id": "unbothered",
+      "name": "Unbothered",
+      "family": "habit",
+      "rarity": "rare",
+      "slot": "aura",
+      "look": "A calm zen glow.",
+      "how": "Choose a card at the Reddit toll 10 times",
+      "when": {
+        "stat": "tollCards",
+        "gte": 10
+      }
+    },
+    {
+      "id": "bug-hunter",
+      "name": "Bug Hunter",
+      "family": "habit",
+      "rarity": "rare",
+      "slot": "held",
+      "look": "A butterfly net, for bugs.",
+      "how": "Solve 25 spot-the-bug cards",
+      "when": {
+        "stat": "bugsSolved",
+        "gte": 25
+      }
+    },
+    {
+      "id": "perfectionist",
+      "name": "Perfectionist",
+      "family": "habit",
+      "rarity": "uncommon",
+      "slot": "face",
+      "look": "A gleam in one eye.",
+      "how": "10 right in a row",
+      "when": {
+        "stat": "bestCleanRun",
+        "gte": 10
+      }
+    },
+    {
+      "id": "deep-diver",
+      "name": "Deep Diver",
+      "family": "habit",
+      "rarity": "uncommon",
+      "slot": "head",
+      "look": "A tiny snorkel.",
+      "how": "Finish a 3-to-10-minute challenge",
+      "when": {
+        "stat": "longFinished",
+        "gte": 1
+      }
+    },
+    {
+      "id": "tiny-steps",
+      "name": "Tiny Steps",
+      "family": "habit",
+      "rarity": "uncommon",
+      "slot": "feet",
+      "look": "Little footprints trail behind it.",
+      "how": "100 warm-up cards (the first three of a sitting)",
+      "when": {
+        "stat": "warmupCards",
+        "gte": 100
+      }
+    },
+    {
+      "id": "no-peeking",
+      "name": "No Peeking",
+      "family": "habit",
+      "rarity": "epic",
+      "slot": "face",
+      "look": "A proud closed-eye smile.",
+      "how": "Beat a weekly boss without revealing a solution",
+      "when": {
+        "stat": "bossNoHints",
+        "gte": 1
+      }
+    },
+    {
+      "id": "voice-chatty",
+      "name": "Chatty",
+      "family": "voice",
+      "voice": "chatty",
+      "rarity": "common",
+      "slot": "voice",
+      "look": "Lots of small talk and encouragement.",
+      "how": "Grow into a songbird",
+      "when": {
+        "stage": "songbird"
+      }
+    },
+    {
+      "id": "voice-punny",
+      "name": "Punny",
+      "family": "voice",
+      "voice": "punny",
+      "rarity": "uncommon",
+      "slot": "voice",
+      "look": "Bad programming and bird puns.",
+      "how": "Laugh at 10 of its puns (the HA! button)",
+      "when": {
+        "stat": "punsLaughed",
+        "gte": 10
+      }
+    },
+    {
+      "id": "voice-philosophical",
+      "name": "Philosophical",
+      "family": "voice",
+      "voice": "philosophical",
+      "rarity": "rare",
+      "slot": "voice",
+      "look": "Short reflections and sayings from many traditions.",
+      "how": "Finish 30 research quests",
+      "when": {
+        "stat": "researchQuests",
+        "gte": 30
+      }
+    },
+    {
+      "id": "voice-dramatic",
+      "name": "Dramatic",
+      "family": "voice",
+      "voice": "dramatic",
+      "rarity": "rare",
+      "slot": "voice",
+      "look": "Gasps, swoons and big reactions.",
+      "how": "Reach a combo of 8 or more, 5 times",
+      "when": {
+        "stat": "combos8",
+        "gte": 5
+      }
+    },
+    {
+      "id": "voice-calm",
+      "name": "Calm",
+      "family": "voice",
+      "voice": "calm",
+      "rarity": "uncommon",
+      "slot": "voice",
+      "look": "Slow, gentle, low-pressure lines.",
+      "how": "20 sittings that start after 10 PM",
+      "when": {
+        "stat": "lateSessions",
+        "gte": 20
+      }
+    },
+    {
+      "id": "voice-cheeky",
+      "name": "Cheeky",
+      "family": "voice",
+      "voice": "cheeky",
+      "rarity": "uncommon",
+      "slot": "voice",
+      "look": "Teases you about Reddit, kindly.",
+      "how": "Visit the toll screen 25 times",
+      "when": {
+        "stat": "tollVisits",
+        "gte": 25
+      }
+    },
+    {
+      "id": "voice-nerdy",
+      "name": "Nerdy",
+      "family": "voice",
+      "voice": "nerdy",
+      "rarity": "rare",
+      "slot": "voice",
+      "look": "Fun facts about AWS, SQL and maths.",
+      "how": "Tier 3 in any two of Java, AWS, SQL and Math",
+      "when": {
+        "any": [
+          {
+            "tier": {
+              "java": 3,
+              "aws": 3
+            }
+          },
+          {
+            "tier": {
+              "java": 3,
+              "sql": 3
+            }
+          },
+          {
+            "tier": {
+              "java": 3,
+              "math": 3
+            }
+          },
+          {
+            "tier": {
+              "aws": 3,
+              "sql": 3
+            }
+          },
+          {
+            "tier": {
+              "aws": 3,
+              "math": 3
+            }
+          },
+          {
+            "tier": {
+              "sql": 3,
+              "math": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "voice-bilingue",
+      "name": "Bilingue",
+      "family": "voice",
+      "voice": "bilingue",
+      "rarity": "rare",
+      "slot": "voice",
+      "look": "Speaks mostly French, with the English underneath.",
+      "how": "French at tier 3",
+      "when": {
+        "tier": {
+          "french": 3
+        }
+      }
+    },
+    {
+      "id": "server-rack",
+      "name": "Tiny Server Rack",
+      "family": "nest",
+      "rarity": "uncommon",
+      "slot": "nest",
+      "look": "Blinking lights beside the nest.",
+      "how": "Eat 100 cloud puffs",
+      "when": {
+        "food": "cloud",
+        "gte": 100
+      }
+    },
+    {
+      "id": "schema-whiteboard",
+      "name": "Schema Whiteboard",
+      "family": "nest",
+      "rarity": "uncommon",
+      "slot": "nest",
+      "look": "A mini whiteboard with a schema sketch.",
+      "how": "Eat 100 table crackers",
+      "when": {
+        "food": "cracker",
+        "gte": 100
+      }
+    },
+    {
+      "id": "proof-chalkboard",
+      "name": "Proof Chalkboard",
+      "family": "nest",
+      "rarity": "uncommon",
+      "slot": "nest",
+      "look": "A chalkboard of proofs.",
+      "how": "Eat 100 slices of pie",
+      "when": {
+        "food": "pie",
+        "gte": 100
+      }
+    },
+    {
+      "id": "espresso-machine",
+      "name": "Espresso Machine",
+      "family": "nest",
+      "rarity": "uncommon",
+      "slot": "nest",
+      "look": "A little espresso machine, always warm.",
+      "how": "Eat 100 coffee beans",
+      "when": {
+        "food": "coffee",
+        "gte": 100
+      }
+    },
+    {
+      "id": "eiffel-tower",
+      "name": "Eiffel Tower",
+      "family": "nest",
+      "rarity": "uncommon",
+      "slot": "nest",
+      "look": "A tiny model of the Eiffel Tower.",
+      "how": "Eat 100 croissants",
+      "when": {
+        "food": "croissant",
+        "gte": 100
+      }
+    },
+    {
+      "id": "candle-manuscript",
+      "name": "Candle and Manuscript",
+      "family": "nest",
+      "rarity": "uncommon",
+      "slot": "nest",
+      "look": "A candle and an old manuscript.",
+      "how": "Eat 100 ink drops",
+      "when": {
+        "food": "ink",
+        "gte": 100
+      }
+    },
+    {
+      "id": "film-camera",
+      "name": "Film Camera",
+      "family": "nest",
+      "rarity": "uncommon",
+      "slot": "nest",
+      "look": "A little film camera on a tripod.",
+      "how": "Log 10 video wins",
+      "when": {
+        "stat": "life:video",
+        "gte": 10
+      }
+    },
+    {
+      "id": "bookshelf",
+      "name": "Bookshelf",
+      "family": "nest",
+      "rarity": "uncommon",
+      "slot": "nest",
+      "look": "A bookshelf, nicely full.",
+      "how": "Log 10 reading wins",
+      "when": {
+        "stat": "life:reading",
+        "gte": 10
+      }
+    },
+    {
+      "id": "carved-keyboard",
+      "name": "Hand-carved Keyboard",
+      "family": "nest",
+      "rarity": "uncommon",
+      "slot": "nest",
+      "look": "A keyboard carved from wood.",
+      "how": "Log 10 coding-without-AI wins",
+      "when": {
+        "stat": "life:code",
+        "gte": 10
+      }
+    },
+    {
+      "id": "trophy-shelf",
+      "name": "Trophy Shelf",
+      "family": "nest",
+      "rarity": "rare",
+      "slot": "nest",
+      "look": "A shelf for trophies, with a first one on it.",
+      "how": "Beat your first weekly boss",
+      "when": {
+        "stat": "bossesBeaten",
+        "gte": 1
+      }
+    },
+    {
+      "id": "exam-scroll",
+      "name": "Practice Exam Scroll",
+      "family": "nest",
+      "rarity": "epic",
+      "slot": "nest",
+      "look": "A rolled-up scroll with a pass mark on it.",
+      "how": "Pass the 20-card AWS practice exam (EXAM screen)",
+      "when": {
+        "stat": "practiceBeaten",
+        "gte": 1
+      }
+    },
+    {
+      "id": "four-leaf-clover",
+      "name": "Four-leaf Clover",
+      "family": "nest",
+      "rarity": "rare",
+      "slot": "nest",
+      "look": "A lucky clover in a tiny pot.",
+      "how": "Find a Golden Feather",
+      "when": {
+        "stat": "goldenFeathers",
+        "gte": 1
+      }
+    },
+    {
+      "id": "golden-feather",
+      "name": "Golden Feather",
+      "family": "rare",
+      "rarity": "legendary",
+      "slot": "head",
+      "look": "A single golden plume in its crest.",
+      "how": "A 1-in-100 chance on any right answer",
+      "when": {
+        "stat": "goldenFeathers",
+        "gte": 1
+      }
+    },
+    {
+      "id": "shiny",
+      "name": "Shiny",
+      "family": "rare",
+      "rarity": "legendary",
+      "slot": "colour",
+      "look": "An alternate colour palette, rose and lilac.",
+      "how": "A 1-in-500 chance at hatching and at each moult",
+      "when": {
+        "stat": "shinyRolls",
+        "gte": 1
+      }
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "family": "rare",
+      "rarity": "legendary",
+      "slot": "colour",
+      "look": "Full flame colours, red and gold.",
+      "how": "Pass the AWS Solutions Architect Associate exam",
+      "when": {
+        "stat": "examPassed",
+        "gte": 1
+      }
+    },
+    {
+      "id": "ancient",
+      "name": "Ancient",
+      "family": "rare",
+      "rarity": "legendary",
+      "slot": "colour",
+      "look": "Silver-white feathers, wise and old.",
+      "how": "365 active days in total, in any order",
+      "when": {
+        "stat": "activeDays",
+        "gte": 365
+      }
+    },
+    {
+      "id": "rainbow-tail",
+      "name": "Rainbow Tail",
+      "family": "rare",
+      "rarity": "epic",
+      "slot": "tail",
+      "look": "A tail in every colour.",
+      "how": "100 active days in total",
+      "when": {
+        "stat": "activeDays",
+        "gte": 100
+      }
+    },
+    {
+      "id": "boss-slayer",
+      "name": "Boss Slayer",
+      "family": "rare",
+      "rarity": "epic",
+      "slot": "head",
+      "look": "A tiny crown.",
+      "how": "Beat 10 weekly bosses",
+      "when": {
+        "stat": "bossesBeaten",
+        "gte": 10
+      }
+    },
+    {
+      "id": "premiere-night",
+      "name": "Premiere Night",
+      "family": "rare",
+      "rarity": "epic",
+      "slot": "held",
+      "look": "A tiny trophy for your first video.",
+      "how": "Publish your first video",
+      "when": {
+        "stat": "life:published",
+        "gte": 1
+      }
+    },
+    {
+      "id": "midnight-snack",
+      "name": "Midnight Snack",
+      "family": "rare",
+      "rarity": "rare",
+      "slot": "held",
+      "look": "A crescent-moon cookie.",
+      "how": "A card just after midnight",
+      "riddle": "Something stirs when both hands point up.",
+      "when": {
+        "stat": "midnightCards",
+        "gte": 1
+      }
+    },
+    {
+      "id": "the-teacher",
+      "name": "The Teacher",
+      "family": "rare",
+      "rarity": "epic",
+      "slot": "head",
+      "look": "A little mortarboard with a tassel.",
+      "how": "Write a card of your own",
+      "riddle": "Pip wants to learn something from you.",
+      "waitsFor": "Write-your-own cards (Stage 5)",
+      "when": {
+        "stat": "cardsMade",
+        "gte": 1
+      }
+    },
+    {
+      "id": "equilibrium",
+      "name": "Equilibrium",
+      "family": "rare",
+      "rarity": "epic",
+      "slot": "aura",
+      "look": "A balanced ring of light, every colour the same.",
+      "how": "Every skill at tier 2 or more, all within one tier of each other",
+      "riddle": "When every feather weighs the same.",
+      "when": {
+        "spread": 1
+      }
+    },
+    {
+      "id": "winter-scarf",
+      "name": "Winter Scarf",
+      "family": "seasonal",
+      "rarity": "uncommon",
+      "slot": "neck",
+      "look": "A cosy red and white scarf.",
+      "how": "Any card in December",
+      "when": {
+        "stat": "decemberCards",
+        "gte": 1
+      }
+    },
+    {
+      "id": "advent-star",
+      "name": "Advent Star",
+      "family": "seasonal",
+      "rarity": "rare",
+      "slot": "floating",
+      "look": "A golden star twinkles above.",
+      "how": "Open all the advent-calendar doors in December",
+      "waitsFor": "The advent calendar (Stage 5)",
+      "when": {
+        "stat": "adventDoors",
+        "gte": 24
+      }
+    },
+    {
+      "id": "party-hat",
+      "name": "Party Hat",
+      "family": "seasonal",
+      "rarity": "uncommon",
+      "slot": "head",
+      "look": "A striped party hat.",
+      "how": "A card on New Year’s Day",
+      "when": {
+        "stat": "newYearCards",
+        "gte": 1
+      }
+    },
+    {
+      "id": "spring-blossom",
+      "name": "Spring Blossom",
+      "family": "seasonal",
+      "rarity": "uncommon",
+      "slot": "head",
+      "look": "A pink blossom tucked behind its crest.",
+      "how": "20 cards in April",
+      "when": {
+        "stat": "aprilBest",
+        "gte": 20
+      }
+    },
+    {
+      "id": "sunglasses",
+      "name": "Sunglasses",
+      "family": "seasonal",
+      "rarity": "uncommon",
+      "slot": "face",
+      "look": "Very cool sunglasses.",
+      "how": "20 cards in July",
+      "when": {
+        "stat": "julyBest",
+        "gte": 20
+      }
+    },
+    {
+      "id": "autumn-leaf",
+      "name": "Autumn Leaf",
+      "family": "seasonal",
+      "rarity": "uncommon",
+      "slot": "floating",
+      "look": "An orange leaf drifts down beside it.",
+      "how": "20 cards in October",
+      "when": {
+        "stat": "octoberBest",
+        "gte": 20
+      }
+    },
+    {
+      "id": "pumpkin-hat",
+      "name": "Pumpkin Hat",
+      "family": "seasonal",
+      "rarity": "rare",
+      "slot": "head",
+      "look": "A little pumpkin, worn as a hat.",
+      "how": "A card on October 31",
+      "when": {
+        "stat": "halloweenCards",
+        "gte": 1
+      }
+    },
+    {
+      "id": "hatchday-cake",
+      "name": "Hatch-day Cake",
+      "family": "seasonal",
+      "rarity": "rare",
+      "slot": "held",
+      "look": "A tiny cake with one candle.",
+      "how": "A card on Pip’s hatching anniversary",
+      "when": {
+        "stat": "hatchdayCards",
+        "gte": 1
       }
     }
   ]

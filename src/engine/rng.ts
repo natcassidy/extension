@@ -31,3 +31,17 @@ export function shuffled<T>(items: readonly T[], rng: Rng): T[] {
   }
   return out;
 }
+
+/**
+ * A stable number in [0, 1) from a string (FNV-1a, then mulberry32 to mix).
+ * Loot drops use it so that recomputing from the event log always gives the
+ * same drops.
+ */
+export function hash01(key: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return seededRng(h >>> 0)();
+}

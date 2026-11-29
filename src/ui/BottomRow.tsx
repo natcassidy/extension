@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import type { DayStats } from '../engine/stats.ts';
 
 interface Props {
@@ -6,9 +7,16 @@ interface Props {
   target: number;
   max: number;
   combo: number;
+  /** The XP multiplier the next right answer gets. */
+  multiplier: number;
+  maxMultiplier: number;
+  /** Minutes banked for the toll, when it's on. */
+  bank?: number | null;
+  /** The quests panel. */
+  children?: ComponentChildren;
 }
 
-export function BottomRow({ today, reps, target, max, combo }: Props) {
+export function BottomRow({ today, reps, target, max, combo, multiplier, maxMultiplier, bank, children }: Props) {
   return (
     <section class="bottom" aria-label="Today">
       <div class="panel">
@@ -29,6 +37,12 @@ export function BottomRow({ today, reps, target, max, combo }: Props) {
           <span>Reps, all time</span>
           <span data-testid="reps">{reps}</span>
         </div>
+        {bank !== null && bank !== undefined && (
+          <div class="stat-row" title="Minutes banked for the sites on your toll list">
+            <span>Minutes banked</span>
+            <span data-testid="bank">{bank}</span>
+          </div>
+        )}
       </div>
 
       <div class="panel">
@@ -40,24 +54,26 @@ export function BottomRow({ today, reps, target, max, combo }: Props) {
         </div>
         <div class="stat-row">
           <span>{target === 1 ? 'Starting easy' : `Step ${target} of ${max}`}</span>
-          <span>{combo >= 2 ? `COMBO x${combo}` : ''}</span>
+        </div>
+        <h2 class="label combo-label">Combo</h2>
+        <div
+          class={`combo-meter ${combo >= 2 ? 'hot' : ''}`}
+          role="meter"
+          aria-label="XP multiplier from your combo"
+          aria-valuemin={1}
+          aria-valuemax={maxMultiplier}
+          aria-valuenow={multiplier}
+          data-testid="combo-meter"
+        >
+          <span style={{ width: `${((multiplier - 1) / (maxMultiplier - 1)) * 100}%` }} />
+        </div>
+        <div class="stat-row">
+          <span>{combo >= 1 ? `${combo} in a row` : 'A right answer starts it'}</span>
+          <span data-testid="multiplier">×{multiplier.toFixed(1)} XP</span>
         </div>
       </div>
 
-      <div class="panel">
-        <h2 class="label">Keys</h2>
-        <ul class="keys">
-          <li>
-            <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> answer
-          </li>
-          <li>
-            <kbd>ENTER</kbd> next card
-          </li>
-          <li>
-            <kbd>ESC</kbd> skip
-          </li>
-        </ul>
-      </div>
+      {children}
     </section>
   );
 }

@@ -1,13 +1,23 @@
 // Pure functions from the event log to everything the UI shows.
 // No side effects, no clock reads: callers pass `now`.
-import type { Food, Rules, Skill } from '../content/schema.ts';
-import { FOOD_FOR_SKILL, SKILLS } from '../content/constants.ts';
+import type { Food, LifeWin, Rules, Skill } from '../content/schema.ts';
+import { FOOD_FOR_SKILL, LIFE_WINS, SKILLS } from '../content/constants.ts';
 import { isCardEvent, repOf, type PipEvent } from './events.ts';
+import { dayKey } from './habits.ts';
 
+/** XP for one event before the combo multiplier (rare cards included). */
 export function xpForEvent(e: PipEvent, rules: Rules): number {
+  if (e.type === 'quest_completed' || e.type === 'boss_finished') return e.xp;
   const rep = repOf(e, rules.research.difficulty);
   if (!rep) return 0;
-  return rep.correct ? rules.xp.correctBase + rules.xp.correctPerDifficulty * rep.difficulty : rules.xp.wrong;
+  const base = rep.correct ? rules.xp.correctBase + rules.xp.correctPerDifficulty * rep.difficulty : rules.xp.wrong;
+  return e.type === 'card_answered' && e.rare && rep.correct ? Math.round(base * rules.loot.rareCardXp) : base;
+}
+
+/** The combo meter: 1× for the first right answer, +step for each one after, capped. */
+export function comboMultiplier(combo: number, rules: Rules): number {
+  if (combo <= 1) return 1;
+  return Math.min(rules.combo.maxMultiplier, Math.round((1 + rules.combo.step * (combo - 1)) * 100) / 100);
 }
 
 export interface LevelInfo {
@@ -126,6 +136,8 @@ export interface Stats {
   level: LevelInfo;
   perSkill: Record<Skill, SkillStats>;
   foods: Record<Food, number>;
+  /** Life wins logged, per kind. */
+  berries: Record<LifeWin, number>;
   today: DayStats;
   /** 0..cracksToHatch. The egg cracks a little more with each card. */
   eggCracks: number;
@@ -144,11 +156,38 @@ export function computeStats(events: readonly PipEvent[], now: number, rules: Ru
   let reps = 0;
   let correct = 0;
   const today: DayStats = { answered: 0, correct: 0, xp: 0 };
+  const berries = Object.fromEntries(LIFE_WINS.map((k) => [k, 0])) as Record<LifeWin, number>;
+  const lifeByDay = new Map<string, number>();
+  const gap = rules.sessionGapMinutes * 60_000;
+  let combo = 0;
+  let lastCardTs = -Infinity;
+  const isToday = (ts: number) => ts >= dayStart && ts <= now;
 
   for (const event of events) {
+    if (event.type === 'life_win_logged') {
+      berries[event.kind] += 1;
+      const key = `${event.kind}:${dayKey(event.ts)}`;
+      const n = (lifeByDay.get(key) ?? 0) + 1;
+      lifeByDay.set(key, n);
+      if (n <= rules.lifeWins.perDayCap) {
+        xp += rules.lifeWins.xp;
+        if (isToday(event.ts)) today.xp += rules.lifeWins.xp;
+      }
+      continue;
+    }
+    if (event.type === 'quest_completed' || event.type === 'boss_finished') {
+      xp += event.xp;
+      if (isToday(event.ts)) today.xp += event.xp;
+      continue;
+    }
+    if (isCardEvent(event)) {
+      if (event.ts - lastCardTs > gap) combo = 0;
+      lastCardTs = event.ts;
+    }
     const e = repOf(event, rules.research.difficulty);
     if (!e) continue;
-    const gained = xpForEvent(event, rules);
+    combo = e.correct ? combo + 1 : 0;
+    const gained = e.correct ? Math.round(xpForEvent(event, rules) * comboMultiplier(combo, rules)) : xpForEvent(event, rules);
     xp += gained;
     reps += 1;
     const s = perSkill[e.skill];
@@ -158,7 +197,7 @@ export function computeStats(events: readonly PipEvent[], now: number, rules: Ru
       s.correct += 1;
       s.food += 1;
     }
-    if (e.ts >= dayStart && e.ts <= now) {
+    if (isToday(e.ts)) {
       today.answered += 1;
       today.xp += gained;
       if (e.correct) today.correct += 1;
@@ -174,6 +213,7 @@ export function computeStats(events: readonly PipEvent[], now: number, rules: Ru
     level: levelFor(xp, rules),
     perSkill,
     foods,
+    berries,
     today,
     eggCracks: Math.min(reps, rules.egg.cracksToHatch),
   };

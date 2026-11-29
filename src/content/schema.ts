@@ -5,7 +5,12 @@ import { z } from 'zod';
 
 import {
   CARD_TYPES,
+  FAMILIES,
   FOODS,
+  LIFE_WINS,
+  SPECIES,
+  STATS,
+  VOICES,
   KIND_OF_TYPE,
   FOOD_FOR_SKILL,
   LINE_SITUATIONS,
@@ -14,7 +19,10 @@ import {
   SLOTS,
   STAGES,
   type CardKind,
+  type Family,
   type Food,
+  type StatName,
+  type Voice,
   type LineSituation,
   type Rarity,
   type Skill,
@@ -82,6 +90,14 @@ export const cardSchema = z
       })
       .strict()
       .optional(),
+    /** Craft cards: service tiles, and the indices of the ones that build the pattern. */
+    craft: z
+      .object({
+        tiles: z.array(z.string().min(2).max(40)).min(4).max(8),
+        answer: z.array(z.number().int().min(0)).min(2).max(4),
+      })
+      .strict()
+      .optional(),
     /** Shown after answering, right or wrong. Under 40 words. */
     explanation: z.string().min(10),
     food: z.enum(FOODS),
@@ -98,6 +114,7 @@ export const cardSchema = z
       sql: ['sql'],
       js: ['js'],
       quest: [],
+      craft: ['craft'],
     };
     for (const [k, fields] of Object.entries(only)) {
       if (k === kind) continue;
@@ -115,6 +132,16 @@ export const cardSchema = z
     if (kind === 'typed' && !card.accept) issue('accept', `"${card.type}" cards need accepted answers`);
     if (kind === 'sql' && !card.sql) issue('sql', 'live SQL cards need a dataset and a solution');
     if (kind === 'js' && !card.js) issue('js', 'live JavaScript cards need a function name, starter, solution and tests');
+    if (kind === 'craft') {
+      if (!card.craft) issue('craft', 'craft cards need tiles and an answer');
+      else {
+        const { tiles, answer } = card.craft;
+        if (answer.some((i) => i >= tiles.length)) issue('craft', 'answer index is out of range');
+        if (new Set(answer).size !== answer.length) issue('craft', 'answer indices must be distinct');
+        if (answer.length >= tiles.length) issue('craft', 'some tiles must be wrong');
+        if (new Set(tiles).size !== tiles.length) issue('craft', 'tiles must be distinct');
+      }
+    }
     if (card.type === 'listening' && !card.speak) issue('speak', 'listening cards need a speak entry');
     if ((kind === 'sql' || kind === 'js') && card.seconds < 60) issue('seconds', 'live code cards take at least a minute');
     if (card.food !== FOOD_FOR_SKILL[card.skill]) {
@@ -144,11 +171,27 @@ export interface QuestInfo {
   questionId: string | null;
   kind: 'source' | 'answer' | 'quote';
 }
-export type Card = Omit<ParsedCard, 'sql'> & {
+export type Card = Omit<ParsedCard, 'sql' | 'craft'> & {
+  craft?: { tiles: string[]; answer: number[] };
   sql?: { dataset: 'shop' | 'history'; starter: string; solution: string; ordered: boolean };
   quest?: QuestInfo;
 };
-export type { CardKind, CardSize, FrenchLevel, Food, LineSituation, Rarity, Skill, Slot, Stage } from './constants.ts';
+export type {
+  CardKind,
+  CardSize,
+  Family,
+  FrenchLevel,
+  Food,
+  LifeWin,
+  LineSituation,
+  Rarity,
+  Skill,
+  Slot,
+  Species,
+  Stage,
+  StatName,
+  Voice,
+} from './constants.ts';
 export type CardType = (typeof CARD_TYPES)[number];
 
 const priority = z.enum(['main', 'steady', 'treat']);
@@ -250,6 +293,60 @@ export const rulesSchema = z
       .strict(),
     /** Research quests: what one logged quest is worth. */
     research: z.object({ difficulty: z.number().int().min(1).max(5), quotesPerVideo: z.number().int().positive() }).strict(),
+    /** Adulthood and moults: species = main food over the last windowDays. */
+    adult: z
+      .object({
+        reps: z.number().int().positive(),
+        activeDays: z.number().int().positive(),
+        windowDays: z.number().int().positive(),
+        /** Kingfisher when no food is above this share. */
+        balancedBelow: z.number().min(0).max(1),
+        /** A seasonal re-moult this many days after the last one. */
+        remoultDays: z.number().int().positive(),
+      })
+      .strict(),
+    /** The combo meter: each right answer in a row adds `step` to the XP multiplier, up to `maxMultiplier`. */
+    combo: z.object({ step: z.number().nonnegative(), maxMultiplier: z.number().min(1) }).strict(),
+    /** Drop rates, all shown to the user. */
+    loot: z
+      .object({
+        goldenFeather: z.number().min(0).max(1),
+        shiny: z.number().min(0).max(1),
+        palette: z.number().min(0).max(1),
+        rareCard: z.number().min(0).max(1),
+        rareCardXp: z.number().min(1),
+      })
+      .strict(),
+    lifeWins: z
+      .object({ xp: z.number().int().nonnegative(), perDayCap: z.number().int().positive(), hunger: z.number().nonnegative() })
+      .strict(),
+    /** Habit trait thresholds (hours are local time). */
+    habits: z
+      .object({
+        earlyBefore: z.number().int().min(0).max(24),
+        nightFrom: z.number().int().min(0).max(24),
+        lunchFrom: z.number().int().min(0).max(24),
+        lunchTo: z.number().int().min(0).max(24),
+        fastMs: z.number().int().positive(),
+        warmupCards: z.number().int().positive(),
+        comebackDays: z.number().int().positive(),
+        steadyWindowDays: z.number().int().positive(),
+        midnightMinutes: z.number().int().positive(),
+      })
+      .strict(),
+    /** The Reddit toll's minute bank. */
+    toll: z
+      .object({
+        tinyMinutes: z.number().int().nonnegative(),
+        longerMinutes: z.number().int().nonnegative(),
+        defaultDailyCap: z.number().int().positive(),
+        defaultSkipMinutes: z.number().int().positive(),
+      })
+      .strict(),
+    quests: z.object({ perDay: z.number().int().min(1).max(5) }).strict(),
+    bosses: z.object({ offerChance: z.number().min(0).max(1) }).strict(),
+    /** Trait reveals come in moments at least this many days apart (legendary drops never wait). */
+    reveals: z.object({ traitGapDays: z.number().int().min(0).max(14), traitsPerMoment: z.number().int().min(1).max(20) }).strict(),
   })
   .strict()
   .superRefine((r, ctx) => {
@@ -331,6 +428,9 @@ export type ExamInfo = z.infer<typeof examFileSchema>;
  */
 export type Condition =
   | { food: Food; gte: number }
+  | { stat: StatName; gte: number }
+  | { fresh: Skill[] }
+  | { spread: number }
   | { tier: Partial<Record<Skill, number>> }
   | { reps: number }
   | { stage: Stage }
@@ -340,6 +440,9 @@ export type Condition =
 export const conditionSchema: z.ZodType<Condition> = z.lazy(() =>
   z.union([
     z.object({ food: z.enum(FOODS), gte: z.number().int().positive() }).strict(),
+    z.object({ stat: z.enum(STATS), gte: z.number().int().positive() }).strict(),
+    z.object({ fresh: z.array(z.enum(SKILLS)).min(1) }).strict(),
+    z.object({ spread: z.number().int().min(0).max(3) }).strict(),
     z
       .object({ tier: z.partialRecord(z.enum(SKILLS), z.number().int().min(1).max(4)) })
       .strict()
@@ -355,30 +458,136 @@ export const traitSchema = z
   .object({
     id: z.string().regex(/^[a-z][a-z0-9-]*$/),
     name: z.string().min(2).max(30),
-    family: z.enum(['skill']),
+    family: z.enum(FAMILIES),
     skill: z.enum(SKILLS).optional(),
     tier: z.number().int().min(1).max(4).optional(),
+    /** Combo traits fade when any parent skill fades. */
+    parents: z.array(z.enum(SKILLS)).min(2).optional(),
+    /** Voice traits: which line library Pip uses. */
+    voice: z.enum(VOICES).optional(),
     rarity: z.enum(RARITIES),
     slot: z.enum(SLOTS),
     /** What it looks like, for the journal. */
     look: z.string().min(5).max(90),
+    /** How to earn it, in words, for the journal. */
+    how: z.string().min(5).max(90),
+    /** Secrets show only this riddle until found. */
+    riddle: z.string().min(5).max(90).optional(),
+    /** Set when the condition can't be met yet (the feature it needs is still to come). */
+    waitsFor: z.string().min(5).max(60).optional(),
     when: conditionSchema,
   })
-  .strict();
+  .strict()
+  .superRefine((t, ctx) => {
+    const issue = (message: string) => ctx.addIssue({ code: 'custom', path: [t.id], message });
+    if (t.family === 'skill' && (!t.skill || !t.tier)) issue('skill traits need a skill and a tier');
+    if (t.family === 'voice' && (t.slot !== 'voice' || !t.voice)) issue('voice traits sit in the voice slot and name a voice');
+    if (t.family === 'nest' && t.slot !== 'nest') issue('nest decorations sit in the nest slot');
+    if (t.family === 'pair' && t.parents?.length !== 2) issue('pair combos name two parent skills');
+  });
 
 export const traitsFileSchema = z.object({ traits: z.array(traitSchema).min(1) }).strict();
 
 export interface Trait {
   id: string;
   name: string;
-  family: 'skill';
+  family: Family;
   skill?: Skill;
   tier?: number;
+  parents?: Skill[];
+  voice?: Voice;
   rarity: Rarity;
   slot: Slot;
   look: string;
+  how: string;
+  riddle?: string;
+  waitsFor?: string;
   when: Condition;
 }
+
+// ---------- Species, loot, quests, bosses ----------
+
+export const speciesFileSchema = z
+  .object({
+    species: z
+      .array(
+        z
+          .object({
+            id: z.enum(SPECIES),
+            name: z.string().min(2),
+            /** The food that makes this species, or "balanced". */
+            food: z.union([z.enum(FOODS), z.literal('balanced')]),
+            personality: z.string().min(5).max(90),
+          })
+          .strict(),
+      )
+      .length(SPECIES.length),
+  })
+  .strict();
+export type SpeciesInfo = z.infer<typeof speciesFileSchema>['species'][number];
+
+const code = z.string().regex(/^[knufbdswroygclpe]$/);
+export const lootFileSchema = z
+  .object({
+    palettes: z
+      .array(z.object({ id: z.string().regex(/^[a-z-]+$/), name: z.string().min(2).max(20), map: z.record(code, code) }).strict())
+      .min(1),
+  })
+  .strict();
+export type PaletteLoot = z.infer<typeof lootFileSchema>['palettes'][number];
+
+export const DAY_STATS = ['cards', 'correct', 'skills', 'combo', 'longer', 'lifeWins', 'fast'] as const;
+export type DayStat = (typeof DAY_STATS)[number];
+export const questsFileSchema = z
+  .object({
+    quests: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z0-9-]+$/),
+            text: z.string().min(5).max(50),
+            stat: z.enum(DAY_STATS),
+            gte: z.number().int().positive(),
+            xp: z.number().int().positive(),
+          })
+          .strict(),
+      )
+      .min(3),
+  })
+  .strict();
+export type DailyQuestInfo = z.infer<typeof questsFileSchema>['quests'][number];
+
+export const bossesFileSchema = z
+  .object({
+    bosses: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z0-9-]+$/),
+            name: z.string().min(3).max(30),
+            skill: z.enum(SKILLS),
+            blurb: z.string().min(5).max(120),
+            /** Card types it draws from. */
+            types: z.array(z.enum(CARD_TYPES)).min(1),
+            count: z.number().int().min(1).max(30),
+            /** Right answers needed to win. */
+            pass: z.number().int().min(1),
+            minDifficulty: z.number().int().min(1).max(5),
+            /** Weekly bosses are offered after a win until beaten that week; others start from the EXAM screen. */
+            weekly: z.boolean(),
+            xp: z.number().int().positive(),
+            /** Spread the cards across AWS exam domains by weight. */
+            byDomain: z.boolean().default(false),
+          })
+          .strict()
+          .refine((b) => b.pass <= b.count, 'pass must not exceed count'),
+      )
+      .min(1),
+  })
+  .strict();
+export type BossInfo = z.infer<typeof bossesFileSchema>['bosses'][number];
+
+export const LIFE_WIN_KINDS = LIFE_WINS;
 
 // ---------- Lines ----------
 
@@ -388,8 +597,16 @@ export const lineSchema = z.union([
 ]);
 export type Line = z.infer<typeof lineSchema>;
 
+export const VOICE_SITUATIONS = ['greeting', 'win', 'miss'] as const;
+export type VoiceSituation = (typeof VOICE_SITUATIONS)[number];
+
 export const linesFileSchema = z
-  .object({ lines: z.record(z.enum(LINE_SITUATIONS), z.array(lineSchema).min(1)) })
+  .object({
+    lines: z.record(z.enum(LINE_SITUATIONS), z.array(lineSchema).min(1)),
+    /** Personality voices: their own greeting, win and miss lines. */
+    voices: z.partialRecord(z.enum(VOICES), z.record(z.enum(VOICE_SITUATIONS), z.array(lineSchema).min(1))).optional(),
+  })
   .strict();
 
 export type Lines = Record<LineSituation, Line[]>;
+export type VoiceLines = Partial<Record<Voice, Record<VoiceSituation, Line[]>>>;

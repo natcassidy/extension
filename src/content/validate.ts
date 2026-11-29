@@ -1,5 +1,9 @@
 // Shared content validation, used by the CLI validator and the unit tests.
 import {
+  bossesFileSchema,
+  lootFileSchema,
+  questsFileSchema,
+  speciesFileSchema,
   cardFileSchema,
   examFileSchema,
   linesFileSchema,
@@ -10,7 +14,7 @@ import {
   type Card,
   type Line,
 } from './schema.ts';
-import { LINE_SITUATIONS } from './constants.ts';
+import { LINE_SITUATIONS, VOICES } from './constants.ts';
 
 /** Situations that need at least 10 variants so lines don't repeat too soon. */
 const MANY_VARIANTS = ['greeting', 'hungry', 'win', 'miss', 'late_night', 'wake', 'chirp'] as const;
@@ -31,6 +35,10 @@ export function validateContent(input: {
   traits?: unknown;
   lines?: unknown;
   exam?: unknown;
+  species?: unknown;
+  loot?: unknown;
+  quests?: unknown;
+  bosses?: unknown;
 }): ValidationResult {
   const errors: string[] = [];
   const cards: Card[] = [];
@@ -82,6 +90,27 @@ export function validateContent(input: {
     for (const level of ['a2', 'b1', 'b2']) {
       const n = cards.filter((c) => c.skill === 'french' && c.tags.includes('placement') && c.tags.includes(`cefr:${level}`)).length;
       if (n < 2) errors.push(`French placement needs at least 2 cards tagged cefr:${level} and placement (has ${n})`);
+    }
+  }
+
+  const simple: [string, unknown, { safeParse: (d: unknown) => { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } } }][] = [
+    ['species.json', input.species, speciesFileSchema],
+    ['loot.json', input.loot, lootFileSchema],
+    ['quests.json', input.quests, questsFileSchema],
+    ['bosses.json', input.bosses, bossesFileSchema],
+  ];
+  for (const [file, data, schema] of simple) {
+    if (data === undefined) continue;
+    const r = schema.safeParse(data);
+    if (!r.success) for (const issue of r.error!.issues) errors.push(`${file}: ${issue.path.map(String).join('.')}: ${issue.message}`);
+  }
+  if (input.bosses !== undefined) {
+    const r = bossesFileSchema.safeParse(input.bosses);
+    if (r.success) {
+      for (const b of r.data.bosses) {
+        const n = cards.filter((c) => c.skill === b.skill && b.types.includes(c.type)).length;
+        if (n < b.count) errors.push(`bosses.json: ${b.id} needs ${b.count} cards of its types, there are ${n}`);
+      }
     }
   }
 
@@ -147,6 +176,15 @@ export function validateLines(data: unknown): string[] {
     return errors;
   }
   const lines = parsed.data.lines;
+  for (const v of VOICES) {
+    if (v === 'chatty') continue; // Chatty is the everyday library above.
+    const lib = parsed.data.voices?.[v];
+    for (const sit of ['greeting', 'win', 'miss'] as const) {
+      const list = lib?.[sit] ?? [];
+      if (list.length < 10) errors.push(`lines.json: voice "${v}" has ${list.length} ${sit} lines; write at least 10`);
+      checkList(`${v}.${sit}`, list, errors, v === 'bilingue');
+    }
+  }
   for (const s of LINE_SITUATIONS) {
     if (!lines[s]) errors.push(`lines.json: missing situation "${s}"`);
   }
@@ -156,19 +194,19 @@ export function validateLines(data: unknown): string[] {
   }
   const french = (lines.bonjour_morning?.length ?? 0) + (lines.bonjour_afternoon?.length ?? 0) + (lines.bonjour_evening?.length ?? 0);
   if (french < 10) errors.push(`lines.json: the Bonjour greetings have ${french} lines; write at least 10`);
-  for (const [situation, list] of Object.entries(lines)) {
-    const seen = new Set<string>();
-    for (const line of list ?? []) {
-      const text = lineText(line);
-      const words = text.trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
-      if (words > MAX_WORDS) errors.push(`lines.json: ${situation}: "${text}" has ${words} words; keep it under 12`);
-      for (const b of BANNED) if (b.test(text)) errors.push(`lines.json: ${situation}: "${text}" sounds like pressure or guilt`);
-      if (seen.has(text)) errors.push(`lines.json: ${situation}: duplicate line "${text}"`);
-      seen.add(text);
-      if (situation.startsWith('bonjour_') && typeof line === 'string') {
-        errors.push(`lines.json: ${situation}: French lines need an English hint ({"text","en"})`);
-      }
-    }
-  }
+  for (const [situation, list] of Object.entries(lines)) checkList(situation, list ?? [], errors, situation.startsWith('bonjour_'));
   return errors;
+}
+
+function checkList(situation: string, list: readonly Line[], errors: string[], french: boolean): void {
+  const seen = new Set<string>();
+  for (const line of list) {
+    const text = lineText(line);
+    const words = text.trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+    if (words > MAX_WORDS) errors.push(`lines.json: ${situation}: "${text}" has ${words} words; keep it under 12`);
+    for (const b of BANNED) if (b.test(text)) errors.push(`lines.json: ${situation}: "${text}" sounds like pressure or guilt`);
+    if (seen.has(text)) errors.push(`lines.json: ${situation}: duplicate line "${text}"`);
+    seen.add(text);
+    if (french && typeof line === 'string') errors.push(`lines.json: ${situation}: French lines need an English hint ({"text","en"})`);
+  }
 }

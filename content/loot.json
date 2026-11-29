@@ -1,0 +1,10 @@
+{
+  "palettes": [
+    { "id": "sunset", "name": "Sunset", "map": { "y": "o", "o": "r", "e": "p" } },
+    { "id": "mint", "name": "Mint", "map": { "y": "g", "e": "w", "o": "f" } },
+    { "id": "berry", "name": "Berry", "map": { "y": "p", "o": "u", "e": "l" } },
+    { "id": "sky", "name": "Sky", "map": { "y": "c", "o": "n", "e": "s" } },
+    { "id": "midnight", "name": "Midnight", "map": { "y": "l", "w": "s", "o": "u", "e": "d" } },
+    { "id": "cocoa", "name": "Cocoa", "map": { "y": "b", "w": "e", "o": "y" } }
+  ]
+}

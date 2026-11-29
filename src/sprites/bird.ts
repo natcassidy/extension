@@ -7,7 +7,7 @@ import { sprite, type Sprite } from './sprites.ts';
 
 export const FRAME = 32;
 
-export type BirdStage = 'hatchling' | 'fledgling' | 'songbird';
+export type BirdStage = 'hatchling' | 'fledgling' | 'songbird' | 'adult';
 export type Point = readonly [x: number, y: number];
 
 export interface Anchors {
@@ -44,7 +44,7 @@ export interface StageArt {
   anchors: Anchors;
 }
 
-export const STAGE_ART: Record<BirdStage, StageArt> = {
+const ART: Record<Exclude<BirdStage, 'adult'>, StageArt> = {
   hatchling: {
     body: sprite([
       '.................k..............',
@@ -183,6 +183,9 @@ export const STAGE_ART: Record<BirdStage, StageArt> = {
     },
   },
 };
+
+/** Adults share the songbird's body; their species changes colours and adds one feature (speciesArt.ts). */
+export const STAGE_ART: Record<BirdStage, StageArt> = { ...ART, adult: ART.songbird };
 
 export type Eyes = 'open' | 'closed' | 'happy';
 

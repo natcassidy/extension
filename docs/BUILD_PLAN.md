@@ -27,40 +27,46 @@ _Nov 28, 2026 · Nathaniel Cassidy_
 
 _Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 2026._
 
-- **Done:** Stage 1 (v0.1.0) and Stage 2 (v0.2.0), merged. Stage 3 deliverables and research (v0.3.0), see [`CHANGELOG.md`](../CHANGELOG.md) and [`docs/research/stage-3.md`](research/stage-3.md).
-- **Next:** Stage 4. Start with `docs/research/stage-4.md` answering the Stage 4 research questions, then the deliverables in order. The balancing pass should include research quests (ink drops) in the simulator now that they exist.
+- **Done:** Stages 1 to 3 (v0.1.0 to v0.3.0), merged. Stage 4 deliverables and research (v0.4.0), see [`CHANGELOG.md`](../CHANGELOG.md) and [`docs/research/stage-4.md`](research/stage-4.md).
+- **Next:** Stage 5. Start with `docs/research/stage-5.md` answering the Stage 5 research questions (skip the Chrome Web Store one beyond what the toll needs; the user said personal use only), then the deliverables in order. The first job is keeping the trait stream going past two months (see "Known loose ends").
 - **Sign-off doesn't block.** The user has said not to wait for the "Stage N accepted by the user" box before starting the next stage. Never tick that box yourself.
 
 **Decisions the user has made (from the open questions at the end of this plan):**
 
 - **The name stays "Pip".** The Stage 2 deliverable "Naming flow at hatch" became a hatch moment where Pip introduces itself; there is no name prompt.
-- **The toll covers Reddit only** (Stage 4). Keep the site list in settings so it can change later.
+- **The toll covers Reddit only** (Stage 4). The site list is in Settings so it can change later; Reddit's host permission is in the manifest, other sites are asked for when added.
 - **Personal use only; no Chrome Web Store.** Skip the Stage 5 Web Store preparation item; keep privacy and permissions minimal anyway.
-- **Video topic:** a sect of Catholicism that broke away in the 1900s and had a blind pope. The user has not given the research questions yet. They go in the new RESEARCH screen, which turns them into quests. Follow the content rules: research quests use the user's own topic and questions, never invent facts about religious traditions, and point to sources the user checks.
+- **Video topic:** a sect of Catholicism that broke away in the 1900s and had a blind pope. The user has not given the research questions yet. They go in the RESEARCH screen, which turns them into quests. Follow the content rules: research quests use the user's own topic and questions, never invent facts about religious traditions, and point to sources the user checks.
 
-**Handy for Stage 4:**
+**Stage 4 departures and tuning, written up in the research note for the user to confirm:**
 
-- `npm run simulate` and `tests/simulate.test.ts` check the growth curve. Keep them green when adding card types or changing rules. The simulator still leaves research out (`skills` option); add quests to the profiles in the balancing pass.
-- New card types need a label in `src/ui/CardPanel.tsx` (`TYPE_LABEL`), an entry in `CARD_TYPES` and `KIND_OF_TYPE` (`src/content/constants.ts`).
-- Card sizes, spaced repetition intervals, weak-spot thresholds and French levels are in `content/rules.json`. The AWS exam outline is `content/exam.json` (guide v1.1, Oct 29, 2026; re-check before the Stage 4 AWS boss).
+- **Fledgling at 60 cards, not 100** (`rules.json` `growth.fledgling`). Light users (3 cards a day) now see a first trait around day 24 instead of day 42. The growth table below still says 100 until the user agrees.
+- **Paced trait reveals:** trait reveals come in moments at least 3 days apart, up to 3 traits each; the rest wait. Legendary drops never wait; growth, moults and loot palettes are never held back. This is how the steady profile hits "a new trait every 3 to 5 days, never a gap over 10" (3.3 days mean, worst gap 8 over 12 seeds).
+- **Two new slots:** `nest` (decorations beside the nest) and `colour` (Shiny, Phoenix, Ancient and loot palettes recolour the bird). Adult is a stage; Phoenix and Ancient are legendary colour traits, not separate stages. Phoenix is unlocked from the Journal ("I passed the AWS exam").
+- **Species art** is the songbird body with a species palette and one feature, so all 107 traits fit every species.
+- **Habit conditions** are data (`{"stat": …}`, `{"fresh": […]}`, `{"spread": n}`). Explorer asks for 6 card types in a day, not every type. Equilibrium needs all skills at tier 2+ within one tier. Life wins count at most 3 per kind per day.
+- **Rare cards** (1 in 25, gold frame, 3× XP) are the "rare card" loot. Drops come from a hash of the answer event, so recomputing the log gives the same loot.
+- **Bosses:** weekly AWS mini-exam (5 cards, win at 4), SQL puzzle and LeetCode-style problem (one hard live card each), offered after a win, never first, not for skills set to "treat". A 20-card AWS practice exam (pass at 15) starts from the EXAM screen.
+- **The toll** is a `declarativeNetRequest` redirect (no content script). It catches fresh visits, not clicks inside Reddit once you're there. "Skip anyway" is always on screen and opens the site for 10 minutes at no cost.
+
+**Handy for Stage 5:**
+
+- `npm run simulate` prints the balance table per profile (`-- --seeds 12`, `-- --days 180`). `tests/simulate.test.ts` checks the steady targets; keep it green.
+- New card types need a label in `src/ui/CardPanel.tsx` (`TYPE_LABEL`), an entry in `CARD_TYPES` and `KIND_OF_TYPE` (`src/content/constants.ts`). New trait conditions on counters go in `STATS` (`constants.ts`) and `HabitTracker` (`src/engine/habits.ts`).
+- Trait art: `src/sprites/traitArt.ts` (anchored to the bird), `nestArt.ts`, `speciesArt.ts`, colour maps in `traitArt.ts`. `npm run sprites` renders a contact sheet; the sprite tests check every trait on every stage and species stays in frame.
+- "The Teacher" (write your own card) and "Advent Star" (advent calendar) have conditions and art but wait for Stage 5 features; their counters (`cardsMade`, `adventDoors`) are still always 0.
+- Card sizes, spaced repetition, weak spots, French levels, drop rates, combo, habits, the minute bank and reveal pacing are in `content/rules.json`. The AWS exam outline is `content/exam.json` (guide v1.1, Oct 29, 2026).
 - `npm run check-links` fetches every card source (on Node 22 behind the proxy: `NODE_USE_ENV_PROXY=1`). Open `newtab.html#card=<id>` to preview a card.
-- Network: a personal cloud environment called "extension" (created in Stage 3) allows the documentation sites the cards cite (AWS, Chrome, SQLite, PostgreSQL, Oracle Java, Wikipedia, Wiktionary, Le Conjugueur).
-
-**Stage 3 departures and choices, written up in the research note for the user to confirm:**
-
-- Spaced repetition is Leitner boxes (intervals 0, 1, 3, 7, 14, 30, 60 days) computed from the event log, not SM-2: there are no self-grades, and boxes are easy to explain and test.
-- The French placement is folded into the first six French cards (two per level), not a separate screen (pillar 1). The research found productive skills and less frequent words fade first, not listening as the plan guessed; the track starts with recognition, then typed production.
-- 1-minute cards come straight after a win; 3-to-10-minute cards (live code, research quests) are *offered* after a win with a one-key "not now".
-- Java "fill in a method" cards are typed blanks checked against accepted answers (no execution until the Stage 5 stretch).
-- The exam's multiple-response format is left for the Stage 4 AWS boss; Stage 3 cards have one right answer each.
-- The religious-history dataset sticks to well-documented general facts (the 21 councils, their places and documents, major Bible translations), not the user's video topic.
+- Network: a personal cloud environment called "extension" (created in Stage 3) allows the documentation sites the cards cite.
 
 **Known loose ends:**
 
-- "Reviewed" for the 372 cards means: schema-valid, every source link answered 200, every live solution runs and passes, and an agent re-read them. No person has reviewed them yet; a spot-check by the user is worth doing, AWS first.
-- Balance flags for the Stage 4 pass (plan numbers, not changed): a light user (3 cards a day) waits about six weeks for a first trait, and a steady user has a gap of about four weeks after the last tier 2 trait. Details in the Stage 2 research note.
-- Card content now ships in the first-paint bundle (about 67 kB gzipped of JavaScript shared by the new tab and settings). First paint measured 68 ms median in the e2e test, well inside the 150 ms budget, but it will grow with more cards; consider lazy-loading card files by skill if it nears the budget.
-- Saving an event is asynchronous. Closing the tab within a few milliseconds of answering could still lose that one event (the transaction now commits immediately, which makes this rare).
+- **Past two months the trait stream thins out** (over 180 days the steady profile's longest gap averages 29 days, once tier 2 and habit traits are used up). Stage 5's seasonal events and gradual unlocks are the planned fix; the simulator can measure it (`-- --days 180`).
+- The toll doesn't see navigation inside Reddit (it's a single-page site), so an open Reddit tab keeps working after the minutes run out; the next fresh visit shows a card. A content script could close that gap but would run on every Reddit page; not done, by design (pillar 9).
+- "Reviewed" for the 384 cards means: schema-valid, every source link answered 200, every live solution runs and passes, and an agent re-read them. No person has reviewed them yet; a spot-check by the user is worth doing, AWS first (including the 12 new craft cards).
+- Card content ships in the first-paint bundle (about 81 kB gzipped of JavaScript shared by the new tab, toll and settings). First paint measured 68 ms median in the e2e test, well inside the 150 ms budget.
+- Saving an event is asynchronous. Closing the tab within a few milliseconds of answering could still lose that one event.
+- Simulator rates for life wins, bosses and toll visits are guesses; real use will tell.
 
 ---
 
@@ -464,21 +470,21 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 
 **Deliverables**
 
-- [ ] Every trait in the catalogue, with art, unlock conditions as data, and reveal animations by rarity
-- [ ] Adult moult into the 7 species, seasonal re-moults, and species history in the journal
-- [ ] Wardrobe screen: choose which earned trait shows in each slot, plus a "surprise me" rotation
-- [ ] Pair combos, triple combos and Renaissance Bird, with fading tied to the parent skills
-- [ ] Personality voices that change Pip's line library
-- [ ] Nest decorations shown in the scene
-- [ ] Combo meter with an XP multiplier; a broken combo just resets, with no penalty
-- [ ] Loot: rare cards, Golden Feather, Shiny, cosmetic palettes; drop rates kept in data
-- [ ] Daily quests (3 small ones) and a weekly boss per main skill (an AWS mini-exam, a SQL puzzle, a LeetCode-style problem)
-- [ ] Life-win buttons (video, coding without AI, reading) with optional one-line notes
-- [ ] Reddit toll: on a listed site, show one card first; finishing it unlocks the site for the banked minutes. A visible "skip anyway" link is always there. Off by default.
-- [ ] Minute bank: each card banks 1 to 2 minutes for listed sites, with a daily cap the user sets
-- [ ] AWS architecture crafting: combine service cards into patterns (static site, decoupled worker, data lake) as a card type
-- [ ] Field Journal v2: all families, silhouettes, riddles, species collection, rarity counts
-- [ ] A balancing pass using the simulator, with three user profiles: light (3 cards a day), steady (15) and binge (40)
+- [x] Every trait in the catalogue, with art, unlock conditions as data, and reveal animations by rarity
+- [x] Adult moult into the 7 species, seasonal re-moults, and species history in the journal
+- [x] Wardrobe screen: choose which earned trait shows in each slot, plus a "surprise me" rotation
+- [x] Pair combos, triple combos and Renaissance Bird, with fading tied to the parent skills
+- [x] Personality voices that change Pip's line library
+- [x] Nest decorations shown in the scene
+- [x] Combo meter with an XP multiplier; a broken combo just resets, with no penalty
+- [x] Loot: rare cards, Golden Feather, Shiny, cosmetic palettes; drop rates kept in data
+- [x] Daily quests (3 small ones) and a weekly boss per main skill (an AWS mini-exam, a SQL puzzle, a LeetCode-style problem)
+- [x] Life-win buttons (video, coding without AI, reading) with optional one-line notes
+- [x] Reddit toll: on a listed site, show one card first; finishing it unlocks the site for the banked minutes. A visible "skip anyway" link is always there. Off by default.
+- [x] Minute bank: each card banks 1 to 2 minutes for listed sites, with a daily cap the user sets
+- [x] AWS architecture crafting: combine service cards into patterns (static site, decoupled worker, data lake) as a card type
+- [x] Field Journal v2: all families, silhouettes, riddles, species collection, rarity counts
+- [x] A balancing pass using the simulator, with three user profiles: light (3 cards a day), steady (15) and binge (40)
 
 **Guidelines**
 
@@ -489,9 +495,9 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 
 **Research for agents**
 
-- [ ] Reward schedules and loot design that stay motivating without being manipulative; check recent writing on ethical game design.
-- [ ] `declarativeNetRequest` versus content-script overlays for the toll, including how each behaves with single-page sites like Reddit and YouTube.
-- [ ] Pixel-art reveal and evolution animations in well-loved games, for inspiration (not copying).
+- [x] Reward schedules and loot design that stay motivating without being manipulative; check recent writing on ethical game design.
+- [x] `declarativeNetRequest` versus content-script overlays for the toll, including how each behaves with single-page sites like Reddit and YouTube.
+- [x] Pixel-art reveal and evolution animations in well-loved games, for inspiration (not copying).
 
 **Done when:** the steady simulation hits the balance targets, the user has earned traits from at least four families in real use, and the toll has redirected at least some Reddit visits into cards.
 

@@ -2,7 +2,7 @@
 // review, and the French level. Loaded on demand. No exam date, no countdown.
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { SKILLS } from '../content/constants.ts';
-import { cards, exam, rules, skillInfo } from '../content/data.ts';
+import { bossById, cards, exam, rules, skillInfo } from '../content/data.ts';
 import type { PipEvent } from '../engine/events.ts';
 import { examFocus } from '../engine/exam.ts';
 import { cardMemory, frenchProgress, recallState, tagAccuracy, weakTags } from '../engine/schedule.ts';
@@ -11,6 +11,8 @@ export interface ExamPanelProps {
   events: readonly PipEvent[];
   now: number;
   onDrill: (cardIds: string[]) => void;
+  /** Starts a non-weekly boss, e.g. the AWS practice exam. */
+  onPractice?: (bossId: string) => void;
   onClose: () => void;
 }
 
@@ -22,7 +24,7 @@ function tagName(tag: string): string {
   return tag.replace(/-/g, ' ');
 }
 
-export function ExamPanel({ events, now, onDrill, onClose }: ExamPanelProps) {
+export function ExamPanel({ events, now, onDrill, onPractice, onClose }: ExamPanelProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -92,6 +94,18 @@ export function ExamPanel({ events, now, onDrill, onClose }: ExamPanelProps) {
             Exam guide version {exam.guideVersion}, checked {exam.checked}
           </a>
         </section>
+
+        {onPractice && bossById.has('practice-aws') && (
+          <section aria-labelledby="x-practice">
+            <h3 id="x-practice" class="label">
+              Practice exam
+            </h3>
+            <p>{bossById.get('practice-aws')!.blurb} Stop any time; an unfinished run just lapses.</p>
+            <button type="button" class="btn go" onClick={() => onPractice('practice-aws')} data-testid="practice">
+              START A 20-CARD PRACTICE EXAM
+            </button>
+          </section>
+        )}
 
         <section aria-labelledby="x-weak">
           <h3 id="x-weak" class="label">

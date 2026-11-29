@@ -11,6 +11,9 @@ import type { Look } from '../src/sprites/filters.ts';
 import { PALETTE } from '../src/sprites/palette.ts';
 import { colourOf, type Layer } from '../src/sprites/sprites.ts';
 import { encodePng } from './png.ts';
+import { SPECIES } from '../src/content/constants.ts';
+import { COLOUR_MAPS } from '../src/sprites/traitArt.ts';
+import { NEST_ART } from '../src/sprites/nestArt.ts';
 
 const traits = (JSON.parse(readFileSync(join(import.meta.dirname, '..', 'content', 'traits.json'), 'utf8')) as {
   traits: Trait[];
@@ -18,7 +21,7 @@ const traits = (JSON.parse(readFileSync(join(import.meta.dirname, '..', 'content
 const out = process.argv[2] ?? 'pip-preview.png';
 const SCALE = Number(process.env.SCALE ?? 4);
 const GAP = 2;
-const stages = (process.env.STAGES?.split(',') ?? ['hatchling', 'fledgling', 'songbird']) as BirdStage[];
+const stages = (process.env.STAGES?.split(',') ?? ['hatchling', 'fledgling', 'songbird', 'adult']) as BirdStage[];
 
 type Cell = Layer[];
 const poses: [string, Pose, number][] = [
@@ -34,7 +37,9 @@ const combo = ['caffeinated', 'espresso-shot', 'fluffy', 'personal-cloud', 'tidy
 
 const rows: Cell[][] = stages.map((stage) => [
   ...poses.map(([, pose, frame]) => pipLayers({ stage, pose, frame })),
-  ...traits.filter((t) => t.slot !== 'voice').map((t) => pipLayers({ stage, traits: shown([t.id]) })),
+  ...traits.filter((t) => !['voice', 'nest', 'colour'].includes(t.slot)).map((t) => pipLayers({ stage, traits: shown([t.id]) })),
+  ...SPECIES.map((sp) => pipLayers({ stage, species: sp })),
+  ...Object.values(COLOUR_MAPS).map((m) => pipLayers({ stage, palette: m })),
   pipLayers({ stage, traits: shown(['personal-cloud']), drizzle: true }),
   pipLayers({ stage, traits: shown(combo) }),
   pipLayers({ stage, traits: shown(combo, 'dusty') }),
@@ -42,6 +47,7 @@ const rows: Cell[][] = stages.map((stage) => [
   pipLayers({ stage, traits: shown(['dotted', 'monocle', 'inky']) }),
 ]);
 
+rows.push(Object.values(NEST_ART).map((n) => [{ sprite: n, x: 2, y: 32 - n.h }]));
 const only = process.env.CELLS?.split(',').map(Number);
 if (only) rows.forEach((r, i) => (rows[i] = only.map((c) => r[c]!).filter(Boolean)));
 const cols = Math.max(...rows.map((r) => r.length));

@@ -1,0 +1,427 @@
+{
+  "cards": [
+    {
+      "id": "aws-craft-static-site",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 2,
+      "seconds": 60,
+      "prompt": "Build it: a static website served fast worldwide, on your own domain, with no servers to run.",
+      "craft": {
+        "tiles": [
+          "Amazon S3 bucket",
+          "Amazon CloudFront",
+          "Amazon Route 53",
+          "EC2 web server",
+          "Application Load Balancer",
+          "Amazon EBS volume"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ]
+      },
+      "explanation": "S3 holds the files, CloudFront caches them at edge locations near visitors, and Route 53 points your domain at the distribution. No servers involved.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "craft",
+        "s3",
+        "cloudfront",
+        "route53"
+      ],
+      "source": {
+        "title": "Amazon S3 User Guide: Speeding up your website with Amazon CloudFront",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/website-hosting-cloudfront-walkthrough.html"
+      }
+    },
+    {
+      "id": "aws-craft-decoupled-worker",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 3,
+      "seconds": 75,
+      "prompt": "Build it: a web tier hands slow jobs to workers, and the worker fleet grows and shrinks with the backlog.",
+      "craft": {
+        "tiles": [
+          "Amazon SQS queue",
+          "EC2 Auto Scaling group",
+          "CloudWatch metric on queue depth",
+          "Amazon SNS topic",
+          "Single larger EC2 instance",
+          "Amazon EFS file system"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ]
+      },
+      "explanation": "The queue buffers jobs so the web tier never waits; a CloudWatch metric on backlog per instance drives the Auto Scaling group's size.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "craft",
+        "sqs",
+        "autoscaling",
+        "decoupling"
+      ],
+      "source": {
+        "title": "EC2 Auto Scaling: Scaling policy based on Amazon SQS",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html"
+      }
+    },
+    {
+      "id": "aws-craft-data-lake",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 3,
+      "seconds": 75,
+      "prompt": "Build it: analysts run SQL over CSV and Parquet files that land in a bucket, without loading them into a database.",
+      "craft": {
+        "tiles": [
+          "Amazon S3",
+          "AWS Glue Data Catalog",
+          "Amazon Athena",
+          "Amazon RDS for MySQL",
+          "Amazon ElastiCache",
+          "Amazon DynamoDB"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ]
+      },
+      "explanation": "Files stay in S3, the Glue Data Catalog holds the table definitions, and Athena runs serverless SQL against them, paying per data scanned.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "craft",
+        "athena",
+        "glue",
+        "s3",
+        "data-lake"
+      ],
+      "source": {
+        "title": "Amazon Athena User Guide: Use AWS Glue Data Catalog to connect to your data",
+        "url": "https://docs.aws.amazon.com/athena/latest/ug/data-sources-glue.html"
+      }
+    },
+    {
+      "id": "aws-craft-serverless-api",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 2,
+      "seconds": 60,
+      "prompt": "Build it: a small REST API for a mobile app, fully serverless, storing items by key.",
+      "craft": {
+        "tiles": [
+          "Amazon API Gateway",
+          "AWS Lambda",
+          "Amazon DynamoDB",
+          "Amazon EC2",
+          "Amazon RDS",
+          "Network Load Balancer"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ]
+      },
+      "explanation": "API Gateway receives HTTP requests, Lambda runs the handler code, and DynamoDB stores items by key. Nothing to patch or scale by hand.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "craft",
+        "apigateway",
+        "lambda",
+        "dynamodb",
+        "serverless"
+      ],
+      "source": {
+        "title": "API Gateway: Tutorial: Create a CRUD HTTP API with Lambda and DynamoDB",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-dynamo-db.html"
+      }
+    },
+    {
+      "id": "aws-craft-fan-out",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 3,
+      "seconds": 60,
+      "prompt": "Build it: one order event must reach three independent services, and each must be able to fall behind without losing messages.",
+      "craft": {
+        "tiles": [
+          "Amazon SNS topic",
+          "An SQS queue per service",
+          "One shared SQS queue",
+          "Amazon Kinesis Data Streams shard",
+          "AWS Step Functions"
+        ],
+        "answer": [
+          0,
+          1
+        ]
+      },
+      "explanation": "SNS publishes each event to every subscribed SQS queue. Each service reads its own queue at its own pace; a shared queue would hand each message to only one.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "craft",
+        "sns",
+        "sqs",
+        "fan-out"
+      ],
+      "source": {
+        "title": "Amazon SNS: Fanout notifications to Amazon SQS queues",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
+      }
+    },
+    {
+      "id": "aws-craft-stream-to-s3",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 2,
+      "seconds": 45,
+      "prompt": "Build it: clickstream events go into S3 in near real time, batched and compressed, with no consumer code to write.",
+      "craft": {
+        "tiles": [
+          "Amazon Data Firehose",
+          "Amazon S3",
+          "Amazon SQS",
+          "EC2 consumer instances",
+          "AWS Batch"
+        ],
+        "answer": [
+          0,
+          1
+        ]
+      },
+      "explanation": "Firehose is a managed delivery stream: it buffers, optionally compresses or converts, and writes to S3 without you running consumers.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "craft",
+        "firehose",
+        "kinesis",
+        "s3",
+        "streaming"
+      ],
+      "source": {
+        "title": "Amazon Data Firehose Developer Guide: What is Amazon Data Firehose?",
+        "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+      }
+    },
+    {
+      "id": "aws-craft-ha-web",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 3,
+      "seconds": 75,
+      "prompt": "Build it: a web app on EC2 with a relational database that keeps running if one Availability Zone fails.",
+      "craft": {
+        "tiles": [
+          "Application Load Balancer",
+          "Auto Scaling group across two AZs",
+          "RDS Multi-AZ deployment",
+          "One EC2 instance with an Elastic IP",
+          "RDS read replica in the same AZ",
+          "Amazon CloudFront"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ]
+      },
+      "explanation": "The load balancer spreads traffic over instances in two AZs, Auto Scaling replaces failed ones, and Multi-AZ RDS fails over to a standby in another AZ.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "craft",
+        "alb",
+        "autoscaling",
+        "rds",
+        "multi-az"
+      ],
+      "source": {
+        "title": "Amazon RDS User Guide: Configuring and managing a Multi-AZ deployment",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html"
+      }
+    },
+    {
+      "id": "aws-craft-private-s3",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 3,
+      "seconds": 60,
+      "prompt": "Build it: instances in a private subnet read from S3 without any route to the internet.",
+      "craft": {
+        "tiles": [
+          "Gateway VPC endpoint for S3",
+          "Route table entry for the endpoint",
+          "NAT gateway",
+          "Internet gateway",
+          "Elastic IP address"
+        ],
+        "answer": [
+          0,
+          1
+        ]
+      },
+      "explanation": "A gateway endpoint adds a route (via the S3 prefix list) to the subnet's route table, so S3 traffic stays on the AWS network. No NAT or internet gateway needed.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "craft",
+        "vpc",
+        "s3",
+        "endpoints"
+      ],
+      "source": {
+        "title": "Amazon VPC: Gateway endpoints for Amazon S3",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
+      }
+    },
+    {
+      "id": "aws-craft-thumbnails",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 2,
+      "seconds": 45,
+      "prompt": "Build it: every photo uploaded to a bucket gets a thumbnail made automatically, with no servers waiting around.",
+      "craft": {
+        "tiles": [
+          "S3 event notification",
+          "AWS Lambda function",
+          "Amazon EC2 polling script",
+          "Amazon SQS FIFO queue",
+          "AWS Glue job"
+        ],
+        "answer": [
+          0,
+          1
+        ]
+      },
+      "explanation": "S3 can invoke a Lambda function when an object is created; the function makes the thumbnail and writes it to another bucket.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "craft",
+        "s3",
+        "lambda",
+        "event-driven"
+      ],
+      "source": {
+        "title": "AWS Lambda: Tutorial: Using an Amazon S3 trigger to create thumbnail images",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3-tutorial.html"
+      }
+    },
+    {
+      "id": "aws-craft-secrets-rotation",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 3,
+      "seconds": 60,
+      "prompt": "Build it: database passwords are kept out of code and changed automatically every 30 days.",
+      "craft": {
+        "tiles": [
+          "AWS Secrets Manager",
+          "Rotation Lambda function",
+          "Password in an environment variable",
+          "AWS Systems Manager Run Command",
+          "Amazon S3 object with the password"
+        ],
+        "answer": [
+          0,
+          1
+        ]
+      },
+      "explanation": "Secrets Manager stores the secret and rotates it on a schedule using a rotation Lambda function; apps fetch the current value at runtime.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "craft",
+        "secrets-manager",
+        "lambda",
+        "credentials"
+      ],
+      "source": {
+        "title": "AWS Secrets Manager: Rotate secrets",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
+      }
+    },
+    {
+      "id": "aws-craft-archive",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 2,
+      "seconds": 45,
+      "prompt": "Build it: logs are needed for 30 days, then kept 7 years for compliance at the lowest storage cost.",
+      "craft": {
+        "tiles": [
+          "Amazon S3",
+          "S3 Lifecycle rule",
+          "S3 Glacier Deep Archive",
+          "Amazon EBS snapshots",
+          "Amazon EFS Standard"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ]
+      },
+      "explanation": "A Lifecycle rule moves objects to Glacier Deep Archive after 30 days, the cheapest S3 storage class, for rarely accessed long-term data.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "craft",
+        "s3",
+        "lifecycle",
+        "glacier",
+        "cost"
+      ],
+      "source": {
+        "title": "Amazon S3 User Guide: Managing the lifecycle of objects",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+      }
+    },
+    {
+      "id": "aws-craft-event-bus",
+      "skill": "aws",
+      "type": "craft",
+      "difficulty": 4,
+      "seconds": 75,
+      "prompt": "Build it: when a customer signs up, several teams' services react, and each team adds its own rule without touching the sender.",
+      "craft": {
+        "tiles": [
+          "Amazon EventBridge event bus",
+          "EventBridge rules per team",
+          "Direct HTTP calls from the sender",
+          "A shared table polled every minute",
+          "Amazon EBS"
+        ],
+        "answer": [
+          0,
+          1
+        ]
+      },
+      "explanation": "The sender puts one event on an EventBridge bus; each team owns a rule that matches it and routes to their target. Producers and consumers stay decoupled.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "craft",
+        "eventbridge",
+        "decoupling"
+      ],
+      "source": {
+        "title": "Amazon EventBridge User Guide: Event buses",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html"
+      }
+    }
+  ]
+}

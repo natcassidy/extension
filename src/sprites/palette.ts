@@ -77,3 +77,17 @@ export const TEXT_PAIRS: [fg: PaletteName, bg: PaletteName, where: string][] = [
   ['black', 'sky', 'scene caption'],
   ['plum', 'cream', 'gentle notes'],
 ];
+
+/**
+ * Night mode (after 10 PM) swaps a few CSS colours: panels go silver, page
+ * navy-black, secondary text navy. Every text pair it then uses must also
+ * reach 4.5:1 (tested).
+ */
+export const NIGHT_TEXT_PAIRS: [fg: PaletteName, bg: PaletteName, where: string][] = [
+  ['black', 'silver', 'card and panel body text at night'],
+  ['navy', 'silver', 'secondary text at night'],
+  ['plum', 'silver', 'gentle notes at night'],
+  ['silver', 'black', 'card top bar labels at night'],
+  ['cream', 'navy', 'header stats on the night sky'],
+  ['yellow', 'navy', 'logo and links at night'],
+];

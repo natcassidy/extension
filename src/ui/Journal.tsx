@@ -4,7 +4,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FAMILIES, RARITIES, SKILLS, SPECIES, STAGES, type Family, type Stage } from '../content/constants.ts';
 import type { Trait } from '../content/schema.ts';
-import { rules, skillInfo, species as speciesList, traits } from '../content/data.ts';
+import { raids, rules, skillInfo, species as speciesList, traits } from '../content/data.ts';
+import { raidsWon } from '../engine/seasonal.ts';
+import { raidSprite } from '../sprites/raidArt.ts';
 import type { PipEvent } from '../engine/events.ts';
 import { repsForStage, stageIndex, traitLook, traitProgress, type PipState } from '../engine/pip.ts';
 import type { BirdStage } from '../sprites/bird.ts';
@@ -58,6 +60,7 @@ export function Journal({ state, stage, events, onClose, onExamPassed }: Journal
   const seenSpecies = new Set(state.moults.map((m) => m.species));
   const near = closest(state, 4);
   const passed = events.some((e) => e.type === 'exam_passed');
+  const won = raidsWon(events);
 
   return (
     <dialog ref={ref} class="journal" aria-labelledby="journal-title" onClose={onClose} onCancel={onClose} data-testid="journal">
@@ -135,6 +138,28 @@ export function Journal({ state, stage, events, onClose, onExamPassed }: Journal
             {stageIndex(state.stage) < stageIndex(rules.traitsFromStage) &&
               ` Traits start showing once Pip is a ${STAGE_NAMES[rules.traitsFromStage].toLowerCase()}; food eaten now still counts.`}
           </p>
+        </section>
+
+        <section aria-labelledby="j-raids">
+          <h3 id="j-raids" class="label">
+            Raid log
+          </h3>
+          <p>
+            Every weekend a monster sits by the nest; each right answer on Saturday or Sunday is a hit. One that isn’t beaten just waits for the next
+            weekend. {won.length > 0 ? `${won.length} beaten so far.` : 'None beaten yet.'}
+          </p>
+          <ul class="raid-log" data-testid="raid-log">
+            {raids.map((r) => {
+              const times = won.filter((w) => w.raidId === r.id).length;
+              return (
+                <li key={r.id} class={times > 0 ? '' : 'unknown'}>
+                  <PixelSprite layers={[{ sprite: raidSprite(r), x: 0, y: 0 }]} w={16} h={16} scale={3} label={times > 0 ? r.name : 'A monster not met yet'} />
+                  <span>{times > 0 ? r.name : '???'}</span>
+                  {times > 0 && <span class="muted">{times > 1 ? `beaten ${times}×` : r.blurb}</span>}
+                </li>
+              );
+            })}
+          </ul>
         </section>
 
         <section aria-labelledby="j-species">

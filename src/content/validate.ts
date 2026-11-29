@@ -1,6 +1,8 @@
 // Shared content validation, used by the CLI validator and the unit tests.
 import {
   bossesFileSchema,
+  raidsFileSchema,
+  unlocksFileSchema,
   lootFileSchema,
   questsFileSchema,
   speciesFileSchema,
@@ -39,6 +41,8 @@ export function validateContent(input: {
   loot?: unknown;
   quests?: unknown;
   bosses?: unknown;
+  raids?: unknown;
+  unlocks?: unknown;
 }): ValidationResult {
   const errors: string[] = [];
   const cards: Card[] = [];
@@ -98,6 +102,8 @@ export function validateContent(input: {
     ['loot.json', input.loot, lootFileSchema],
     ['quests.json', input.quests, questsFileSchema],
     ['bosses.json', input.bosses, bossesFileSchema],
+    ['raids.json', input.raids, raidsFileSchema],
+    ['unlocks.json', input.unlocks, unlocksFileSchema],
   ];
   for (const [file, data, schema] of simple) {
     if (data === undefined) continue;
@@ -110,6 +116,25 @@ export function validateContent(input: {
       for (const b of r.data.bosses) {
         const n = cards.filter((c) => c.skill === b.skill && b.types.includes(c.type)).length;
         if (n < b.count) errors.push(`bosses.json: ${b.id} needs ${b.count} cards of its types, there are ${n}`);
+      }
+    }
+  }
+
+  if (input.raids !== undefined) {
+    const r = raidsFileSchema.safeParse(input.raids);
+    if (r.success && new Set(r.data.raids.map((x) => x.id)).size !== r.data.raids.length) errors.push('raids.json: raid ids must be unique');
+  }
+  if (input.unlocks !== undefined) {
+    const r = unlocksFileSchema.safeParse(input.unlocks);
+    if (r.success) {
+      const types = r.data.unlocks.flatMap((u) => u.types ?? []);
+      if (new Set(types).size !== types.length) errors.push('unlocks.json: a card type is unlocked twice');
+      // Pillar 2: the very first cards need an easy, always-open type for every skill with cards.
+      for (const skill of SKILLS) {
+        const own = cards.filter((c) => c.skill === skill);
+        if (own.length > 0 && !own.some((c) => !types.includes(c.type) && c.difficulty <= 2)) {
+          errors.push(`unlocks.json: ${skill} has no easy card of a type open from level 1`);
+        }
       }
     }
   }

@@ -196,6 +196,7 @@ a {
 
 .tools {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -1618,4 +1619,345 @@ kbd {
 }
 .toll-note {
   color: var(--silver);
+}
+
+/* ---------- Stage 5 ---------- */
+
+/* Night mode (after 10 PM, or always/never from Settings): panels go silver,
+   the page goes black and the scene shows a night sky. Every text pair used
+   here is listed in NIGHT_TEXT_PAIRS and checked for 4.5:1. */
+:root[data-night='on'] {
+  --cream: #c2c3c7;
+  --slate: #1d2b53;
+}
+:root[data-night='on'],
+:root[data-night='on'] body {
+  background: #000000;
+}
+:root[data-night='on'] .scene {
+  background: var(--navy);
+}
+:root[data-night='on'] .scene-bg rect[fill='#FFF1E8'] {
+  fill: #5f574f;
+}
+:root[data-night='on'] .scene::before {
+  content: '';
+  position: absolute;
+  top: 30px;
+  right: 40px;
+  width: 28px;
+  height: 28px;
+  background: #fff1e8;
+  box-shadow: 8px -4px 0 -2px var(--navy) inset, -120px 40px 0 -12px #ffec27, -260px 10px 0 -12px #ffec27, -60px 90px 0 -12px #fff1e8, -330px 70px 0 -12px #fff1e8;
+}
+
+/* Reduced motion from Settings, on top of the system preference. */
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.notice {
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--yellow);
+  border: var(--border);
+  color: var(--black);
+}
+
+/* Things by the nest */
+.scene-buttons {
+  position: absolute;
+  right: 16px;
+  bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 2;
+}
+.scene-btn {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: var(--cream);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.scene-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--black);
+}
+.scene-btn.glow {
+  animation: glow 1.2s steps(2, end) infinite;
+}
+@keyframes glow {
+  50% {
+    background: var(--yellow);
+  }
+}
+.raid {
+  position: absolute;
+  left: 14px;
+  bottom: 70px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.raid-name {
+  font-family: var(--label);
+  font-size: 14px;
+  background: var(--black);
+  color: var(--cream);
+  padding: 0 6px;
+}
+.raid-hp {
+  display: block;
+  width: 64px;
+  height: 10px;
+  background: var(--black);
+  border: 2px solid var(--black);
+}
+.raid-hp span {
+  display: block;
+  height: 100%;
+  background: var(--red);
+}
+.raid.won .raid-art {
+  opacity: 0.7;
+}
+.raid-art.hit {
+  animation: raid-hit 0.5s steps(4, end) 0.4s;
+}
+@keyframes raid-hit {
+  25% {
+    transform: translateX(-4px);
+    filter: brightness(3);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+/* Card tags */
+.gift-card {
+  box-shadow: 0 0 0 4px var(--red), var(--shadow);
+}
+.card-bar .mine-tag {
+  color: var(--black);
+  background: var(--green);
+  padding: 0 8px;
+}
+
+/* Reveals for unlocks */
+.unlock-list {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+.unlock-list li + li {
+  margin-top: 6px;
+}
+
+/* Advent calendar */
+.feather-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 26px;
+}
+.advent-grid {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 10px;
+}
+.advent-door {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--forest);
+  color: var(--black);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--label);
+  font-size: 22px;
+  cursor: pointer;
+}
+.advent-door.today {
+  background: var(--red);
+}
+.advent-door.missed {
+  background: var(--plum);
+  color: #fff1e8;
+}
+.advent-door.opened {
+  background: var(--cream);
+}
+.advent-door.shut {
+  background: var(--slate);
+  color: var(--silver);
+}
+.advent-door:disabled {
+  cursor: default;
+  box-shadow: none;
+}
+.advent-door .door-cost {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  font-size: 14px;
+  color: var(--yellow);
+}
+
+/* The weekly letter */
+.letter-paper {
+  background: #fff1e8;
+  color: #000000;
+  border: var(--border);
+  padding: 16px 22px;
+  font-size: 24px;
+}
+.letter-paper .signoff {
+  font-family: var(--label);
+}
+
+/* Teach Pip */
+.teach-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.teach-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+.teach-wide {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.teach-form textarea,
+.teach-form input[type='text'],
+.teach-form input[type='url'],
+.teach-form select {
+  font: inherit;
+  padding: 4px 8px;
+  border: var(--border);
+  background: #fff1e8;
+  color: #000000;
+}
+.teach-type {
+  border: 0;
+  display: flex;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+}
+.teach-choices {
+  border: var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.teach-choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.teach-choice input[type='text'] {
+  flex: 1;
+}
+.teach-errors {
+  margin: 0;
+  color: var(--plum);
+}
+.teach-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.teach-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 2px solid var(--black);
+  padding-bottom: 6px;
+}
+.teach-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Onboarding */
+.onboarding .ob-goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.onboarding .choice.suggested {
+  box-shadow: 0 0 0 4px var(--yellow), var(--shadow-sm);
+}
+.ob-sites {
+  list-style: none;
+  padding: 0;
+}
+
+/* Keys */
+.keys-list div {
+  display: flex;
+  gap: 16px;
+  padding: 4px 0;
+}
+.keys-list dt {
+  min-width: 110px;
+}
+.keys-list dd {
+  margin: 0;
+}
+kbd {
+  font-family: var(--label);
+  background: var(--black);
+  color: var(--cream);
+  padding: 0 8px;
+}
+
+/* Raid log in the journal */
+.raid-log {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.raid-log li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 18px;
+}
+.raid-log li.unknown canvas {
+  filter: brightness(0);
+}
+
+.oops .prompt {
+  font-size: 28px;
 }

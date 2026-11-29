@@ -328,7 +328,9 @@ export function computePip(events: readonly PipEvent[], now: number, { rules, tr
       event.type === 'boss_finished' ||
       event.type === 'pun_laughed' ||
       event.type === 'exam_passed' ||
-      event.type === 'toll_shown'
+      event.type === 'toll_shown' ||
+      event.type === 'card_made' ||
+      event.type === 'advent_opened'
     ) {
       checkTraits(event.ts);
     }
@@ -458,7 +460,9 @@ export type Reveal =
   | { kind: 'stage'; stage: Stage }
   | { kind: 'trait'; traitId: string }
   | { kind: 'species'; species: Species; index: number }
-  | { kind: 'loot'; lootId: string };
+  | { kind: 'loot'; lootId: string }
+  | { kind: 'unlock'; ids: string[] }
+  | { kind: 'raid'; raidId: string; weekend: string };
 
 export interface RevealPacing {
   now: number;

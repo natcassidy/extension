@@ -1,21 +1,28 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { Priority, Skill } from '../content/schema.ts';
 import { cards, skills } from '../content/data.ts';
-import { loadEvents } from '../storage/eventLog.ts';
-import { cleanSite, saveSettings, type Settings, type TollSettings } from '../storage/settings.ts';
+import { loadEvents, replaceAllEvents } from '../storage/eventLog.ts';
+import { clearSyncBackup, makeExport, parseImport, readBackupMeta, readSyncBackup, writeSyncBackup, type BackupMeta } from '../storage/backup.ts';
+import { setSoundOptions, sounds } from '../ui/fx.ts';
+import { askForSite, releaseSite } from '../toll/permissions.ts';
+import { SOUND_PACKS, cleanSite, saveSettings, type MotionSetting, type NightSetting, type Settings, type SoundPack, type TollSettings } from '../storage/settings.ts';
 
-/** Sites with a host permission in the manifest; others are asked for when added. */
-const BUILT_IN = ['reddit.com'];
-const originsFor = (site: string) => [`*://*.${site}/*`];
 
-async function askForSite(site: string): Promise<boolean> {
-  if (BUILT_IN.includes(site) || typeof chrome === 'undefined' || !chrome.permissions) return true;
-  try {
-    return await chrome.permissions.request({ origins: originsFor(site) });
-  } catch {
-    return false;
-  }
-}
+const PACK_LABEL: Record<SoundPack, { name: string; hint: string }> = {
+  chiptune: { name: 'Chiptune', hint: 'bright square-wave blips' },
+  soft: { name: 'Soft', hint: 'low, gentle tones' },
+  bubbly: { name: 'Bubbly', hint: 'rising pops' },
+};
+const NIGHT_OPTIONS: { id: NightSetting; label: string; hint: string }[] = [
+  { id: 'auto', label: 'Automatic', hint: 'from 10 PM until morning' },
+  { id: 'on', label: 'Always', hint: 'dark all day' },
+  { id: 'off', label: 'Never', hint: 'always the day palette' },
+];
+const MOTION_OPTIONS: { id: MotionSetting; label: string; hint: string }[] = [
+  { id: 'system', label: 'Follow my system', hint: 'uses your reduced-motion setting' },
+  { id: 'reduce', label: 'Reduce', hint: 'no bobbing, shaking or flying food' },
+  { id: 'full', label: 'Full', hint: 'every animation' },
+];
 
 const LEVELS: { id: Priority; label: string; hint: string }[] = [
   { id: 'main', label: 'Main', hint: 'most cards' },
@@ -36,7 +43,7 @@ export function Options({ initial }: { initial: Settings }) {
 
   const exportData = async () => {
     const events = await loadEvents();
-    const data = { app: 'pip', format: 1, exportedAt: new Date().toISOString(), settings, events };
+    const data = makeExport(events, settings);
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
@@ -44,6 +51,74 @@ export function Options({ initial }: { initial: Settings }) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setStatus(`Exported ${events.length} events.`);
+  };
+
+  const importData = async (e: Event) => {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      const parsed = parseImport(await file.text());
+      const when = parsed.exportedAt ? ` from ${new Date(parsed.exportedAt).toLocaleDateString()}` : '';
+      const ok = confirm(
+        `Replace everything on this device with the ${parsed.events.length} events${when}? ` +
+          'Pip on this device will become the Pip in the file. Export first if you want to keep a copy of the current one.',
+      );
+      if (!ok) return setStatus('Import cancelled. Nothing changed.');
+      await replaceAllEvents(parsed.events);
+      setSettings(parsed.settings);
+      await saveSettings(parsed.settings);
+      setStatus(`Imported ${parsed.events.length} events${parsed.dropped ? ` (${parsed.dropped} unreadable records skipped)` : ''}. Open a new tab to see Pip.`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'That file couldn’t be imported.');
+    }
+  };
+
+  const [backup, setBackup] = useState<BackupMeta | null>(null);
+  const hasSync = typeof chrome !== 'undefined' && !!chrome.storage?.sync;
+  useEffect(() => {
+    if (hasSync) void readBackupMeta().then(setBackup).catch(() => setBackup(null));
+  }, []);
+  const backUpNow = async () => {
+    try {
+      const meta = await writeSyncBackup(await loadEvents(), settings);
+      setBackup(meta);
+      setStatus(`Backed up ${meta.kept} of ${meta.total} events to Chrome sync (${Math.round(meta.bytes / 1024)} kB).`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'The backup didn’t work.');
+    }
+  };
+  const setSyncBackup = async (on: boolean) => {
+    update({ ...settings, syncBackup: on });
+    if (on) await backUpNow();
+    else {
+      await clearSyncBackup().catch(() => {});
+      setBackup(null);
+      setStatus('Sync backup is off, and the copy in Chrome sync was removed.');
+    }
+  };
+  const restore = async () => {
+    try {
+      const b = await readSyncBackup();
+      const ok = confirm(
+        `Restore the backup from ${new Date(b.meta.at).toLocaleString()} (${b.meta.kept} events)? ` +
+          'It replaces everything on this device. Traits, stages and your own cards come back; older card history may be shorter.',
+      );
+      if (!ok) return setStatus('Restore cancelled. Nothing changed.');
+      await replaceAllEvents(b.events);
+      setSettings({ ...b.settings, syncBackup: true });
+      await saveSettings({ ...b.settings, syncBackup: true });
+      setStatus(`Restored ${b.events.length} events. Open a new tab to see Pip.`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'The restore didn’t work.');
+    }
+  };
+
+  const preview = (pack: SoundPack, volume: number) => {
+    setSoundOptions(pack, volume / 100);
+    sounds.correct();
+    window.setTimeout(sounds.jingle, 300);
   };
 
   const cardCount = (s: Skill) => cards.filter((c) => c.skill === s).length;
@@ -60,7 +135,7 @@ export function Options({ initial }: { initial: Settings }) {
   };
   const removeSite = (site: string) => {
     setToll({ sites: settings.toll.sites.filter((s) => s !== site) });
-    if (!BUILT_IN.includes(site) && typeof chrome !== 'undefined') void chrome.permissions?.remove({ origins: originsFor(site) });
+    releaseSite(site);
   };
 
   return (
@@ -87,7 +162,7 @@ export function Options({ initial }: { initial: Settings }) {
                 <fieldset key={s.id} class="dial-row">
                   <legend>
                     {s.label}
-                    <span class="muted"> · {n > 0 ? `${n} cards` : 'cards arrive in a later stage'}</span>
+                    <span class="muted"> · {n > 0 ? `${n} cards` : s.id === 'research' ? 'quests from your video questions' : 'no cards yet'}</span>
                   </legend>
                   <div class="dial-options">
                     {LEVELS.map((l) => (
@@ -118,8 +193,66 @@ export function Options({ initial }: { initial: Settings }) {
               checked={settings.sound}
               onChange={(e) => update({ ...settings, sound: (e.target as HTMLInputElement).checked })}
             />
-            Chiptune blips on answers (off by default)
+            Blips on answers, crunches and jingles (off by default; the SOUND button on the new tab toggles it too)
           </label>
+          <fieldset class="dial-row">
+            <legend>Sound pack</legend>
+            <div class="dial-options">
+              {SOUND_PACKS.map((p) => (
+                <label key={p} class={`dial-option ${settings.soundPack === p ? 'on' : ''}`}>
+                  <input type="radio" name="sound-pack" checked={settings.soundPack === p} onChange={() => update({ ...settings, soundPack: p })} />
+                  <span class="label">{PACK_LABEL[p].name}</span>
+                  <span class="muted">{PACK_LABEL[p].hint}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="number-row">
+            <label>
+              Volume{' '}
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={settings.volume}
+                aria-valuetext={`${settings.volume} percent`}
+                onChange={(e) => update({ ...settings, volume: Number((e.target as HTMLInputElement).value) })}
+              />{' '}
+              {settings.volume}%
+            </label>
+            <button type="button" class="btn" onClick={() => preview(settings.soundPack, settings.volume)}>
+              PLAY A SAMPLE
+            </button>
+          </div>
+        </section>
+
+        <section class="panel settings-panel" aria-labelledby="look">
+          <h2 id="look" class="label">Look and motion</h2>
+          <fieldset class="dial-row">
+            <legend>Night mode: a darker palette</legend>
+            <div class="dial-options">
+              {NIGHT_OPTIONS.map((o) => (
+                <label key={o.id} class={`dial-option ${settings.night === o.id ? 'on' : ''}`}>
+                  <input type="radio" name="night" checked={settings.night === o.id} onChange={() => update({ ...settings, night: o.id })} />
+                  <span class="label">{o.label}</span>
+                  <span class="muted">{o.hint}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset class="dial-row">
+            <legend>Motion</legend>
+            <div class="dial-options">
+              {MOTION_OPTIONS.map((o) => (
+                <label key={o.id} class={`dial-option ${settings.motion === o.id ? 'on' : ''}`}>
+                  <input type="radio" name="motion" checked={settings.motion === o.id} onChange={() => update({ ...settings, motion: o.id })} data-testid={`motion-${o.id}`} />
+                  <span class="label">{o.label}</span>
+                  <span class="muted">{o.hint}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </section>
 
         <section class="panel settings-panel" aria-labelledby="toll">
@@ -164,12 +297,38 @@ export function Options({ initial }: { initial: Settings }) {
 
         <section class="panel settings-panel" aria-labelledby="data">
           <h2 id="data" class="label">Your data</h2>
-          <p>Everything stays on this device. Nothing is sent anywhere. Export a copy any time.</p>
-          <div>
+          <p>Everything stays on this device unless you turn on the sync backup below. Export a copy any time.</p>
+          <div class="number-row">
             <button type="button" class="btn go" onClick={() => void exportData()}>
               EXPORT JSON
             </button>
+            <label class="btn file-btn">
+              IMPORT JSON
+              <input type="file" accept="application/json,.json" class="sr-only" onChange={(e) => void importData(e)} data-testid="import-file" />
+            </label>
           </div>
+          <p class="muted">Importing replaces everything on this device with the file’s Pip. You’ll be asked first.</p>
+          {hasSync && (
+            <>
+              <label class="check">
+                <input type="checkbox" checked={settings.syncBackup} onChange={(e) => void setSyncBackup((e.target as HTMLInputElement).checked)} />
+                Keep a small backup in Chrome sync (off by default)
+              </label>
+              <p class="muted">
+                Chrome sync holds about 100 kB, and Google stores it with your Chrome profile. The backup keeps Pip’s traits, stages, your own cards and research
+                notes, plus as much recent card history as fits. It updates at most twice a day.
+                {backup && ` Last backup: ${new Date(backup.at).toLocaleString()}, ${backup.kept} of ${backup.total} events.`}
+              </p>
+              <div class="number-row">
+                <button type="button" class="btn" onClick={() => void backUpNow()} disabled={!settings.syncBackup}>
+                  BACK UP NOW
+                </button>
+                <button type="button" class="btn" onClick={() => void restore()} disabled={!backup}>
+                  RESTORE FROM BACKUP
+                </button>
+              </div>
+            </>
+          )}
         </section>
 
         <p class="status" role="status">

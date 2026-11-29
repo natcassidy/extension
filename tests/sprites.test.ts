@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { EGG, EGG_CRACKS, FOOD_SPRITES, NEST, crackLayer, sprite, type Sprite } from '../src/sprites/sprites.ts';
-import { PALETTE, SPRITE_CODES, TEXT_PAIRS, contrast } from '../src/sprites/palette.ts';
+import { NIGHT_TEXT_PAIRS, PALETTE, SPRITE_CODES, TEXT_PAIRS, contrast } from '../src/sprites/palette.ts';
+import { ENVELOPE, FEATHER, GIFT, raidSprite } from '../src/sprites/raidArt.ts';
+import raidsJson from '../content/raids.json';
 import { NEUTRAL, STAGE_ART, posedBody, FRAME, type BirdStage } from '../src/sprites/bird.ts';
 import { pipLayers } from '../src/sprites/compose.ts';
 import { FADED_MAP, dusty, faded, recolour } from '../src/sprites/filters.ts';
@@ -11,7 +13,18 @@ import { SPECIES } from '../src/content/constants.ts';
 import traitsJson from '../content/traits.json';
 import type { Trait } from '../src/content/schema.ts';
 
-const all: [string, Sprite][] = [['egg', EGG], ['nest', NEST], ...Object.entries(FOOD_SPRITES)];
+const all: [string, Sprite][] = [
+  ['egg', EGG],
+  ['nest', NEST],
+  ...Object.entries(FOOD_SPRITES),
+  ['envelope', ENVELOPE],
+  ['gift', GIFT],
+  ['feather', FEATHER],
+  ...raidsJson.raids.flatMap((r): [string, Sprite][] => [
+    [r.id, raidSprite(r as Parameters<typeof raidSprite>[0])],
+    [`${r.id} beaten`, raidSprite(r as Parameters<typeof raidSprite>[0], true)],
+  ]),
+];
 
 describe('sprites', () => {
   it.each(all)('%s is rectangular and uses only palette codes', (_name, s) => {
@@ -50,6 +63,12 @@ describe('sprites', () => {
 describe('palette', () => {
   it('has 16 colours', () => {
     expect(Object.keys(PALETTE)).toHaveLength(16);
+  });
+  it.each(NIGHT_TEXT_PAIRS)('night: %s on %s reaches 4.5:1 (%s)', (fg, bg) => {
+    expect(contrast(PALETTE[fg], PALETTE[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+  it('raid monsters are 16×16', () => {
+    for (const r of raidsJson.raids) expect([raidSprite(r as Parameters<typeof raidSprite>[0]).w, raidSprite(r as Parameters<typeof raidSprite>[0]).h]).toEqual([16, 16]);
   });
   it.each(TEXT_PAIRS)('%s on %s reaches 4.5:1 (%s)', (fg, bg) => {
     expect(contrast(PALETTE[fg], PALETTE[bg])).toBeGreaterThanOrEqual(4.5);

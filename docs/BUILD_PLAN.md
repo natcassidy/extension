@@ -27,8 +27,8 @@ _Nov 28, 2026 · Nathaniel Cassidy_
 
 _Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 2026._
 
-- **Done:** Stages 1 to 3 (v0.1.0 to v0.3.0), merged. Stage 4 deliverables and research (v0.4.0), see [`CHANGELOG.md`](../CHANGELOG.md) and [`docs/research/stage-4.md`](research/stage-4.md).
-- **Next:** Stage 5. Start with `docs/research/stage-5.md` answering the Stage 5 research questions (skip the Chrome Web Store one beyond what the toll needs; the user said personal use only), then the deliverables in order. The first job is keeping the trait stream going past two months (see "Known loose ends").
+- **Done:** Stages 1 to 4 (v0.1.0 to v0.4.0), merged. Stage 5 deliverables and research (v0.5.0), see [`CHANGELOG.md`](../CHANGELOG.md) and [`docs/research/stage-5.md`](research/stage-5.md). All five stages' main deliverables are built.
+- **Next:** nothing is planned. Open options, if the user wants them: the two Stage 5 stretch goals (real Java in the browser; AI-generated cards with the user's own key), a review of the Stage 5 decisions below, and real-use tuning of the simulator's guesses. The Chrome Web Store item stays skipped.
 - **Sign-off doesn't block.** The user has said not to wait for the "Stage N accepted by the user" box before starting the next stage. Never tick that box yourself.
 
 **Decisions the user has made (from the open questions at the end of this plan):**
@@ -49,22 +49,36 @@ _Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 
 - **Bosses:** weekly AWS mini-exam (5 cards, win at 4), SQL puzzle and LeetCode-style problem (one hard live card each), offered after a win, never first, not for skills set to "treat". A 20-card AWS practice exam (pass at 15) starts from the EXAM screen.
 - **The toll** is a `declarativeNetRequest` redirect (no content script). It catches fresh visits, not clicks inside Reddit once you're there. "Skip anyway" is always on screen and opens the site for 10 minutes at no cost.
 
-**Handy for Stage 5:**
+**Stage 5 departures and choices, written up in the research note for the user to confirm:**
+
+- **Feathers** didn't exist; they are now counted from the log (one per 10 right answers) and only spent on missed advent doors (3 each).
+- **Onboarding comes after the hatch**, not before the first card (pillar 1). Two questions with defaults: main goal, and which sites (if any) get the toll.
+- **Gradual unlocks** (`content/unlocks.json`) apply to new installs only. The v0.5 upgrade marks everything as found for anyone who already used Pip, silently.
+- **Weekend raids** are a collection of 12 monsters, not traits (the 107-trait catalogue is unchanged). An unbeaten monster waits for the next weekend, wounded. Health is 0.8 of an active day's right answers (5 to 30), tuned so one active weekend day is usually enough.
+- **Your own cards** live in the event log (`card_made`, `card_removed`) and never count toward AWS exam readiness.
+- **The sync backup** keeps everything that can't be recomputed plus as much recent card history as fits in about 90 kB.
+
+**Handy for whoever comes next:**
+
+- Saved data: `src/storage/migrate.ts` cleans every record as it's read and runs one-off upgrades when `DATA_VERSION` rises. Add a fixture to `tests/upgrade.test.ts` whenever an event's shape changes.
+- `npm run simulate` now prints "anything new" (traits, raids, unlocks, advent doors) per profile. `tests/simulate.test.ts` checks the steady profile never goes over 10 days without something new for five months.
+
+**Handy from Stage 4:**
 
 - `npm run simulate` prints the balance table per profile (`-- --seeds 12`, `-- --days 180`). `tests/simulate.test.ts` checks the steady targets; keep it green.
 - New card types need a label in `src/ui/CardPanel.tsx` (`TYPE_LABEL`), an entry in `CARD_TYPES` and `KIND_OF_TYPE` (`src/content/constants.ts`). New trait conditions on counters go in `STATS` (`constants.ts`) and `HabitTracker` (`src/engine/habits.ts`).
 - Trait art: `src/sprites/traitArt.ts` (anchored to the bird), `nestArt.ts`, `speciesArt.ts`, colour maps in `traitArt.ts`. `npm run sprites` renders a contact sheet; the sprite tests check every trait on every stage and species stays in frame.
-- "The Teacher" (write your own card) and "Advent Star" (advent calendar) have conditions and art but wait for Stage 5 features; their counters (`cardsMade`, `adventDoors`) are still always 0.
 - Card sizes, spaced repetition, weak spots, French levels, drop rates, combo, habits, the minute bank and reveal pacing are in `content/rules.json`. The AWS exam outline is `content/exam.json` (guide v1.1, Oct 29, 2026).
 - `npm run check-links` fetches every card source (on Node 22 behind the proxy: `NODE_USE_ENV_PROXY=1`). Open `newtab.html#card=<id>` to preview a card.
 - Network: a personal cloud environment called "extension" (created in Stage 3) allows the documentation sites the cards cite.
 
 **Known loose ends:**
 
-- **Past two months the trait stream thins out** (over 180 days the steady profile's longest gap averages 29 days, once tier 2 and habit traits are used up). Stage 5's seasonal events and gradual unlocks are the planned fix; the simulator can measure it (`-- --days 180`).
+- **Past two months the trait stream still thins out** (steady: trait gaps up to 37 days over six months), but weekend raids and advent doors now fill the gaps: over six months the steady profile's longest wait for something new is 7.8 days on average (worst 8), tested at 10 or less over five months. A light user's longest quiet spell is 13 days on average (worst 15), mostly before Pip is a fledgling and on weekends with no cards.
+- **Advent and letters depend on the clock.** Unit tests cover them with fixed dates; the end-to-end test can't set the date, so they were checked by hand with a fixed clock (Dec 5, 2026).
 - The toll doesn't see navigation inside Reddit (it's a single-page site), so an open Reddit tab keeps working after the minutes run out; the next fresh visit shows a card. A content script could close that gap but would run on every Reddit page; not done, by design (pillar 9).
 - "Reviewed" for the 384 cards means: schema-valid, every source link answered 200, every live solution runs and passes, and an agent re-read them. No person has reviewed them yet; a spot-check by the user is worth doing, AWS first (including the 12 new craft cards).
-- Card content ships in the first-paint bundle (about 81 kB gzipped of JavaScript shared by the new tab, toll and settings). First paint measured 68 ms median in the e2e test, well inside the 150 ms budget.
+- Card content ships in the first-paint bundle (about 85 kB gzipped of JavaScript shared by the new tab, toll and settings). First paint measured 76 to 80 ms median in the e2e test (68 ms in v0.4; the upgrade check and the new reveals add a little), well inside the 150 ms budget.
 - Saving an event is asynchronous. Closing the tab within a few milliseconds of answering could still lose that one event.
 - Simulator rates for life wins, bosses and toll visits are guesses; real use will tell.
 
@@ -509,17 +523,17 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 
 **Deliverables**
 
-- [ ] Seasonal events: an advent calendar in December (one door a day), weekend raids, a night-owl mode after 10 PM with a darker palette
-- [ ] Gradual unlocks: new card types and screens open as Pip levels, so there is always something new to find
-- [ ] Pip's weekly letter: a short in-character summary of the week (skills fed, traits gained, what's getting dusty)
-- [ ] Write-your-own cards (also unlocks the Teacher secret)
-- [ ] Onboarding: hatch, pick goals, choose toll sites, all in under 2 minutes
-- [ ] Sound pack and settings, reduced-motion mode, full keyboard support, screen reader labels
-- [ ] Data export and import, plus optional small backup through `chrome.storage.sync`
-- [ ] Error handling, migrations for saved data, and a test suite for upgrades between versions
-- [ ] Chrome Web Store preparation if wanted: privacy policy, listing art, permission justifications
-- [ ] Stretch: run real Java in the browser for Java challenges
-- [ ] Stretch: generate extra cards with an AI model using the user's own API key, always marked as generated and reviewable
+- [x] Seasonal events: an advent calendar in December (one door a day), weekend raids, a night-owl mode after 10 PM with a darker palette
+- [x] Gradual unlocks: new card types and screens open as Pip levels, so there is always something new to find
+- [x] Pip's weekly letter: a short in-character summary of the week (skills fed, traits gained, what's getting dusty)
+- [x] Write-your-own cards (also unlocks the Teacher secret)
+- [x] Onboarding: hatch, pick goals, choose toll sites, all in under 2 minutes _(the questions come right after the hatch, so a card still comes first; see the research note)_
+- [x] Sound pack and settings, reduced-motion mode, full keyboard support, screen reader labels
+- [x] Data export and import, plus optional small backup through `chrome.storage.sync`
+- [x] Error handling, migrations for saved data, and a test suite for upgrades between versions
+- [ ] Chrome Web Store preparation if wanted: privacy policy, listing art, permission justifications _(skipped: personal use only, per the user's decision)_
+- [ ] Stretch: run real Java in the browser for Java challenges _(not done; options and a route are in the research note)_
+- [ ] Stretch: generate extra cards with an AI model using the user's own API key, always marked as generated and reviewable _(not done)_
 
 **Guidelines**
 
@@ -529,9 +543,9 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 
 **Research for agents**
 
-- [ ] WebAssembly options for running Java in the browser, their bundle size and start-up time.
-- [ ] Chrome Web Store policies for new-tab extensions and for sites that change how other sites load.
-- [ ] Accessibility for pixel fonts and animation-heavy interfaces.
+- [x] WebAssembly options for running Java in the browser, their bundle size and start-up time.
+- [x] Chrome Web Store policies for new-tab extensions and for sites that change how other sites load.
+- [x] Accessibility for pixel fonts and animation-heavy interfaces.
 
 **Done when:** the user is still opening Pip by choice after six weeks, and the build passes the accessibility and upgrade test suites.
 

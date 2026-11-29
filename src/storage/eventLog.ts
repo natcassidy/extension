@@ -1,5 +1,6 @@
 // The event log lives in IndexedDB: append-only, one record per action.
 import type { PipEvent, PipEventInput } from '../engine/events.ts';
+import { migrateEvents } from './migrate.ts';
 
 const DB_NAME = 'pip';
 const DB_VERSION = 1;
@@ -48,12 +49,37 @@ export async function appendEvent(input: PipEventInput, ts: number = Date.now())
   return { ...event, id: id as number };
 }
 
-/** All events, oldest first. */
+/** All events, oldest first, cleaned by the migrations (broken records are skipped, not deleted). */
 export async function loadEvents(): Promise<PipEvent[]> {
+  return (await loadEventsWithReport()).events;
+}
+
+export async function loadEventsWithReport(): Promise<{ events: PipEvent[]; dropped: number }> {
   const db = await openDb();
   const tx = db.transaction(STORE, 'readonly');
-  const all = (await done(tx.objectStore(STORE).getAll())) as PipEvent[];
-  return all.sort((a, b) => a.ts - b.ts || (a.id ?? 0) - (b.id ?? 0));
+  const all = (await done(tx.objectStore(STORE).getAll())) as unknown[];
+  return migrateEvents(all);
+}
+
+/**
+ * Replaces the whole log (import and restore). Runs in one transaction, so
+ * either every event is written or the old log stays as it was.
+ */
+export async function replaceAllEvents(events: readonly PipEvent[]): Promise<number> {
+  const db = await openDb();
+  const tx = db.transaction(STORE, 'readwrite');
+  const store = tx.objectStore(STORE);
+  store.clear();
+  for (const e of events) {
+    const { id: _id, ...rest } = e;
+    store.add(rest);
+  }
+  await new Promise<void>((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? new Error('import aborted'));
+  });
+  return events.length;
 }
 
 /** For tests only: forget the cached connection. */

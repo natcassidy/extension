@@ -7,13 +7,15 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SKILLS, type Skill } from '../src/content/constants.ts';
-import type { Rules, Trait } from '../src/content/schema.ts';
-import { PROFILES, dayReached, longestDrySpell, simulate, traitDays, type SimResult } from '../src/engine/simulate.ts';
+import type { RaidInfo, Rules, Trait, UnlockInfo } from '../src/content/schema.ts';
+import { PROFILES, dayReached, longestDrySpell, longestQuiet, simulate, traitDays, type SimResult } from '../src/engine/simulate.ts';
 
 const root = join(import.meta.dirname, '..', 'content');
 const read = (f: string) => JSON.parse(readFileSync(join(root, f), 'utf8'));
 const baseRules = read('rules.json') as Rules;
 const traits = (read('traits.json') as { traits: Trait[] }).traits;
+const raids = (read('raids.json') as { raids: RaidInfo[] }).raids;
+const unlocks = (read('unlocks.json') as { unlocks: UnlockInfo[] }).unlocks;
 const palettes = (read('loot.json') as { palettes: { id: string }[] }).palettes.map((p) => p.id);
 
 const args = new Map<string, string>();
@@ -27,7 +29,7 @@ const priority = rules.defaultPriority;
 const skills = SKILLS.filter((s) => s !== 'research'); // research comes from quests
 
 const run = (profile: string, r: Rules = rules, breaks?: [number, number][], s = seed): SimResult =>
-  simulate({ profile: PROFILES[profile]!, days, seed: s, rules: r, traits, palettes, priority, skills, breaks });
+  simulate({ profile: PROFILES[profile]!, days, seed: s, rules: r, traits, palettes, priority, skills, breaks, raids, unlocks, start: args.has('start') ? new Date(args.get('start')!) : undefined });
 
 const pad = (s: unknown, n: number) => String(s).padEnd(n);
 const LOOK = { fresh: '█', dusty: '▒', faded: '░' } as const;
@@ -39,7 +41,13 @@ function balance(profile: string): void {
     const r = run(profile, rules, undefined, i + 1);
     const d = traitDays(r.snapshots);
     const gaps = d.slice(1).map((x, j) => x - d[j]!);
+    const things = r.snapshots.filter((x) => x.newThings.length > 0).map((x) => x.day);
+    const late = things.filter((x) => x > 60);
+    const lateGaps = late.slice(1).map((x, j) => x - late[j]!);
     return {
+      quiet: longestQuiet(r.snapshots),
+      lateMean: mean(lateGaps),
+      raidsWon: r.events.filter((e) => e.type === 'raid_won').length,
       first: d[0] ?? NaN,
       by30: r.snapshots[29]?.traits ?? NaN,
       by60: r.snapshots.at(-1)!.traits,
@@ -56,6 +64,10 @@ function balance(profile: string): void {
     `${pad(profile, 7)} first trait day ${pad(avg('first'), 5)} fledgling ${pad(avg('fledgling'), 5)} songbird ${pad(avg('songbird'), 5)} ` +
       `traits by 30 ${pad(avg('by30'), 5)} by end ${pad(avg("by60"), 5)} days with a new trait ${pad(avg('days'), 5)} ` +
       `mean gap ${pad(avg('meanGap'), 5)} longest gap ${avg('longest')} (worst ${worst})`,
+  );
+  console.log(
+    `${pad('', 7)} anything new (traits, raids, unlocks, doors): longest quiet spell ${avg('quiet')} (worst ${Math.max(...rows.map((x) => x.quiet))}), ` +
+      `mean gap after day 60 ${avg('lateMean')}, raid monsters beaten ${avg('raidsWon')}`,
   );
 }
 

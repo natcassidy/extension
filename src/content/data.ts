@@ -9,6 +9,8 @@ import speciesJson from '../../content/species.json';
 import lootJson from '../../content/loot.json';
 import questsJson from '../../content/quests.json';
 import bossesJson from '../../content/bosses.json';
+import raidsJson from '../../content/raids.json';
+import unlocksJson from '../../content/unlocks.json';
 import type {
   BossInfo,
   Card,
@@ -16,6 +18,8 @@ import type {
   ExamInfo,
   Lines,
   PaletteLoot,
+  RaidInfo,
+  UnlockInfo,
   Rules,
   SkillInfo,
   SpeciesInfo,
@@ -56,6 +60,10 @@ export const paletteById = new Map(palettes.map((p) => [p.id, p]));
 export const dailyQuestPool = questsJson.quests as DailyQuestInfo[];
 export const bosses = (bossesJson.bosses as BossInfo[]).map((b) => ({ ...b, byDomain: b.byDomain ?? false }));
 export const bossById = new Map(bosses.map((b) => [b.id, b]));
+
+export const raids = raidsJson.raids as RaidInfo[];
+export const raidById = new Map(raids.map((r) => [r.id, r]));
+export const unlocks = unlocksJson.unlocks as UnlockInfo[];
 
 /** Everything the Pip engine needs. */
 export const pipConfig = { rules, traits, species, palettes: palettes.map((p) => p.id) };

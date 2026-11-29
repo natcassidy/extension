@@ -1,5 +1,79 @@
 # Changelog
 
+## 0.5.0: Stage 5, keeping it fresh, polish and hardening (Nov 29, 2026)
+
+What's new when you open a tab:
+
+- **Weekend raids.** Every Saturday and Sunday a monster sits by the nest:
+  the Off-by-One Imp, the N+1 Hydra, the Cold Start Yeti and nine more. Each
+  right answer that weekend is a hit, and its health is set from your own
+  pace, so a few cards can do it. Beat it for +50 XP and a place in the
+  journal's new **raid log**. Miss a weekend and nothing is lost: the monster
+  just waits, wounded, for the next one.
+- **Advent calendar (December).** A gift box by the nest opens a calendar with
+  a door a day until the 24th. Each door deals one gift-wrapped card worth
+  +20 XP, right or wrong. Missed a door? Open it any day in December for 3
+  **feathers** (Pip sheds one for every 10 right answers). All 24 doors earn
+  **Advent Star**.
+- **Night mode.** From 10 PM until morning the page goes dark: black page,
+  softer panels and a night sky with a moon. Settings can make it always on
+  or never.
+- **Pip's weekly letter.** From Monday, an envelope by the nest holds a short
+  note from Pip about last week: what it ate, what it grew, any monster you
+  chased off, and which trait is gathering a little dust.
+- **Teach Pip.** The TEACH button lets you write cards of your own (pick an
+  answer, or type one). They join the deck marked YOURS, travel with your
+  exports, and never count toward the AWS exam meters. Writing your first one
+  earns the secret trait **The Teacher**.
+- **Something new as you level up.** On a fresh install the easiest cards
+  come first; typed answers, the Exam screen, listening cards, scenarios and
+  bug hunts, research quests, crafting, the wardrobe, live SQL and JavaScript,
+  and Teach Pip open between levels 2 and 8 (a few days for a steady user,
+  about three weeks for a light one). The bottom row says what's next.
+  **If you already use Pip, you keep everything you have.**
+- **Onboarding for a new Pip.** Right after the egg hatches, Pip asks two
+  quick questions: what to feed you most, and whether any site should show a
+  card first. Each has a default, so Enter, Enter gets through.
+- **Sound packs and volume.** Chiptune (as before), Soft or Bubbly, with a
+  volume slider and a sample button in Settings. Sound is still off by
+  default.
+- **Motion setting.** _Follow my system_, _Reduce_ (no bobbing, shaking or
+  flying food) or _Full_.
+- **Keyboard and screen readers.** Press `?` for the key list. The bird has a
+  spoken description (stage, mood and what it's wearing, by name), raid hits
+  and advent doors are announced, and every new button has a label.
+- **Import, and an optional backup in Chrome sync.** Settings can now import
+  a JSON export (it asks first, then replaces what's on this device). A small
+  backup in Chrome sync can be switched on: it keeps traits, stages, your
+  own cards and research notes, plus as much recent card history as fits in
+  about 100 kB. Off by default.
+
+Behind the scenes:
+
+- Research notes for this stage: `docs/research/stage-5.md` (running Java in
+  the browser, the Chrome Web Store policies that touch the toll, and
+  accessibility for pixel fonts and animation), with the design decisions
+  for you to confirm.
+- **Saved-data upgrades.** Every saved record is checked as it's read; a
+  damaged one is skipped instead of breaking the page. A one-time upgrade
+  step runs when the data version changes. A new test suite loads data
+  shaped exactly as v0.1, v0.2, v0.3 and v0.4 saved it, and checks it
+  loads, keeps every earned trait and survives an export and import.
+- If part of the page crashes, Pip shows "Pip tripped over something" with a
+  TRY AGAIN button instead of a blank tab, and a notice appears if events
+  can't be saved.
+- The simulator now counts **anything new** (traits, raid wins, unlocks,
+  advent doors). For the steady profile, the longest wait for something new
+  is 4.3 days on average in the first two months (worst 6). Over six months
+  it's 7.8 days (worst 8), where traits alone left gaps of up to 37 days. A
+  test checks it stays at 10 days or less over five months.
+- The end-to-end test now also covers onboarding, gradual unlocks, the key
+  list, writing and answering your own card, the raid log, night mode,
+  reduced motion and importing an export.
+- Not done (stretch goals): real Java in the browser (the research note says
+  why and how it could be done later) and AI-generated cards. The Chrome Web
+  Store item is skipped, as you decided.
+
 ## 0.4.0: Stage 4, the full trait system and the game layer (Nov 29, 2026)
 
 What's new when you open a tab:

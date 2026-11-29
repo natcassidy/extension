@@ -2,8 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { ComponentType } from 'preact';
 import type { BossInfo, Card, LifeWin, Stage } from '../content/schema.ts';
 import { KIND_OF_TYPE, STAGES } from '../content/constants.ts';
-import { bossById, bosses, cardById, cards, dailyQuestPool, exam, lines, pipConfig, rules, traitById, traits, voiceLines } from '../content/data.ts';
-import type { PipEvent, PipEventInput } from '../engine/events.ts';
+import { bossById, bosses, cardById, cards, dailyQuestPool, exam, lines, pipConfig, raids, rules, skills, traitById, traits, unlocks, voiceLines } from '../content/data.ts';
+import type { PipEvent, PipEventInput, UserCard } from '../engine/events.ts';
+import { unreadLetter, type Letter } from '../engine/letter.ts';
+import { freshReveals, revealEvent } from '../engine/moments.ts';
+import { adventState, isNightMode, raidState } from '../engine/seasonal.ts';
+import { lockedTypes, nextUnlock, openUnlocks, screenOpen } from '../engine/unlocks.ts';
+import { userCards } from '../engine/userCards.ts';
 import { activeBoss, bossResult, dailyQuests, isoWeek, minuteBank, offerableBosses, pickBossCards } from '../engine/game.ts';
 import { dayKey } from '../engine/habits.ts';
 import { questCards, researchState } from '../engine/research.ts';
@@ -23,7 +28,13 @@ import type { ExamPanelProps } from './ExamPanel.tsx';
 import { OfferPanel } from './OfferPanel.tsx';
 import type { QuestLog } from './QuestForm.tsx';
 import type { ResearchProps } from './Research.tsx';
-import { pixelBurst, sounds } from './fx.ts';
+import { pixelBurst, setSoundOptions, sounds } from './fx.ts';
+import type { AdventProps } from './AdventCalendar.tsx';
+import { ErrorBoundary } from './ErrorBoundary.tsx';
+import { KeysDialog } from './KeysDialog.tsx';
+import { Onboarding, type OnboardingResult } from './Onboarding.tsx';
+import { SceneExtras } from './SceneExtras.tsx';
+import type { TeachProps } from './Teach.tsx';
 import { Header } from './Header.tsx';
 import type { JournalProps } from './Journal.tsx';
 import { LifeWins } from './LifeWins.tsx';
@@ -51,11 +62,28 @@ interface Shown {
   rare: boolean;
   /** Part of this boss run. */
   boss?: string;
+  /** A gift-wrapped advent card: answering it opens this door. */
+  advent?: { door: number; cost: number };
 }
 
 /** Long cards and research quests reset the "since last long card" count. */
 const isLong = (id: string) => id.startsWith('research-') || (cardById.has(id) && cardSize(cardById.get(id)!, rules) === 'long');
 const sessionState = (events: readonly PipEvent[], now: number) => baseSessionState(events, now, rules, isLong);
+const momentConfig = { rules, raids, unlocks };
+
+/** Every reveal waiting: growth, traits, moults, loot, then unlocks and raid wins. */
+function revealsFor(log: readonly PipEvent[], at: number): Reveal[] {
+  const state = computePip(log, at, pipConfig);
+  const level = computeStats(log, at, rules).level.level;
+  return [...pendingReveals(state, log, { now: at, rules, traits }), ...freshReveals(log, at, state, level, momentConfig)];
+}
+
+/** The built-in cards plus the user's own. */
+function deckLookup(log: readonly PipEvent[]): Map<string, Card> {
+  const mine = userCards(log);
+  if (mine.length === 0) return cardById;
+  return new Map([...cardById, ...mine.map((c): [string, Card] => [c.id, c])]);
+}
 const JINGLE_NOTES = { common: 3, uncommon: 4, rare: 5, epic: 6, legendary: 6 } as const;
 const PUN_CHANCE = 0.08;
 const domainWeights = Object.fromEntries(exam.domains.map((d) => [d.id, d.weight]));
@@ -90,7 +118,16 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
   const [Exam, setExam] = useState<ComponentType<ExamPanelProps> | null>(null);
   const [Research, setResearch] = useState<ComponentType<ResearchProps> | null>(null);
   const [Wardrobe, setWardrobe] = useState<ComponentType<WardrobeProps> | null>(null);
-  const [dialog, setDialog] = useState<'journal' | 'exam' | 'research' | 'wardrobe' | null>(null);
+  const [Advent, setAdvent] = useState<ComponentType<AdventProps> | null>(null);
+  const [LetterView, setLetterView] = useState<ComponentType<{ letter: Letter; onClose: () => void }> | null>(null);
+  const [Teach, setTeach] = useState<ComponentType<TeachProps> | null>(null);
+  const [dialog, setDialog] = useState<'journal' | 'exam' | 'research' | 'wardrobe' | 'advent' | 'letter' | 'teach' | 'keys' | null>(null);
+  const [onboarding, setOnboarding] = useState(false);
+  const [openedLetter, setOpenedLetter] = useState<Letter | null>(null);
+  const [raidHit, setRaidHit] = useState(0);
+  const [announce, setAnnounce] = useState('');
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [, setTick] = useState(0);
   const recentLines = useRef<string[]>([]);
   const keyCounter = useRef(0);
   const nextKey = () => ++keyCounter.current;
@@ -108,30 +145,37 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
         rare: false,
         ...extra,
       });
+      const lookup = deckLookup(log);
       // A boss run in progress deals its own cards, in order.
       const run = activeBoss(log, t);
       if (run) {
         const done = new Set(run.answers.map((a) => a.cardId));
-        const id = run.cardIds.find((c) => !done.has(c) && cardById.has(c));
-        if (id) return make(cardById.get(id)!, true, { boss: run.tag });
+        const id = run.cardIds.find((c) => !done.has(c) && lookup.has(c));
+        if (id) return make(lookup.get(id)!, true, { boss: run.tag });
       }
       // A weak-spot drill from the Exam focus panel comes next.
-      const queued = queue.map((id) => cardById.get(id)).find((c) => c && !exclude?.has(c.id));
+      const queued = queue.map((id) => lookup.get(id)).find((c) => c && !exclude?.has(c.id));
       if (queued) {
         const rest = queue.filter((id) => id !== queued.id);
         if (rest.length > 0 || drill.length > 0) setDrill(rest);
         return make(queued, true);
       }
-      const deck = [...cards, ...questCards(researchState(log, rules), rules)];
-      const card = pickNextCard({
-        cards: deck,
-        session: sessionState(log, t),
-        priority: settings.priority,
-        rules,
-        rng,
-        exclude,
-        schedule: scheduleContext(log, cards, t, rules),
-      });
+      // Gradual unlocks: only card types opened by Pip's level (or found before).
+      const locked = lockedTypes(openUnlocks(computeStats(log, t, rules).level.level, log, unlocks), unlocks);
+      const all = [...lookup.values()];
+      const full = [...all, ...questCards(researchState(log, rules), rules)];
+      const open = full.filter((c) => !locked.has(c.type));
+      const pick = (deck: Card[]) =>
+        pickNextCard({
+          cards: deck,
+          session: sessionState(log, t),
+          priority: settings.priority,
+          rules,
+          rng,
+          exclude,
+          schedule: scheduleContext(log, all, t, rules),
+        });
+      const card = pick(open) ?? pick(full);
       if (!card) return null;
       const kind = KIND_OF_TYPE[card.type];
       const rare = (kind === 'choice' || kind === 'typed' || kind === 'craft') && rng() < rules.loot.rareCard;
@@ -142,17 +186,17 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
 
   // The first card is dealt synchronously, so it is face up on first paint.
   // newtab.html#card=<id> opens with that card: handy for previewing a card and for the e2e test.
-  const hashCard = () => {
+  const hashCard = (log: readonly PipEvent[]) => {
     const id = typeof location !== 'undefined' ? /^#card=([a-z0-9-]+)$/.exec(location.hash)?.[1] : undefined;
-    return id && cardById.has(id) ? id : null;
+    return id && deckLookup(log).has(id) ? id : null;
   };
   const [shown, setShown] = useState<Shown | null>(() => {
-    const id = hashCard();
+    const id = hashCard(initialEvents);
     return id ? deal(initialEvents, undefined, [id]) : deal(initialEvents);
   });
   const hashDeal = useRef(() => {});
   hashDeal.current = () => {
-    const id = hashCard();
+    const id = hashCard(events);
     if (!id || revealing) return;
     setAnswer(null);
     setShown(deal(events, undefined, [id]));
@@ -168,11 +212,22 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
   const session = useMemo(() => sessionState(events, t), [events, t]);
   const pip = useMemo(() => computePip(events, t, pipConfig), [events, t]);
   const stage = revealing?.kind === 'stage' ? revealing.stage : revealedStage(pip, events);
-  const pending = useMemo(() => pendingReveals(pip, events, { now: t, rules, traits }), [pip, events, t]);
+  const pending = useMemo(
+    () => [...pendingReveals(pip, events, { now: t, rules, traits }), ...freshReveals(events, t, pip, stats.level.level, momentConfig)],
+    [pip, events, t, stats.level.level],
+  );
+  const opened = useMemo(() => openUnlocks(stats.level.level, events, unlocks), [stats.level.level, events]);
+  const raid = useMemo(() => (stageIndex(stage) >= stageIndex('fledgling') ? raidState(events, t, rules, raids, pip.stageAt.fledgling) : null), [events, t, stage, pip.stageAt.fledgling]);
+  const advent = useMemo(() => adventState(events, t, rules), [events, t]);
   const look = useMemo(() => pipLook(pip, events, settings.wardrobe, t, revealing), [pip, events, settings.wardrobe, t, revealing]);
   const quests = useMemo(() => dailyQuests(events, t, dailyQuestPool, rules), [events, t]);
   const run = useMemo(() => activeBoss(events, t), [events, t]);
   const nearest = useMemo(() => closest(pip, 1)[0], [pip]);
+  const nearestText = nearest && stageIndex(stage) >= stageIndex(rules.traitsFromStage) ? nextText(nearest.trait, nearest.progress) : null;
+  const letter = useMemo(
+    () => (stage === 'egg' ? null : unreadLetter(events, t, { pip: pipConfig, skills, raids, nearest: nearestText })),
+    [events, t, stage, nearestText],
+  );
 
   const say = useCallback(
     (moment: Moment, state: PipState, shownStage: Stage, at: number, log: readonly PipEvent[]): Spoken | null => {
@@ -202,7 +257,12 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
       const next = [...eventsRef.current, ...added];
       eventsRef.current = next;
       setEvents(next);
-      for (const input of inputs) appendEvent(input, ts).catch((err) => console.warn('Pip: could not save event', err));
+      for (const input of inputs) {
+        appendEvent(input, ts).catch((err) => {
+          console.warn('Pip: could not save event', err);
+          setSaveFailed(true);
+        });
+      }
       return next;
     },
     [now],
@@ -245,14 +305,26 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
       if (settings.sound) (correct ? sounds.correct : sounds.miss)();
       const moment: Moment = wasAsleep ? 'wake' : correct ? 'win' : 'miss';
       setReaction({ key: nextKey(), kind: moment === 'wake' ? 'wake' : correct ? 'win' : 'miss' });
-      const log = record(input);
-      const xp = computeStats(log, at, rules).xp - before;
+      if (correct && raid?.here && !raid.wonThisWeekend) {
+        setRaidHit((k) => k + 1);
+        if (settings.sound) window.setTimeout(sounds.hit, 450);
+      }
+      const gift: PipEventInput[] = shown.advent
+        ? [{ type: 'advent_opened', year: new Date(at).getFullYear(), door: shown.advent.door, cost: shown.advent.cost, cardId: card.id, xp: rules.advent.xp }]
+        : [];
+      const log = record(input, ...gift);
+      const after0 = computeStats(log, at, rules);
+      const xp = after0.xp - before;
       setAnswer({ choice: -1, correct, xp, ...extra });
+      const s0 = sessionState(log, at);
+      // The card's own feedback region reads the result; this adds what happened around it.
+      const hit = correct && raid?.here && !raid.wonThisWeekend ? `Hit! ${raid.raid.name} has ${Math.max(0, raid.hp - raid.damage - 1)} health left. ` : '';
+      setAnnounce(`${hit}${shown.advent ? `Door ${shown.advent.door} is open. ` : ''}${s0.combo >= 2 ? `Combo ${s0.combo}.` : ''}`);
       completeQuests(log);
       const after = computePip(log, at, pipConfig);
       setSpeech(say(moment, after, revealedStage(after, log), at, log));
     },
-    [shown, settings.sound, record, now, pip.mood, stage, say, stats.xp, completeQuests],
+    [shown, settings.sound, record, now, pip.mood, stage, say, stats.xp, completeQuests, raid],
   );
 
   const answeredInput = (card: Card, correct: boolean, choice: number, extra: { attempts?: number; revealed?: boolean } = {}): PipEventInput => ({
@@ -328,9 +400,16 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
         setGrowth({ key: nextKey(), from: 'songbird', to: 'adult' });
         if (settings.sound) sounds.hatch();
       }
-      const rarity = reveal.kind === 'trait' ? (traitById.get(reveal.traitId)?.rarity ?? 'common') : reveal.kind === 'species' ? 'epic' : 'rare';
+      const rarity =
+        reveal.kind === 'trait'
+          ? (traitById.get(reveal.traitId)?.rarity ?? 'common')
+          : reveal.kind === 'species' || reveal.kind === 'raid'
+            ? 'epic'
+            : reveal.kind === 'unlock'
+              ? 'uncommon'
+              : 'rare';
       if (settings.sound) sounds.jingle(JINGLE_NOTES[rarity]);
-      const line = pickLine(lines, reveal.kind === 'species' ? 'moult' : 'trait', recentLines.current, rng);
+      const line = pickLine(lines, reveal.kind === 'species' ? 'moult' : reveal.kind === 'raid' ? 'win' : reveal.kind === 'unlock' ? 'chirp' : 'trait', recentLines.current, rng);
       setRevealLine(line);
       setSpeech(line);
       const bursts = rarity === 'legendary' ? 4 : rarity === 'epic' ? 3 : 1;
@@ -407,25 +486,15 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
   const leaveBossResult = useCallback(() => {
     setBossOutcome(null);
     const log = eventsRef.current;
-    const after = computePip(log, now(), pipConfig);
-    const rest = pendingReveals(after, log, { now: now(), rules, traits });
+    const rest = revealsFor(log, now());
     if (rest.length > 0) return startReveal(rest[0]!, stage);
     setShown(deal(log));
   }, [now, startReveal, stage, deal]);
 
   const continueReveal = useCallback(() => {
     if (!revealing) return;
-    const input: PipEventInput =
-      revealing.kind === 'stage'
-        ? { type: 'stage_reached', stage: revealing.stage }
-        : revealing.kind === 'trait'
-          ? { type: 'trait_unlocked', traitId: revealing.traitId }
-          : revealing.kind === 'species'
-            ? { type: 'species_revealed', species: revealing.species }
-            : { type: 'loot_found', lootId: revealing.lootId };
-    const log = record(input);
-    const after = computePip(log, now(), pipConfig);
-    const rest = pendingReveals(after, log, { now: now(), rules, traits });
+    const log = record(revealEvent(revealing, rules));
+    const rest = revealsFor(log, now());
     const shownStage = revealing.kind === 'stage' ? revealing.stage : stage;
     if (rest.length > 0) {
       startReveal(rest[0]!, shownStage);
@@ -433,8 +502,14 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
     }
     setRevealing(null);
     setRevealLine(null);
+    // Right after the hatch: two quick questions, then cards again.
+    if (!settings.onboarded && log.some((e) => e.type === 'stage_reached' && e.stage === 'hatchling')) {
+      setShown(null);
+      setOnboarding(true);
+      return;
+    }
     setShown(deal(log));
-  }, [revealing, record, now, startReveal, stage, deal]);
+  }, [revealing, record, now, startReveal, stage, deal, settings.onboarded]);
 
   const skip = useCallback(() => {
     if (!shown || answer) return;
@@ -481,6 +556,43 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
     [settings],
   );
   const toggleSound = useCallback(() => updateSettings({ sound: !settings.sound }), [settings, updateSettings]);
+
+  const finishOnboarding = useCallback(
+    (r: OnboardingResult) => {
+      const priority = { ...settings.priority };
+      for (const k of Object.keys(priority) as (keyof typeof priority)[]) if (priority[k] === 'main' && k !== r.main) priority[k] = 'steady';
+      priority[r.main] = 'main';
+      updateSettings({ priority, onboarded: true, toll: { ...settings.toll, enabled: r.tollEnabled, sites: r.sites } });
+      setOnboarding(false);
+      setShown(deal(eventsRef.current));
+    },
+    [settings, updateSettings, deal],
+  );
+
+  // Night palette, motion and sound follow the settings (and the clock).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.night = isNightMode(t, rules, settings.night) ? 'on' : 'off';
+    root.dataset.motion = settings.motion;
+    setSoundOptions(settings.soundPack, settings.volume / 100);
+  });
+  useEffect(() => {
+    const id = window.setInterval(() => setTick((n) => n + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  // The small Chrome sync backup, when it's on: at most twice a day, after first paint.
+  useEffect(() => {
+    if (!settings.syncBackup) return;
+    const id = window.setTimeout(() => {
+      void import('../storage/backup.ts')
+        .then(async (b) => {
+          if (b.backupDue(await b.readBackupMeta(), Date.now())) await b.writeSyncBackup(eventsRef.current, settings);
+        })
+        .catch((err) => console.warn('Pip: sync backup failed', err));
+    }, 3000);
+    return () => clearTimeout(id);
+  }, [settings.syncBackup]);
   const setWardrobeSettings = useCallback((w: WardrobeSettings) => updateSettings({ wardrobe: w }), [updateSettings]);
 
   // Dialogs are loaded on demand, after first paint.
@@ -495,6 +607,31 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
   const openExam = opener(Exam, setExam, 'exam', () => import('./ExamPanel.tsx').then((m) => m.ExamPanel));
   const openResearch = opener(Research, setResearch, 'research', () => import('./Research.tsx').then((m) => m.Research));
   const openWardrobe = opener(Wardrobe, setWardrobe, 'wardrobe', () => import('./Wardrobe.tsx').then((m) => m.Wardrobe));
+  const openAdvent = opener(Advent, setAdvent, 'advent', () => import('./AdventCalendar.tsx').then((m) => m.AdventCalendar));
+  const openTeach = opener(Teach, setTeach, 'teach', () => import('./Teach.tsx').then((m) => m.Teach));
+  const showLetter = opener(LetterView, setLetterView, 'letter', () => import('./LetterDialog.tsx').then((m) => m.LetterDialog));
+  const openLetter = () => {
+    if (!letter) return;
+    setOpenedLetter(letter);
+    record({ type: 'letter_read', week: letter.week });
+    if (settings.sound) sounds.open();
+    showLetter();
+  };
+
+  /** A door opens: its gift-wrapped card comes next (or replaces the face-up card). */
+  const openDoor = useCallback(
+    (door: number, cost: number) => {
+      setDialog(null);
+      if (revealing || run || bossOutcome || onboarding) return;
+      const card = deal(eventsRef.current, shown ? new Set([shown.card.id]) : undefined);
+      if (!card) return;
+      if (settings.sound) sounds.open();
+      setBossOffer(null);
+      setAnswer(null);
+      setShown({ ...card, accepted: true, rare: false, advent: { door, cost } });
+    },
+    [revealing, run, bossOutcome, onboarding, deal, shown, settings.sound],
+  );
 
   const startDrill = useCallback(
     (ids: string[]) => {
@@ -521,15 +658,21 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
   );
 
   // Keyboard first: 1–4 answer, Enter continues, Escape skips.
-  const keys = useRef({ choose, next, skip, shown, answer, revealing, continueReveal, dialog, acceptOffer, declineOffer, bossOffer, startBoss, declineBoss, bossOutcome, leaveBossResult });
-  keys.current = { choose, next, skip, shown, answer, revealing, continueReveal, dialog, acceptOffer, declineOffer, bossOffer, startBoss, declineBoss, bossOutcome, leaveBossResult };
+  const openKeys = () => setDialog('keys');
+  const keys = useRef({ choose, next, skip, shown, answer, revealing, continueReveal, dialog, acceptOffer, declineOffer, bossOffer, startBoss, declineBoss, bossOutcome, leaveBossResult, onboarding, openKeys });
+  keys.current = { choose, next, skip, shown, answer, revealing, continueReveal, dialog, acceptOffer, declineOffer, bossOffer, startBoss, declineBoss, bossOutcome, leaveBossResult, onboarding, openKeys };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
       const k = keys.current;
-      if (k.dialog) return; // the dialog handles its own keys
+      if (k.dialog || k.onboarding) return; // the dialog (or onboarding) handles its own keys
+      if (e.key === '?') {
+        e.preventDefault();
+        k.openKeys();
+        return;
+      }
       const onButton = el?.tagName === 'BUTTON' || el?.tagName === 'A';
       if (k.revealing || k.bossOutcome) {
         if (e.key === 'Enter' || e.key === 'Escape') {
@@ -593,7 +736,9 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
   const sameReveal = (a: Reveal, b: Reveal) => JSON.stringify(a) === JSON.stringify(b);
 
   let panel;
-  if (revealing) {
+  if (onboarding && !revealing) {
+    panel = <Onboarding priority={settings.priority} sites={settings.toll.sites} onDone={finishOnboarding} />;
+  } else if (revealing) {
     panel = (
       <RevealPanel
         reveal={revealing}
@@ -620,6 +765,7 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
         answer={answer}
         combo={session.combo}
         rare={shown.rare}
+        gift={!!shown.advent}
         boss={
           bossInfo && run
             ? { name: bossInfo.name, index: Math.min(run.cardIds.length, run.answers.length + (answer ? 0 : 1)), total: run.cardIds.length }
@@ -655,7 +801,20 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
           onOpenExam={openExam}
           onOpenResearch={openResearch}
           onOpenWardrobe={openWardrobe}
+          onOpenTeach={openTeach}
+          onOpenKeys={openKeys}
+          screens={{
+            exam: screenOpen('exam', opened, unlocks),
+            research: screenOpen('research', opened, unlocks),
+            wardrobe: screenOpen('wardrobe', opened, unlocks),
+            teach: screenOpen('teach', opened, unlocks),
+          }}
         />
+        {saveFailed && (
+          <p class="notice" role="alert">
+            Pip can’t save right now, so answers from this tab may not be kept. Reloading the tab usually fixes it.
+          </p>
+        )}
         <main class="main">
           <Scene
             stage={stage}
@@ -674,11 +833,33 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
             growth={growth}
             sound={settings.sound}
             onLaugh={laugh}
+            overlay={
+              <SceneExtras
+                raid={raid}
+                hitKey={raidHit}
+                letter={!!letter}
+                advent={advent.active && stage !== 'egg' ? { doorsLeft: advent.doors.filter((d) => d.available && !d.opened && d.today).length } : null}
+                onLetter={openLetter}
+                onAdvent={openAdvent}
+                onRaid={() =>
+                  raid &&
+                  setSpeech({
+                    text: raid.wonThisWeekend ? `We beat ${raid.raid.name}! Next weekend, another.` : `${raid.raid.name}! ${raid.hp - raid.damage} more right answers.`,
+                    situation: 'chirp',
+                  } as Spoken)
+                }
+              />
+            }
           >
             <LifeWins counts={stats.berries} onLog={logLifeWin} />
           </Scene>
-          {panel}
+          <ErrorBoundary what="this card" onReset={() => setShown(deal(eventsRef.current))}>
+            {panel}
+          </ErrorBoundary>
         </main>
+        <p class="sr-only" aria-live="polite" data-testid="announce">
+          {announce}
+        </p>
         <BottomRow
           today={stats.today}
           reps={stats.reps}
@@ -688,14 +869,33 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
           multiplier={comboMultiplier(session.combo + 1, rules)}
           maxMultiplier={rules.combo.maxMultiplier}
           bank={bank}
+          nextUnlock={stage === 'egg' ? null : nextUnlock(stats.level.level, events, unlocks)}
         >
           <QuestPanel
             quests={quests}
             justDone={justDone}
-            next={nearest && stageIndex(stage) >= stageIndex(rules.traitsFromStage) ? { name: nearest.trait.name, text: nextText(nearest.trait, nearest.progress) } : null}
+            next={nearest && nearestText ? { name: nearest.trait.name, text: nearestText } : null}
           />
         </BottomRow>
       </div>
+      {Advent && dialog === 'advent' && (
+        <ErrorBoundary what="the advent calendar" onReset={() => setDialog(null)}>
+          <Advent events={events} now={t} busy={!!(revealing || run || bossOutcome || onboarding || shown?.advent)} onOpen={openDoor} onClose={() => setDialog(null)} />
+        </ErrorBoundary>
+      )}
+      {LetterView && dialog === 'letter' && openedLetter && <LetterView letter={openedLetter} onClose={() => setDialog(null)} />}
+      {Teach && dialog === 'teach' && (
+        <ErrorBoundary what="the card editor" onReset={() => setDialog(null)}>
+          <Teach
+            events={events}
+            now={now}
+            onSave={(card: UserCard) => record({ type: 'card_made', card })}
+            onRemove={(cardId) => record({ type: 'card_removed', cardId })}
+            onClose={() => setDialog(null)}
+          />
+        </ErrorBoundary>
+      )}
+      {dialog === 'keys' && <KeysDialog onClose={() => setDialog(null)} />}
       {Journal && dialog === 'journal' && (
         <Journal state={pip} stage={stage} events={events} onClose={() => setDialog(null)} onExamPassed={() => record({ type: 'exam_passed' })} />
       )}

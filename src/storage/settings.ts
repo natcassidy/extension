@@ -16,11 +16,28 @@ export interface TollSettings {
   skipMinutes: number;
 }
 
+export type SoundPack = 'chiptune' | 'soft' | 'bubbly';
+export const SOUND_PACKS: readonly SoundPack[] = ['chiptune', 'soft', 'bubbly'];
+export type MotionSetting = 'system' | 'reduce' | 'full';
+export type NightSetting = 'auto' | 'on' | 'off';
+
 export interface Settings {
   priority: Record<Skill, Priority>;
   sound: boolean;
+  /** Which set of blips plays. */
+  soundPack: SoundPack;
+  /** 0 to 100. */
+  volume: number;
+  /** 'system' follows prefers-reduced-motion. */
+  motion: MotionSetting;
+  /** The darker palette after 10 PM. */
+  night: NightSetting;
   wardrobe: Wardrobe;
   toll: TollSettings;
+  /** The two quick questions after the hatch have been asked. */
+  onboarded: boolean;
+  /** Keep a small copy in chrome.storage.sync (off by default). */
+  syncBackup: boolean;
 }
 
 const KEY = 'settings';
@@ -29,8 +46,14 @@ export function defaultSettings(): Settings {
   return {
     priority: { ...rules.defaultPriority },
     sound: false,
+    soundPack: 'chiptune',
+    volume: 60,
+    motion: 'system',
+    night: 'auto',
     wardrobe: { mode: 'auto', picks: {} },
     toll: { enabled: false, sites: ['reddit.com'], dailyCap: rules.toll.defaultDailyCap, skipMinutes: rules.toll.defaultSkipMinutes },
+    onboarded: false,
+    syncBackup: false,
   };
 }
 
@@ -69,6 +92,12 @@ export function normalizeSettings(raw: unknown): Settings {
   return {
     priority,
     sound: typeof r.sound === 'boolean' ? r.sound : base.sound,
+    soundPack: SOUND_PACKS.includes(r.soundPack as SoundPack) ? (r.soundPack as SoundPack) : base.soundPack,
+    volume: int(r.volume, 0, 100, base.volume),
+    motion: r.motion === 'reduce' || r.motion === 'full' ? r.motion : 'system',
+    night: r.night === 'on' || r.night === 'off' ? r.night : 'auto',
+    onboarded: r.onboarded === true,
+    syncBackup: r.syncBackup === true,
     wardrobe: { mode: r.wardrobe?.mode === 'surprise' ? 'surprise' : 'auto', picks },
     toll: {
       enabled: t.enabled === true,
@@ -102,5 +131,30 @@ export async function saveSettings(settings: Settings): Promise<void> {
     localStorage.setItem(KEY, JSON.stringify(settings));
   } catch {
     // Storage blocked: settings just won't persist.
+  }
+}
+
+// ---------- Saved-data version (see migrate.ts) ----------
+
+const VERSION_KEY = 'dataVersion';
+
+export async function loadDataVersion(): Promise<number> {
+  try {
+    if (hasChromeStorage()) {
+      const got = await chrome.storage.local.get(VERSION_KEY);
+      return typeof got[VERSION_KEY] === 'number' ? got[VERSION_KEY] : 0;
+    }
+    return Number(localStorage.getItem(VERSION_KEY) ?? 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export async function saveDataVersion(v: number): Promise<void> {
+  try {
+    if (hasChromeStorage()) await chrome.storage.local.set({ [VERSION_KEY]: v });
+    else localStorage.setItem(VERSION_KEY, String(v));
+  } catch {
+    // Not saved: the upgrade runs again next time, and it is safe to repeat.
   }
 }

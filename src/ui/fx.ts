@@ -1,7 +1,16 @@
 // Juice: pixel bursts, chiptune blips and speech. All optional, all local.
 import { PALETTE } from '../sprites/palette.ts';
 
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/**
+ * Reduced motion: the Motion setting (set on <html data-motion>) wins;
+ * "system" follows prefers-reduced-motion.
+ */
+export function reducedMotion(): boolean {
+  const pref = typeof document !== 'undefined' ? document.documentElement.dataset.motion : undefined;
+  if (pref === 'reduce') return true;
+  if (pref === 'full') return false;
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 // ---------- Pixel burst ----------
 
@@ -81,15 +90,39 @@ function tick(): void {
 
 let audio: AudioContext | null = null;
 
-function blip(notes: readonly [freq: number, start: number, dur: number][], type: OscillatorType, volume: number): void {
+export type SoundPack = 'chiptune' | 'soft' | 'bubbly';
+
+/** How each pack reshapes the same notes: waveform, pitch, length, loudness and a little slide. */
+const PACKS: Record<SoundPack, { wave?: OscillatorType; pitch: number; length: number; gain: number; slide: number }> = {
+  chiptune: { pitch: 1, length: 1, gain: 1, slide: 1 },
+  soft: { wave: 'sine', pitch: 0.5, length: 1.6, gain: 1.4, slide: 1 },
+  bubbly: { wave: 'triangle', pitch: 1, length: 1.2, gain: 1.5, slide: 1.5 },
+};
+
+let soundOptions: { pack: SoundPack; volume: number } = { pack: 'chiptune', volume: 0.6 };
+
+/** Pack and volume (0..1) from Settings. */
+export function setSoundOptions(pack: SoundPack, volume: number): void {
+  soundOptions = { pack, volume: Math.max(0, Math.min(1, volume)) };
+}
+
+function blip(notes: readonly [freq: number, start: number, dur: number][], type: OscillatorType, baseVolume: number): void {
+  const pack = PACKS[soundOptions.pack];
+  // 0.6 is the old fixed loudness, so the default volume sounds as before.
+  const volume = baseVolume * pack.gain * (soundOptions.volume / 0.6);
+  if (volume <= 0) return;
   try {
     audio ??= new AudioContext();
     const t0 = audio.currentTime;
-    for (const [freq, start, dur] of notes) {
+    for (const [rawFreq, rawStart, rawDur] of notes) {
+      const freq = rawFreq * pack.pitch;
+      const start = rawStart * pack.length;
+      const dur = rawDur * pack.length;
       const osc = audio.createOscillator();
       const gain = audio.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
+      osc.type = pack.wave ?? type;
+      osc.frequency.setValueAtTime(freq, t0 + start);
+      if (pack.slide !== 1) osc.frequency.exponentialRampToValueAtTime(freq * pack.slide, t0 + start + dur);
       gain.gain.setValueAtTime(volume, t0 + start);
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
       osc.connect(gain).connect(audio.destination);
@@ -139,6 +172,26 @@ export const sounds = {
         [1046.5, 0.32, 0.3],
       ],
       'square',
+      0.05,
+    ),
+  /** A raid hit: a short thump. */
+  hit: () =>
+    blip(
+      [
+        [196, 0, 0.06],
+        [147, 0.05, 0.08],
+      ],
+      'square',
+      0.05,
+    ),
+  /** A door opens, an envelope unfolds. */
+  open: () =>
+    blip(
+      [
+        [659.25, 0, 0.08],
+        [880, 0.08, 0.14],
+      ],
+      'triangle',
       0.05,
     ),
   crack: () =>

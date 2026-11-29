@@ -7,7 +7,7 @@ import { dayKey } from './habits.ts';
 
 /** XP for one event before the combo multiplier (rare cards included). */
 export function xpForEvent(e: PipEvent, rules: Rules): number {
-  if (e.type === 'quest_completed' || e.type === 'boss_finished') return e.xp;
+  if (e.type === 'quest_completed' || e.type === 'boss_finished' || e.type === 'advent_opened' || e.type === 'raid_won') return e.xp;
   const rep = repOf(e, rules.research.difficulty);
   if (!rep) return 0;
   const base = rep.correct ? rules.xp.correctBase + rules.xp.correctPerDifficulty * rep.difficulty : rules.xp.wrong;
@@ -175,7 +175,7 @@ export function computeStats(events: readonly PipEvent[], now: number, rules: Ru
       }
       continue;
     }
-    if (event.type === 'quest_completed' || event.type === 'boss_finished') {
+    if (event.type === 'quest_completed' || event.type === 'boss_finished' || event.type === 'advent_opened' || event.type === 'raid_won') {
       xp += event.xp;
       if (isToday(event.ts)) today.xp += event.xp;
       continue;

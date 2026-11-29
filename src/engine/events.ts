@@ -185,6 +185,71 @@ export interface TollSkippedEvent extends EventBase {
   minutes: number;
 }
 
+// ---------- Stage 5: keeping it fresh ----------
+
+/** An advent-calendar door was opened (its gift card answered). */
+export interface AdventOpenedEvent extends EventBase {
+  type: 'advent_opened';
+  year: number;
+  /** 1 to 24. */
+  door: number;
+  /** Feathers spent: 0 for today's door, more for a missed one. */
+  cost: number;
+  cardId: string;
+  xp: number;
+}
+
+/** A weekend raid monster was beaten and its reveal shown. */
+export interface RaidWonEvent extends EventBase {
+  type: 'raid_won';
+  raidId: string;
+  /** Local date of the weekend's Saturday, YYYY-MM-DD. */
+  weekend: string;
+  xp: number;
+}
+
+/** New card types or screens were shown to the user (or marked found by an upgrade). */
+export interface FeatureUnlockedEvent extends EventBase {
+  type: 'feature_unlocked';
+  ids: string[];
+  /** Marked found by the upgrade to 0.5 for things the user already had. */
+  silent?: boolean;
+}
+
+/** Pip's weekly letter about `week` (ISO week) was opened. */
+export interface LetterReadEvent extends EventBase {
+  type: 'letter_read';
+  week: string;
+}
+
+/** A card the user wrote. Saving again with the same id replaces it. */
+export interface CardMadeEvent extends EventBase {
+  type: 'card_made';
+  card: UserCard;
+}
+
+export interface CardRemovedEvent extends EventBase {
+  type: 'card_removed';
+  cardId: string;
+}
+
+/** What a user-written card holds: multiple choice or a typed answer. */
+export interface UserCard {
+  id: string;
+  skill: Skill;
+  type: 'multiple_choice' | 'fill_in';
+  difficulty: number;
+  seconds: number;
+  prompt: string;
+  choices?: string[];
+  answer?: number;
+  accept?: string[];
+  explanation: string;
+  source?: { title: string; url?: string };
+}
+
+export type FreshEvent = AdventOpenedEvent | RaidWonEvent | FeatureUnlockedEvent | LetterReadEvent | CardMadeEvent | CardRemovedEvent;
+
 export type GameEvent =
   | LifeWinLoggedEvent
   | SpeciesRevealedEvent
@@ -200,7 +265,37 @@ export type GameEvent =
 
 export type ResearchEvent = ResearchVideoAddedEvent | ResearchQuestionAddedEvent | ResearchLoggedEvent | ResearchVideoDoneEvent;
 export type CardEvent = CardAnsweredEvent | CardSkippedEvent | OfferDeclinedEvent;
-export type PipEvent = CardEvent | TraitUnlockedEvent | StageReachedEvent | ResearchEvent | GameEvent;
+export type PipEvent = CardEvent | TraitUnlockedEvent | StageReachedEvent | ResearchEvent | GameEvent | FreshEvent;
+
+/** Every event type this version knows. Unknown types (from a newer version) are kept but ignored. */
+export const EVENT_TYPES: readonly PipEvent['type'][] = [
+  'card_answered',
+  'card_skipped',
+  'offer_declined',
+  'trait_unlocked',
+  'stage_reached',
+  'research_video_added',
+  'research_question_added',
+  'research_logged',
+  'research_video_done',
+  'life_win_logged',
+  'species_revealed',
+  'quest_completed',
+  'boss_started',
+  'boss_finished',
+  'pun_laughed',
+  'exam_passed',
+  'loot_found',
+  'toll_shown',
+  'toll_passed',
+  'toll_skipped',
+  'advent_opened',
+  'raid_won',
+  'feature_unlocked',
+  'letter_read',
+  'card_made',
+  'card_removed',
+];
 
 /** Events that are something the user did with a card (they keep a session going). */
 export function isCardEvent(e: PipEvent): e is CardEvent | ResearchLoggedEvent {

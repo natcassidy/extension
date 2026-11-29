@@ -107,6 +107,7 @@ export function RevealPanel({ reveal, trait, birdStage, species, palette, line, 
       aria-label={kicker.toLowerCase()}
       data-testid="reveal"
       data-reveal={revealId(reveal)}
+      data-kind={reveal.kind}
       data-rarity={rarity}
     >
       <div class="card-bar">

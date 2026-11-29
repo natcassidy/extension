@@ -23,3 +23,5 @@
 .site-add input, .number-row input { min-height: 40px; border: 3px solid var(--black); padding: 0 8px; background: var(--cream); font: inherit; }
 .number-row input { width: 80px; }
 .number-row { gap: 12px 24px; }
+.file-btn { cursor: pointer; display: inline-flex; align-items: center; }
+.file-btn:focus-within { outline: 4px solid var(--yellow); outline-offset: 2px; }

@@ -186,17 +186,17 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
 
   // The first card is dealt synchronously, so it is face up on first paint.
   // newtab.html#card=<id> opens with that card: handy for previewing a card and for the e2e test.
-  const hashCard = () => {
+  const hashCard = (log: readonly PipEvent[]) => {
     const id = typeof location !== 'undefined' ? /^#card=([a-z0-9-]+)$/.exec(location.hash)?.[1] : undefined;
-    return id && cardById.has(id) ? id : null;
+    return id && deckLookup(log).has(id) ? id : null;
   };
   const [shown, setShown] = useState<Shown | null>(() => {
-    const id = hashCard();
+    const id = hashCard(initialEvents);
     return id ? deal(initialEvents, undefined, [id]) : deal(initialEvents);
   });
   const hashDeal = useRef(() => {});
   hashDeal.current = () => {
-    const id = hashCard();
+    const id = hashCard(events);
     if (!id || revealing) return;
     setAnswer(null);
     setShown(deal(events, undefined, [id]));

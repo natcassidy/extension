@@ -68,6 +68,7 @@ async function answerAny(page) {
 
 try {
   const page = await context.newPage();
+  globalThis.pipPage = page;
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -212,9 +213,33 @@ try {
   assert.equal(await page.getByTestId('pip').getAttribute('data-stage'), 'hatchling');
   await shot('3-hatched');
   await page.keyboard.press('Enter');
+  step('the egg hatches after 5 cards, with a reveal moment');
+
+  // ---------- Stage 5: onboarding right after the hatch ----------
+  // (Level 2 may open typed answers first: a small "something new" reveal.)
+  await page.getByTestId('onboarding').or(page.getByTestId('reveal')).first().waitFor();
+  for (let i = 0; i < 5 && (await page.getByTestId('reveal').count()); i++) {
+    assert.equal(await page.getByTestId('reveal').getAttribute('data-kind'), 'unlock');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(100);
+  }
+  await page.getByTestId('onboarding').waitFor();
+  await shot('3b-onboarding');
+  await page.keyboard.press('3'); // SQL is the third skill
+  await page.getByTestId('ob-done').waitFor();
+  assert.match(await page.getByTestId('ob-done').textContent(), /NOT NOW/);
+  await page.waitForFunction(() => document.activeElement?.getAttribute('data-testid') === 'ob-done');
+  await page.keyboard.press('Enter');
   await card.waitFor();
   assert.equal(await page.getByTestId('stage').textContent(), 'HATCHLING');
-  step('the egg hatches after 5 cards, with a reveal moment');
+  const ob = await page.evaluate(() => chrome.storage.local.get('settings').then((g) => g.settings));
+  assert.equal(ob.onboarded, true);
+  assert.equal(ob.priority.sql, 'main');
+  assert.equal(ob.priority.aws, 'steady');
+  assert.equal(ob.toll.enabled, false);
+  // Gradual unlocks: a new install doesn't show every screen at once.
+  assert.equal(await page.getByTestId('teach-button').count(), 0, 'TEACH waits for level 8');
+  step('after the hatch, two quick questions (main goal, toll) with keyboard defaults; screens open gradually');
 
   // Seed enough past progress to reach Fledgling with traits, then reload.
   await page.evaluate(
@@ -237,7 +262,8 @@ try {
       }),
   );
   await page.reload();
-  await card.waitFor();
+  // The session is still warm (a win just now), so a longer card may be offered first.
+  await card.or(page.getByTestId('offer')).first().waitFor();
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   assert.ok(await page.getByTestId('speech').count(), 'Pip says something (or naps) once hatched');
   await answerAny(page);
@@ -247,16 +273,20 @@ try {
   await page.waitForTimeout(1400);
   await page.keyboard.press('Enter');
   const revealed = [];
+  const kinds = [];
   for (let i = 0; i < 30 && (await page.getByTestId('reveal').count()); i++) {
-    revealed.push(await page.getByTestId('reveal').getAttribute('data-reveal'));
+    const kindOf = await page.getByTestId('reveal').getAttribute('data-kind');
+    kinds.push(kindOf);
+    if (kindOf === 'unlock') await shot('4b-unlock-reveal');
+    if (kindOf === 'trait') revealed.push(await page.getByTestId('reveal').getAttribute('data-reveal'));
     if (i === 0) await shot('4-trait-reveal');
     await page.keyboard.press('Enter');
     await page.waitForTimeout(100);
   }
   if (await page.getByTestId('boss-offer').count()) await page.getByTestId('boss-decline').click();
   // Trait reveals come in paced moments: a few now, the rest in a few days.
-  const traitReveals = revealed.filter((id) => !['berry', 'cocoa', 'sky', 'sunset', 'mint', 'midnight'].includes(id));
-  assert.ok(traitReveals.length >= 1 && traitReveals.length <= 3 + 2, `one paced moment of traits (got ${revealed})`);
+  assert.ok(revealed.length >= 1 && revealed.length <= 3 + 2, `one paced moment of traits (got ${revealed})`);
+  assert.ok(kinds.includes('unlock'), `levelling up shows what's new (got ${kinds})`);
   await card.waitFor();
   assert.equal(await page.getByTestId('stage').textContent(), 'FLEDGLING');
   await shot('5-fledgling');
@@ -270,6 +300,49 @@ try {
   await page.keyboard.press('Escape');
   await page.getByTestId('journal').waitFor({ state: 'detached' });
   step('the Field Journal lists found and locked traits, and Escape closes it');
+
+  // ---------- Stage 5: keys, teach, raids log ----------
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('?');
+  await page.getByTestId('keys').waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('keys').waitFor({ state: 'detached' });
+  step('"?" lists the keys, Escape closes it');
+
+  await page.getByTestId('teach-button').click();
+  await page.getByTestId('teach').waitFor();
+  await page.getByTestId('teach-save').click();
+  await page.locator('.teach-errors').waitFor();
+  await page.getByTestId('teach-skill').selectOption('sql');
+  await page.getByTestId('teach-prompt').fill('Which clause filters groups after GROUP BY?');
+  await page.getByTestId('teach-choice-1').fill('WHERE');
+  await page.getByTestId('teach-choice-2').fill('HAVING');
+  await page.locator('input[name="teach-answer"]').nth(1).check();
+  await page.getByTestId('teach-explanation').fill('HAVING filters groups; WHERE filters rows before grouping.');
+  await page.getByTestId('teach-save').click();
+  await page.getByTestId('teach-list').waitFor();
+  assert.match(await page.getByTestId('teach-list').textContent(), /filters groups/);
+  await shot('6b-teach');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('teach').waitFor({ state: 'detached' });
+  const mine = await page.evaluate(() =>
+    new Promise((done) => {
+      const req = indexedDB.open('pip');
+      req.onsuccess = () => {
+        const all = req.result.transaction('events').objectStore('events').getAll();
+        all.onsuccess = () => done(all.result.filter((e) => e.type === 'card_made').map((e) => e.card.id));
+      };
+    }),
+  );
+  assert.equal(mine.length, 1);
+  await page.goto(`chrome-extension://${extId}/newtab.html#card=${mine[0]}`);
+  await card.waitFor();
+  assert.equal(await card.getAttribute('data-card-id'), mine[0]);
+  assert.ok(await page.locator('.mine-tag').count(), 'your own card is labelled YOURS');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('1');
+  await page.getByTestId('toast').waitFor();
+  step('Teach Pip: a card you write is checked, saved, dealt and labelled YOURS');
 
   // ---------- Stage 3: live code, typed answers, exam focus, research ----------
   const openCard = async (id) => {
@@ -376,9 +449,10 @@ try {
   await page.getByTestId('journal').waitFor();
   assert.match(await page.getByTestId('found-count').textContent(), /\/ 107 traits found/);
   assert.equal(await page.locator('[data-testid^="species-"]').count(), 7);
+  assert.equal(await page.locator('[data-testid="raid-log"] li').count(), 12);
   await shot('14-journal-v2');
   await page.keyboard.press('Escape');
-  step('wardrobe picks per slot; the journal lists all 107 traits and 7 species');
+  step('wardrobe picks per slot; the journal lists all 107 traits, 7 species and the 12 raid monsters');
 
   await page.getByTestId('exam-button').click();
   await page.getByTestId('practice').click();
@@ -447,6 +521,37 @@ try {
   assert.match(await page.title(), /stub reddit/);
   step('a card at the toll banks minutes; spending them opens Reddit');
 
+  // ---------- Stage 5: settings for night, motion; import ----------
+  await page.goto(`chrome-extension://${extId}/options.html`);
+  await page.getByText('Always', { exact: true }).click();
+  await page.getByTestId('motion-reduce').check();
+  await page.getByText('Saved.').waitFor();
+  await page.goto('chrome://newtab/');
+  await card.waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.night), 'on');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.motion), 'reduce');
+  await shot('17-night');
+  step('night mode and reduced motion follow Settings');
+
+  await page.goto(`chrome-extension://${extId}/options.html`);
+  page.once('dialog', (d) => d.accept());
+  await page.getByTestId('import-file').setInputFiles(path);
+  await page.getByText(/^Imported \d+ events/).waitFor();
+  const after = await page.evaluate(() =>
+    new Promise((done) => {
+      const req = indexedDB.open('pip');
+      req.onsuccess = () => {
+        const all = req.result.transaction('events').objectStore('events').getAll();
+        all.onsuccess = () => done(all.result.length);
+      };
+    }),
+  );
+  assert.equal(after, data.events.length, 'the import replaced the log with the exported one');
+  await page.goto('chrome://newtab/');
+  await card.waitFor();
+  assert.equal(await page.getByTestId('stage').textContent(), 'EGG');
+  step('importing an export replaces the log (after asking), and Pip follows it');
+
   assert.deepEqual(errors, [], `page errors: ${errors.join('; ')}`);
   step('no console errors');
 
@@ -459,6 +564,7 @@ try {
 } catch (err) {
   failed = true;
   console.error(err);
+  if (process.env.PIP_FAIL_SHOT) await globalThis.pipPage?.screenshot({ path: process.env.PIP_FAIL_SHOT }).catch(() => {});
 } finally {
   await context.close();
   rmSync(profile, { recursive: true, force: true });

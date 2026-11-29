@@ -170,7 +170,7 @@ describe('the event log on disk', () => {
     const loaded = await loadEventsWithReport();
     expect(loaded.dropped).toBe(0);
     expect(loaded.events).toHaveLength(events.length);
-    expect(loaded.events.some((e) => e.cardId === 'aws-a' && e.ts === T0)).toBe(false);
+    expect(loaded.events.some((e) => e.type === 'card_answered' && e.cardId === 'aws-a' && e.ts === T0)).toBe(false);
   });
 });
 

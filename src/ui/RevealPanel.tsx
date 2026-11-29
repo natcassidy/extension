@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Species, Stage, Trait } from '../content/schema.ts';
-import { paletteById, rules, skillInfo, speciesById } from '../content/data.ts';
+import { paletteById, raidById, rules, skillInfo, speciesById, unlocks } from '../content/data.ts';
 import type { Spoken } from '../engine/lines.ts';
 import type { Reveal } from '../engine/pip.ts';
 import type { BirdStage } from '../sprites/bird.ts';
@@ -8,7 +8,9 @@ import { pipLayers, type ShownTrait } from '../sprites/compose.ts';
 import { recolour, type CodeMap } from '../sprites/filters.ts';
 import { NEST_ART } from '../sprites/nestArt.ts';
 import { SPRITE_CODES } from '../sprites/palette.ts';
+import { raidSprite } from '../sprites/raidArt.ts';
 import { colourMap } from './look.ts';
+import { reducedMotion } from './fx.ts';
 import { PixelSprite } from './PixelSprite.tsx';
 
 interface Props {
@@ -44,14 +46,14 @@ const STAGE_TEXT: Record<Exclude<Stage, 'egg'>, { title: string; body: string }>
 };
 
 const SILHOUETTE = Object.fromEntries(Object.keys(SPRITE_CODES).map((c) => [c, 'k']));
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 type Phase = 'dark' | 'flash' | 'colour';
 
 export function RevealPanel({ reveal, trait, birdStage, species, palette, line, more, onContinue }: Props) {
   const goRef = useRef<HTMLButtonElement>(null);
-  const rarity = reveal.kind === 'loot' ? 'rare' : reveal.kind === 'species' ? 'epic' : (trait?.rarity ?? 'common');
-  const dramatic = reveal.kind !== 'stage' && (rarity === 'rare' || rarity === 'epic' || rarity === 'legendary');
+  const rarity =
+    reveal.kind === 'loot' ? 'rare' : reveal.kind === 'species' || reveal.kind === 'raid' ? 'epic' : reveal.kind === 'unlock' ? 'uncommon' : (trait?.rarity ?? 'common');
+  const dramatic = reveal.kind !== 'stage' && reveal.kind !== 'unlock' && (rarity === 'rare' || rarity === 'epic' || rarity === 'legendary');
   const [phase, setPhase] = useState<Phase>(dramatic && !reducedMotion() ? 'dark' : 'colour');
 
   useEffect(() => {
@@ -74,17 +76,26 @@ export function RevealPanel({ reveal, trait, birdStage, species, palette, line, 
   let layers = pipLayers({ stage, pose: { eyes: 'happy', beakOpen: false }, traits: shown, species: revealSpecies, palette: revealPalette });
   const nest = trait?.slot === 'nest' ? NEST_ART[trait.id] : undefined;
   if (nest) layers = [{ sprite: nest, x: Math.floor((32 - nest.w) / 2), y: 32 - nest.h }];
+  const raid = reveal.kind === 'raid' ? raidById.get(reveal.raidId) : undefined;
+  if (raid) layers = [{ sprite: raidSprite(raid, phase === 'colour'), x: 8, y: 8 }];
+  const opened = reveal.kind === 'unlock' ? unlocks.filter((u) => reveal.ids.includes(u.id)) : [];
   if (phase !== 'colour') layers = layers.map((l) => ({ ...l, sprite: recolour(l.sprite, phase === 'dark' ? SILHOUETTE : Object.fromEntries(Object.keys(SPRITE_CODES).map((c) => [c, 'w']))) }));
 
   let kicker = 'PIP GREW';
   if (isTrait) kicker = trait!.slot === 'voice' ? 'NEW VOICE' : trait!.slot === 'nest' ? 'FOR THE NEST' : 'NEW TRAIT';
   else if (reveal.kind === 'species') kicker = reveal.index === 0 ? 'FIRST MOULT' : 'SEASONAL MOULT';
   else if (reveal.kind === 'loot') kicker = 'LOOT!';
+  else if (reveal.kind === 'unlock') kicker = 'SOMETHING NEW';
+  else if (reveal.kind === 'raid') kicker = 'RAID WON';
 
   const label =
     reveal.kind === 'species'
       ? `Pip the ${reveal.species}`
-      : reveal.kind === 'loot'
+      : reveal.kind === 'raid'
+        ? `${raid?.name ?? 'The raid monster'}, beaten`
+        : reveal.kind === 'unlock'
+          ? 'Pip, curious'
+          : reveal.kind === 'loot'
         ? `Pip in ${paletteById.get(reveal.lootId)?.name ?? 'new'} colours`
         : isTrait
           ? `Pip with ${trait!.name}`
@@ -95,12 +106,12 @@ export function RevealPanel({ reveal, trait, birdStage, species, palette, line, 
       class={`panel card-panel reveal reveal-${reveal.kind === 'stage' ? 'stage' : rarity} phase-${phase}`}
       aria-label={kicker.toLowerCase()}
       data-testid="reveal"
-      data-reveal={reveal.kind === 'trait' ? reveal.traitId : reveal.kind === 'stage' ? reveal.stage : reveal.kind === 'species' ? reveal.species : reveal.lootId}
+      data-reveal={revealId(reveal)}
       data-rarity={rarity}
     >
       <div class="card-bar">
         <span>{kicker}</span>
-        {reveal.kind !== 'stage' && <span class={`rarity rarity-${rarity}`}>{rarity.toUpperCase()}</span>}
+        {reveal.kind !== 'stage' && reveal.kind !== 'unlock' && <span class={`rarity rarity-${rarity}`}>{rarity.toUpperCase()}</span>}
         {more > 0 && <span class="time">+{more} MORE</span>}
       </div>
       <div class="card-body reveal-body">
@@ -137,6 +148,26 @@ export function RevealPanel({ reveal, trait, birdStage, species, palette, line, 
               <p class="explain">A new colour scheme dropped. Try it on in the WARDROBE.</p>
             </>
           )}
+          {raid && (
+            <>
+              <h2 class="prompt">{raid.name} retreats!</h2>
+              <p class="explain">{raid.blurb} Not any more.</p>
+              <p class="muted">+{rules.raids.xp} XP. It joins the raid log in the JOURNAL. Another monster turns up next weekend.</p>
+            </>
+          )}
+          {opened.length > 0 && (
+            <>
+              <h2 class="prompt">{opened.length === 1 ? opened[0]!.name : `${opened.length} new things`}</h2>
+              <ul class="unlock-list">
+                {opened.map((u) => (
+                  <li key={u.id}>
+                    {opened.length > 1 && <strong>{u.name}. </strong>}
+                    {u.blurb}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           {line && (
             <p class="reveal-line" lang={line.en ? 'fr' : undefined}>
               “{line.text}”
@@ -154,4 +185,21 @@ export function RevealPanel({ reveal, trait, birdStage, species, palette, line, 
       </div>
     </section>
   );
+}
+
+function revealId(r: Reveal): string {
+  switch (r.kind) {
+    case 'trait':
+      return r.traitId;
+    case 'stage':
+      return r.stage;
+    case 'species':
+      return r.species;
+    case 'loot':
+      return r.lootId;
+    case 'unlock':
+      return r.ids.join(' ');
+    case 'raid':
+      return r.raidId;
+  }
 }

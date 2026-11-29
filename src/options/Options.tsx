@@ -2,20 +2,9 @@ import { useState } from 'preact/hooks';
 import type { Priority, Skill } from '../content/schema.ts';
 import { cards, skills } from '../content/data.ts';
 import { loadEvents } from '../storage/eventLog.ts';
+import { askForSite, releaseSite } from '../toll/permissions.ts';
 import { cleanSite, saveSettings, type Settings, type TollSettings } from '../storage/settings.ts';
 
-/** Sites with a host permission in the manifest; others are asked for when added. */
-const BUILT_IN = ['reddit.com'];
-const originsFor = (site: string) => [`*://*.${site}/*`];
-
-async function askForSite(site: string): Promise<boolean> {
-  if (BUILT_IN.includes(site) || typeof chrome === 'undefined' || !chrome.permissions) return true;
-  try {
-    return await chrome.permissions.request({ origins: originsFor(site) });
-  } catch {
-    return false;
-  }
-}
 
 const LEVELS: { id: Priority; label: string; hint: string }[] = [
   { id: 'main', label: 'Main', hint: 'most cards' },
@@ -60,7 +49,7 @@ export function Options({ initial }: { initial: Settings }) {
   };
   const removeSite = (site: string) => {
     setToll({ sites: settings.toll.sites.filter((s) => s !== site) });
-    if (!BUILT_IN.includes(site) && typeof chrome !== 'undefined') void chrome.permissions?.remove({ origins: originsFor(site) });
+    releaseSite(site);
   };
 
   return (

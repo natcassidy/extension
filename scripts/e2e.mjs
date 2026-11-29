@@ -225,6 +225,7 @@ try {
   }
   await page.getByTestId('onboarding').waitFor();
   await shot('3b-onboarding');
+  await page.waitForFunction(() => document.activeElement?.getAttribute('data-testid')?.startsWith('goal-'));
   await page.keyboard.press('3'); // SQL is the third skill
   await page.getByTestId('ob-done').waitFor();
   assert.match(await page.getByTestId('ob-done').textContent(), /NOT NOW/);

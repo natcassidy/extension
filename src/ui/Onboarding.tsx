@@ -1,6 +1,6 @@
 // Onboarding, right after the hatch (pillar 1: a card comes first). Two quick
 // questions, each with a default, so Enter, Enter gets through.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Priority, Skill } from '../content/schema.ts';
 import { skills } from '../content/data.ts';
 import { cleanSite } from '../storage/settings.ts';
@@ -28,7 +28,7 @@ export function Onboarding({ priority, sites: initialSites, onDone }: Props) {
   const [note, setNote] = useState('');
   const go = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     go.current?.focus({ preventScroll: true });
   }, [step]);
 
@@ -37,8 +37,8 @@ export function Onboarding({ priority, sites: initialSites, onDone }: Props) {
     setStep('toll');
   };
 
-  // Keyboard first: 1-6 pick a goal.
-  useEffect(() => {
+  // Keyboard first: 1-6 pick a goal. Attached before paint, so a quick key press is never lost.
+  useLayoutEffect(() => {
     if (step !== 'goal') return;
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.tagName === 'INPUT') return;

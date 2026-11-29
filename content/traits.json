@@ -1727,7 +1727,6 @@
       "look": "A little mortarboard with a tassel.",
       "how": "Write a card of your own",
       "riddle": "Pip wants to learn something from you.",
-      "waitsFor": "Write-your-own cards (Stage 5)",
       "when": {
         "stat": "cardsMade",
         "gte": 1
@@ -1767,7 +1766,6 @@
       "slot": "floating",
       "look": "A golden star twinkles above.",
       "how": "Open all the advent-calendar doors in December",
-      "waitsFor": "The advent calendar (Stage 5)",
       "when": {
         "stat": "adventDoors",
         "gte": 24

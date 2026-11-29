@@ -328,7 +328,9 @@ export function computePip(events: readonly PipEvent[], now: number, { rules, tr
       event.type === 'boss_finished' ||
       event.type === 'pun_laughed' ||
       event.type === 'exam_passed' ||
-      event.type === 'toll_shown'
+      event.type === 'toll_shown' ||
+      event.type === 'card_made' ||
+      event.type === 'advent_opened'
     ) {
       checkTraits(event.ts);
     }

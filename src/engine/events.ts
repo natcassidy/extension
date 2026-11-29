@@ -196,6 +196,7 @@ export interface AdventOpenedEvent extends EventBase {
   /** Feathers spent: 0 for today's door, more for a missed one. */
   cost: number;
   cardId: string;
+  xp: number;
 }
 
 /** A weekend raid monster was beaten and its reveal shown. */

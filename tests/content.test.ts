@@ -19,6 +19,8 @@ describe('content', () => {
       traits: read(join(root, 'traits.json')),
       lines: read(join(root, 'lines.json')),
       exam: read(join(root, 'exam.json')),
+      raids: read(join(root, 'raids.json')),
+      unlocks: read(join(root, 'unlocks.json')),
     });
     expect(r.errors).toEqual([]);
     expect(r.cardCount).toBeGreaterThanOrEqual(40);

@@ -43,6 +43,8 @@ export class HabitTracker {
   private combo = 0;
   private run = 0;
   private hatchAt: number | null = null;
+  private made = new Set<string>();
+  private doors = new Map<number, Set<number>>();
   private rules: Rules;
 
   constructor(rules: Rules) {
@@ -76,6 +78,17 @@ export class HabitTracker {
         else s.bossesBeaten += 1;
         if (e.hints === 0) s.bossNoHints += 1;
         return;
+      case 'card_made':
+        this.made.add(e.card.id);
+        s.cardsMade = this.made.size;
+        return;
+      case 'advent_opened': {
+        const set = this.doors.get(e.year) ?? new Set<number>();
+        set.add(e.door);
+        this.doors.set(e.year, set);
+        s.adventDoors = Math.max(s.adventDoors, set.size);
+        return;
+      }
       case 'life_win_logged': {
         const key = `${e.kind}:${dayKey(e.ts)}`;
         const n = (this.lifeByDay.get(key) ?? 0) + 1;

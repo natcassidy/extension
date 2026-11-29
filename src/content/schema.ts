@@ -347,6 +347,25 @@ export const rulesSchema = z
     bosses: z.object({ offerChance: z.number().min(0).max(1) }).strict(),
     /** Trait reveals come in moments at least this many days apart (legendary drops never wait). */
     reveals: z.object({ traitGapDays: z.number().int().min(0).max(14), traitsPerMoment: z.number().int().min(1).max(20) }).strict(),
+    /** The December advent calendar. A missed door costs feathers; Pip sheds one per `correctPerFeather` right answers. */
+    advent: z
+      .object({
+        lastDoor: z.number().int().min(1).max(31),
+        correctPerFeather: z.number().int().positive(),
+        missedDoorFeathers: z.number().int().nonnegative(),
+        xp: z.number().int().nonnegative(),
+      })
+      .strict(),
+    /** Weekend raids: a monster's health is about one active day of right answers, clamped. */
+    raids: z
+      .object({
+        hpPerActiveDay: z.number().positive(),
+        minHp: z.number().int().positive(),
+        maxHp: z.number().int().positive(),
+        lookbackDays: z.number().int().positive(),
+        xp: z.number().int().nonnegative(),
+      })
+      .strict(),
   })
   .strict()
   .superRefine((r, ctx) => {
@@ -588,6 +607,54 @@ export const bossesFileSchema = z
 export type BossInfo = z.infer<typeof bossesFileSchema>['bosses'][number];
 
 export const LIFE_WIN_KINDS = LIFE_WINS;
+
+// ---------- Stage 5: raids and unlocks ----------
+
+export const RAID_SHAPES = ['horned', 'blob', 'ghost', 'winged'] as const;
+const spriteCode = z.string().regex(/^[knufbdswroygclpe]$/, 'a one-letter palette code');
+export const raidsFileSchema = z
+  .object({
+    raids: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z0-9-]+$/),
+            name: z.string().min(3).max(24),
+            skill: z.enum(SKILLS),
+            blurb: z.string().min(5).max(60),
+            shape: z.enum(RAID_SHAPES),
+            body: spriteCode,
+            accent: spriteCode,
+          })
+          .strict(),
+      )
+      .min(4),
+  })
+  .strict();
+export type RaidInfo = z.infer<typeof raidsFileSchema>['raids'][number];
+
+export const SCREENS = ['exam', 'research', 'wardrobe', 'teach'] as const;
+export type Screen = (typeof SCREENS)[number];
+export const unlocksFileSchema = z
+  .object({
+    unlocks: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z0-9-]+$/),
+            level: z.number().int().min(2).max(60),
+            name: z.string().min(3).max(30),
+            blurb: z.string().min(10).max(100),
+            types: z.array(z.enum(CARD_TYPES)).min(1).optional(),
+            screen: z.enum(SCREENS).optional(),
+          })
+          .strict()
+          .refine((u) => u.types || u.screen, 'an unlock opens card types, a screen, or both'),
+      )
+      .min(1),
+  })
+  .strict();
+export type UnlockInfo = z.infer<typeof unlocksFileSchema>['unlocks'][number];
 
 // ---------- Lines ----------
 

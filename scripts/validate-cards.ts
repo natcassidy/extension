@@ -25,6 +25,8 @@ const result = validateContent({
   loot: read(join(root, 'loot.json')),
   quests: read(join(root, 'quests.json')),
   bosses: read(join(root, 'bosses.json')),
+  raids: read(join(root, 'raids.json')),
+  unlocks: read(join(root, 'unlocks.json')),
 });
 
 if (result.errors.length > 0) {

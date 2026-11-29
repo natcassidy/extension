@@ -43,6 +43,8 @@ interface Props {
   onSkip: () => void;
   /** Dealt as a rare card: a gold frame and more XP. */
   rare?: boolean;
+  /** A gift-wrapped advent card. */
+  gift?: boolean;
   /** Part of a boss run. */
   boss?: { name: string; index: number; total: number };
 }
@@ -69,7 +71,7 @@ export function timeLabel(seconds: number): string {
   return seconds < 60 ? `~${seconds} SEC` : `~${Math.round(seconds / 60)} MIN`;
 }
 
-export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onLog, onNext, onSkip, rare, boss }: Props) {
+export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onLog, onNext, onSkip, rare, gift, boss }: Props) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const answered = answer !== null;
   const kind = KIND_OF_TYPE[card.type];
@@ -85,7 +87,7 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
 
   return (
     <section
-      class={`panel card-panel kind-${kind}${rare ? ' rare-card' : ''}${boss ? ' boss-card' : ''}`}
+      class={`panel card-panel kind-${kind}${rare ? ' rare-card' : ''}${gift ? ' gift-card' : ''}${boss ? ' boss-card' : ''}`}
       aria-label={boss ? `${boss.name}, card ${boss.index} of ${boss.total}` : rare ? 'A rare card' : "Today's card"}
       data-testid="card"
       data-card-id={card.id}
@@ -99,6 +101,8 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
           </span>
         )}
         {rare && <span class="rare-tag">★ RARE</span>}
+        {gift && <span class="rare-tag" data-testid="gift-tag">🎁 ADVENT GIFT</span>}
+        {card.tags.includes('mine') && <span class="mine-tag">YOURS</span>}
         <span>{skillInfo[card.skill].label.toUpperCase()}</span>
         <span class="type">{TYPE_LABEL[card.type]}</span>
         <span class="time">{timeLabel(card.seconds)}</span>
@@ -169,11 +173,12 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
                 {toast(card, answer, rightAnswer)}
               </span>
               <p class="explain">{card.explanation}</p>
-              {kind !== 'quest' && (
+              {kind !== 'quest' && card.source.url && (
                 <a class="source" href={card.source.url} target="_blank" rel="noopener noreferrer">
                   Source: {card.source.title}
                 </a>
               )}
+              {kind !== 'quest' && !card.source.url && <span class="source">Source: {card.source.title}</span>}
             </>
           )}
         </div>

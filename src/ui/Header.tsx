@@ -13,6 +13,10 @@ interface Props {
   onOpenExam: () => void;
   onOpenResearch: () => void;
   onOpenWardrobe: () => void;
+  onOpenTeach: () => void;
+  onOpenKeys: () => void;
+  /** Screens opened by gradual unlocks. */
+  screens: { exam: boolean; research: boolean; wardrobe: boolean; teach: boolean };
 }
 
 /** Counts a number up smoothly so XP visibly ticks on a win. */
@@ -37,7 +41,7 @@ function useTicker(value: number): number {
   return shown;
 }
 
-export function Header({ xp, level, stage, sound, onToggleSound, onOpenJournal, onOpenExam, onOpenResearch, onOpenWardrobe }: Props) {
+export function Header({ xp, level, stage, sound, onToggleSound, onOpenJournal, onOpenExam, onOpenResearch, onOpenWardrobe, onOpenTeach, onOpenKeys, screens }: Props) {
   const shownXp = useTicker(xp);
   const filled = Math.floor((level.into / level.size) * 10);
   const [query, setQuery] = useState('');
@@ -99,18 +103,32 @@ export function Header({ xp, level, stage, sound, onToggleSound, onOpenJournal, 
         <button type="button" class="tool" onClick={onOpenJournal} data-testid="journal-button">
           JOURNAL
         </button>
-        <button type="button" class="tool" onClick={onOpenWardrobe} data-testid="wardrobe-button" title="Choose which traits Pip wears">
-          WARDROBE
-        </button>
-        <button type="button" class="tool" onClick={onOpenExam} data-testid="exam-button" title="Exam focus: AWS domains and weak spots">
-          EXAM
-        </button>
-        <button type="button" class="tool" onClick={onOpenResearch} data-testid="research-button" title="Research quests for your videos">
-          RESEARCH
-        </button>
+        {screens.wardrobe && (
+          <button type="button" class="tool" onClick={onOpenWardrobe} data-testid="wardrobe-button" title="Choose which traits Pip wears">
+            WARDROBE
+          </button>
+        )}
+        {screens.exam && (
+          <button type="button" class="tool" onClick={onOpenExam} data-testid="exam-button" title="Exam focus: AWS domains and weak spots">
+            EXAM
+          </button>
+        )}
+        {screens.research && (
+          <button type="button" class="tool" onClick={onOpenResearch} data-testid="research-button" title="Research quests for your videos">
+            RESEARCH
+          </button>
+        )}
+        {screens.teach && (
+          <button type="button" class="tool" onClick={onOpenTeach} data-testid="teach-button" title="Write cards of your own">
+            TEACH
+          </button>
+        )}
         <a class="tool" href="options.html" onClick={openSettings}>
           SETTINGS
         </a>
+        <button type="button" class="tool" onClick={onOpenKeys} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" data-testid="keys-button">
+          ?
+        </button>
       </div>
     </header>
   );

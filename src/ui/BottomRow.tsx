@@ -12,11 +12,13 @@ interface Props {
   maxMultiplier: number;
   /** Minutes banked for the toll, when it's on. */
   bank?: number | null;
+  /** The next gradual unlock, as a teaser. */
+  nextUnlock?: { level: number; name: string } | null;
   /** The quests panel. */
   children?: ComponentChildren;
 }
 
-export function BottomRow({ today, reps, target, max, combo, multiplier, maxMultiplier, bank, children }: Props) {
+export function BottomRow({ today, reps, target, max, combo, multiplier, maxMultiplier, bank, nextUnlock, children }: Props) {
   return (
     <section class="bottom" aria-label="Today">
       <div class="panel">
@@ -37,6 +39,12 @@ export function BottomRow({ today, reps, target, max, combo, multiplier, maxMult
           <span>Reps, all time</span>
           <span data-testid="reps">{reps}</span>
         </div>
+        {nextUnlock && (
+          <div class="stat-row" title="Pip opens new things as it levels up" data-testid="next-unlock">
+            <span>At LV {nextUnlock.level}</span>
+            <span class="muted">{nextUnlock.name}</span>
+          </div>
+        )}
         {bank !== null && bank !== undefined && (
           <div class="stat-row" title="Minutes banked for the sites on your toll list">
             <span>Minutes banked</span>

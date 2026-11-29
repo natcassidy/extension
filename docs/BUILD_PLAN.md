@@ -314,16 +314,16 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 
 **Deliverables**
 
-- [ ] Repository, build setup, linting, unit tests and a script that produces an unpacked extension
-- [ ] Manifest V3 extension that overrides the new tab, with a fallback search box (the default search engine through the `chrome.search` API)
-- [ ] Pixel UI shell matching the Pixel Perch mockup: header, scene panel, card panel, bottom row
-- [ ] Card schema (JSON Schema or Zod) and a validator that runs in CI
-- [ ] About 40 starter cards, multiple choice only: SQL, AWS, Java "what does this print", French vocab and basic math
-- [ ] Card engine v1: warm-up ramp (easy first card), simple skill weighting, no repeats within a session
-- [ ] Answer feedback: correct and wrong states, XP tick, a pixel burst, a short explanation on wrong answers
-- [ ] Event log in IndexedDB; XP and reps computed from events
-- [ ] Settings page: priority dial (main, steady, treat per skill), sound on/off, data export
-- [ ] Egg sprite that wobbles on each card and cracks a little more each time
+- [x] Repository, build setup, linting, unit tests and a script that produces an unpacked extension
+- [x] Manifest V3 extension that overrides the new tab, with a fallback search box (the default search engine through the `chrome.search` API)
+- [x] Pixel UI shell matching the Pixel Perch mockup: header, scene panel, card panel, bottom row
+- [x] Card schema (JSON Schema or Zod) and a validator that runs in CI
+- [x] About 40 starter cards, multiple choice only: SQL, AWS, Java "what does this print", French vocab and basic math
+- [x] Card engine v1: warm-up ramp (easy first card), simple skill weighting, no repeats within a session
+- [x] Answer feedback: correct and wrong states, XP tick, a pixel burst, a short explanation on wrong answers
+- [x] Event log in IndexedDB; XP and reps computed from events
+- [x] Settings page: priority dial (main, steady, treat per skill), sound on/off, data export
+- [x] Egg sprite that wobbles on each card and cracks a little more each time
 
 **Guidelines**
 
@@ -334,10 +334,10 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 
 **Research for agents**
 
-- [ ] Current Manifest V3 constraints for new tab overrides, content security policy and WebAssembly.
-- [ ] Framework choice for a tiny, fast new-tab bundle.
-- [ ] Pixel art pipeline: tool (Aseprite, LibreSprite or Piskel), sprite sheet format, and how layers will be exported for stacked traits.
-- [ ] Final palette and fonts, tested for readability and 4.5:1 contrast.
+- [x] Current Manifest V3 constraints for new tab overrides, content security policy and WebAssembly.
+- [x] Framework choice for a tiny, fast new-tab bundle.
+- [x] Pixel art pipeline: tool (Aseprite, LibreSprite or Piskel), sprite sheet format, and how layers will be exported for stacked traits.
+- [x] Final palette and fonts, tested for readability and 4.5:1 contrast.
 
 **Done when:** the user installs the unpacked build, uses it for 7 days, and reports that opening a tab and answering one card feels quick and good.
 

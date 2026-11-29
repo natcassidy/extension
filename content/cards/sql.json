@@ -1,0 +1,163 @@
+{
+  "cards": [
+    {
+      "id": "sql-where-before-group",
+      "skill": "sql",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "Which clause filters individual rows before they are grouped?",
+      "choices": ["WHERE", "HAVING", "ORDER BY"],
+      "answer": 0,
+      "explanation": "WHERE runs on rows before GROUP BY. HAVING runs afterwards, on the groups.",
+      "food": "cracker",
+      "tags": ["filtering", "aggregation"],
+      "source": {
+        "title": "PostgreSQL docs: Aggregate Functions (tutorial)",
+        "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+      }
+    },
+    {
+      "id": "sql-distinct",
+      "skill": "sql",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "Which keyword removes duplicate rows from a query's result?",
+      "code": { "language": "sql", "text": "SELECT ____ city FROM customers;" },
+      "choices": ["DISTINCT", "UNIQUE", "SINGLE"],
+      "answer": 0,
+      "explanation": "SELECT DISTINCT keeps one copy of each row. UNIQUE is a table constraint, not a SELECT keyword in standard SQL.",
+      "food": "cracker",
+      "tags": ["select"],
+      "source": {
+        "title": "PostgreSQL docs: SELECT, DISTINCT clause",
+        "url": "https://www.postgresql.org/docs/current/sql-select.html#SQL-DISTINCT"
+      }
+    },
+    {
+      "id": "sql-count-column-nulls",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "users has 5 rows. 2 of them have email = NULL. What does this return?",
+      "code": { "language": "sql", "text": "SELECT COUNT(email) FROM users;" },
+      "choices": ["3", "5", "2"],
+      "answer": 0,
+      "explanation": "COUNT(column) counts only non-NULL values. COUNT(*) would count all 5 rows.",
+      "food": "cracker",
+      "tags": ["aggregation", "nulls"],
+      "source": {
+        "title": "PostgreSQL docs: Aggregate Functions",
+        "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+      }
+    },
+    {
+      "id": "sql-left-join",
+      "skill": "sql",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "List every customer, including those with no orders. Which join from customers to orders?",
+      "choices": ["LEFT JOIN", "INNER JOIN", "CROSS JOIN"],
+      "answer": 0,
+      "explanation": "A LEFT JOIN keeps every row from the left table and fills the right side with NULLs when nothing matches. INNER JOIN drops customers without orders.",
+      "food": "cracker",
+      "tags": ["joins"],
+      "source": {
+        "title": "PostgreSQL docs: Table Expressions, joined tables",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+      }
+    },
+    {
+      "id": "sql-equals-null",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Some users have no email (NULL). What does this query return?",
+      "code": { "language": "sql", "text": "SELECT * FROM users WHERE email = NULL;" },
+      "choices": ["No rows", "The users with no email", "A syntax error"],
+      "answer": 0,
+      "explanation": "Comparing anything to NULL with = gives NULL, never true, so no row passes. Use WHERE email IS NULL.",
+      "food": "cracker",
+      "tags": ["nulls", "filtering"],
+      "source": {
+        "title": "PostgreSQL docs: Comparison Functions and Operators",
+        "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+      }
+    },
+    {
+      "id": "sql-having-count",
+      "skill": "sql",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Find customers with more than 3 orders. Which keyword fills the blank?",
+      "code": { "language": "sql", "text": "SELECT customer_id\nFROM orders\nGROUP BY customer_id\n____ COUNT(*) > 3;" },
+      "choices": ["HAVING", "WHERE", "ON"],
+      "answer": 0,
+      "explanation": "HAVING filters groups after aggregation, so it can test COUNT(*). WHERE can't use aggregates because it runs before grouping.",
+      "food": "cracker",
+      "tags": ["aggregation", "filtering"],
+      "source": {
+        "title": "PostgreSQL docs: The GROUP BY and HAVING Clauses",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUP"
+      }
+    },
+    {
+      "id": "sql-integer-division",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "In PostgreSQL or SQLite, what does this return?",
+      "code": { "language": "sql", "text": "SELECT 7 / 2;" },
+      "choices": ["3", "3.5", "4"],
+      "answer": 0,
+      "explanation": "Both integers, so PostgreSQL and SQLite do integer division and drop the fraction. MySQL differs: it returns 3.5000. Write 7.0 / 2 to get 3.5 everywhere.",
+      "food": "cracker",
+      "tags": ["portability", "math"],
+      "source": {
+        "title": "PostgreSQL docs: Mathematical Functions and Operators",
+        "url": "https://www.postgresql.org/docs/current/functions-math.html"
+      }
+    },
+    {
+      "id": "sql-dense-rank",
+      "skill": "sql",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Scores 90, 90, 80. Which window function numbers them 1, 1, 2?",
+      "choices": ["DENSE_RANK()", "RANK()", "ROW_NUMBER()"],
+      "answer": 0,
+      "explanation": "DENSE_RANK gives ties the same rank and leaves no gap. RANK gives 1, 1, 3; ROW_NUMBER gives 1, 2, 3.",
+      "food": "cracker",
+      "tags": ["window-functions"],
+      "source": {
+        "title": "PostgreSQL docs: Window Functions",
+        "url": "https://www.postgresql.org/docs/current/functions-window.html"
+      }
+    },
+    {
+      "id": "sql-not-in-null",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 4,
+      "seconds": 20,
+      "prompt": "The subquery's results include one NULL. How many rows come back?",
+      "code": { "language": "sql", "text": "SELECT * FROM a\nWHERE id NOT IN (SELECT a_id FROM b);" },
+      "choices": ["Zero", "Every row of a with no match in b", "An error"],
+      "answer": 0,
+      "explanation": "id NOT IN (…, NULL) is never true: each row ends up NULL or false. Use NOT EXISTS, or filter out NULLs in the subquery.",
+      "food": "cracker",
+      "tags": ["nulls", "subqueries"],
+      "source": {
+        "title": "PostgreSQL docs: Subquery Expressions, NOT IN",
+        "url": "https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-NOTIN"
+      }
+    }
+  ]
+}

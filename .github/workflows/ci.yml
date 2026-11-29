@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Validate cards
+        run: npm run validate
+      - name: Unit tests
+        run: npm test
+      - name: Build unpacked extension
+        run: npm run build
+      - name: End-to-end test in Chromium
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          xvfb-run --auto-servernum npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pip-extension
+          path: dist/

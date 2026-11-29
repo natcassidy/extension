@@ -1,0 +1,166 @@
+{
+  "cards": [
+    {
+      "id": "java-int-division",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "What does this print?",
+      "code": { "language": "java", "text": "System.out.println(7 / 2);" },
+      "choices": ["3", "3.5", "4"],
+      "answer": 0,
+      "explanation": "Two ints give integer division, which rounds toward zero. 7.0 / 2 would print 3.5.",
+      "food": "coffee",
+      "tags": ["operators"],
+      "source": {
+        "title": "Java Language Specification 15.17.2: Division Operator /",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.2"
+      }
+    },
+    {
+      "id": "java-string-concat-left",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "What does this print?",
+      "code": { "language": "java", "text": "System.out.println(\"1\" + 2 + 3);" },
+      "choices": ["123", "6", "15"],
+      "answer": 0,
+      "explanation": "+ runs left to right. \"1\" + 2 is the String \"12\", then \"12\" + 3 is \"123\".",
+      "food": "coffee",
+      "tags": ["strings", "operators"],
+      "source": {
+        "title": "Java Language Specification 15.18.1: String Concatenation Operator +",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.18.1"
+      }
+    },
+    {
+      "id": "java-string-immutable",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "What does this print?",
+      "code": { "language": "java", "text": "String s = \"pip\";\ns.toUpperCase();\nSystem.out.println(s);" },
+      "choices": ["pip", "PIP", "Pip"],
+      "answer": 0,
+      "explanation": "Strings are immutable. toUpperCase() returns a new String, and this code throws it away. Write s = s.toUpperCase();",
+      "food": "coffee",
+      "tags": ["strings"],
+      "source": {
+        "title": "Java SE 21 API: String",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+      }
+    },
+    {
+      "id": "java-concat-sum-first",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "What does this print?",
+      "code": { "language": "java", "text": "System.out.println(1 + 2 + \"3\");" },
+      "choices": ["33", "123", "6"],
+      "answer": 0,
+      "explanation": "Left to right: 1 + 2 is the int 3, then 3 + \"3\" becomes the String \"33\".",
+      "food": "coffee",
+      "tags": ["strings", "operators"],
+      "source": {
+        "title": "Java Language Specification 15.18.1: String Concatenation Operator +",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.18.1"
+      }
+    },
+    {
+      "id": "java-array-default",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "What does this print?",
+      "code": { "language": "java", "text": "int[] arr = new int[3];\nSystem.out.println(arr[1]);" },
+      "choices": ["0", "null", "It throws an exception"],
+      "answer": 0,
+      "explanation": "New arrays are filled with default values: 0 for int, false for boolean, null for objects. Index 1 is inside the bounds of a length-3 array.",
+      "food": "coffee",
+      "tags": ["arrays"],
+      "source": {
+        "title": "Java Language Specification 4.12.5: Initial Values of Variables",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.5"
+      }
+    },
+    {
+      "id": "java-new-string-equals",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": { "language": "java", "text": "String a = new String(\"hi\");\nString b = new String(\"hi\");\nSystem.out.println(a == b);" },
+      "choices": ["false", "true", "It doesn't compile"],
+      "answer": 0,
+      "explanation": "== compares references, and new String always makes a new object. a.equals(b) compares the text and would be true.",
+      "food": "coffee",
+      "tags": ["strings", "equality"],
+      "source": {
+        "title": "Java Language Specification 15.21.3: Reference Equality Operators",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.21.3"
+      }
+    },
+    {
+      "id": "java-remainder-sign",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": { "language": "java", "text": "System.out.println(10 % 3 + \" \" + (-10 % 3));" },
+      "choices": ["1 -1", "1 2", "1 1"],
+      "answer": 0,
+      "explanation": "In Java the remainder takes the sign of the left operand, so -10 % 3 is -1. Math.floorMod(-10, 3) gives 2.",
+      "food": "coffee",
+      "tags": ["operators", "math"],
+      "source": {
+        "title": "Java Language Specification 15.17.3: Remainder Operator %",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.3"
+      }
+    },
+    {
+      "id": "java-post-pre-increment",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 20,
+      "prompt": "What does this print?",
+      "code": { "language": "java", "text": "int x = 5;\nSystem.out.println(x++ + ++x);" },
+      "choices": ["12", "11", "10"],
+      "answer": 0,
+      "explanation": "x++ yields 5, then x becomes 6. ++x makes x 7 and yields 7. Operands run left to right: 5 + 7 = 12.",
+      "food": "coffee",
+      "tags": ["operators"],
+      "source": {
+        "title": "Java Language Specification 15.14.2: Postfix Increment Operator ++",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.14.2"
+      }
+    },
+    {
+      "id": "java-integer-cache",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 4,
+      "seconds": 20,
+      "prompt": "With default JVM settings, what does this print?",
+      "code": { "language": "java", "text": "Integer a = 127, b = 127;\nInteger c = 128, d = 128;\nSystem.out.println((a == b) + \" \" + (c == d));" },
+      "choices": ["true false", "true true", "false false"],
+      "answer": 0,
+      "explanation": "Autoboxing reuses cached Integer objects for -128 to 127, so a == b. 128 makes two separate objects, so c == d is false. Compare boxed values with equals().",
+      "food": "coffee",
+      "tags": ["autoboxing", "equality"],
+      "source": {
+        "title": "Java Language Specification 5.1.7: Boxing Conversion",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "skills": [
+    { "id": "java", "label": "Java", "food": "coffee", "foodLabel": "Coffee beans" },
+    { "id": "aws", "label": "AWS", "food": "cloud", "foodLabel": "Cloud puffs" },
+    { "id": "sql", "label": "SQL", "food": "cracker", "foodLabel": "Table crackers" },
+    { "id": "math", "label": "Math", "food": "pie", "foodLabel": "Pie" },
+    { "id": "french", "label": "French", "food": "croissant", "foodLabel": "Croissants" },
+    { "id": "research", "label": "Research", "food": "ink", "foodLabel": "Ink drops" }
+  ]
+}

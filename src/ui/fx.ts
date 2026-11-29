@@ -1,0 +1,142 @@
+// Juice: pixel bursts, chiptune blips and speech. All optional, all local.
+import { PALETTE } from '../sprites/palette.ts';
+
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- Pixel burst ----------
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  colour: string;
+  size: number;
+}
+
+let layer: HTMLCanvasElement | null = null;
+let particles: Particle[] = [];
+let frame = 0;
+
+function ensureLayer(): CanvasRenderingContext2D | null {
+  if (!layer) {
+    layer = document.createElement('canvas');
+    layer.className = 'burst-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
+  }
+  if (layer.width !== innerWidth || layer.height !== innerHeight) {
+    layer.width = innerWidth;
+    layer.height = innerHeight;
+  }
+  return layer.getContext('2d');
+}
+
+const WIN_COLOURS = [PALETTE.yellow, PALETTE.green, PALETTE.orange, PALETTE.pink, PALETTE.sky, PALETTE.cream];
+
+/** Throws a burst of square pixels out from (x, y) in page coordinates. */
+export function pixelBurst(x: number, y: number, colours: readonly string[] = WIN_COLOURS): void {
+  const ctx = ensureLayer();
+  if (!ctx) return;
+  const count = reducedMotion() ? 8 : 28;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const speed = reducedMotion() ? 1.5 : 4 + Math.random() * 5;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 2,
+      colour: colours[i % colours.length]!,
+      size: Math.random() < 0.3 ? 12 : 8,
+    });
+  }
+  frame = 0;
+  requestAnimationFrame(tick);
+}
+
+function tick(): void {
+  const ctx = layer?.getContext('2d');
+  if (!ctx || !layer) return;
+  ctx.clearRect(0, 0, layer.width, layer.height);
+  frame += 1;
+  for (const p of particles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.35;
+    p.vx *= 0.96;
+    ctx.fillStyle = p.colour;
+    // Snap to a 4 px grid so the burst stays crisp and pixel-like.
+    ctx.fillRect(Math.round(p.x / 4) * 4, Math.round(p.y / 4) * 4, p.size, p.size);
+  }
+  if (frame < 32) {
+    requestAnimationFrame(tick);
+  } else {
+    particles = [];
+    ctx.clearRect(0, 0, layer.width, layer.height);
+  }
+}
+
+// ---------- Sound (off by default) ----------
+
+let audio: AudioContext | null = null;
+
+function blip(notes: readonly [freq: number, start: number, dur: number][], type: OscillatorType, volume: number): void {
+  try {
+    audio ??= new AudioContext();
+    const t0 = audio.currentTime;
+    for (const [freq, start, dur] of notes) {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(volume, t0 + start);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t0 + start);
+      osc.stop(t0 + start + dur + 0.02);
+    }
+  } catch {
+    // No audio available: stay silent.
+  }
+}
+
+export const sounds = {
+  correct: () =>
+    blip(
+      [
+        [1046.5, 0, 0.08],
+        [1568, 0.07, 0.12],
+      ],
+      'square',
+      0.06,
+    ),
+  /** Soft and low: a miss is information, not a punishment. */
+  miss: () => blip([[392, 0, 0.12]], 'triangle', 0.05),
+  crack: () =>
+    blip(
+      [
+        [220, 0, 0.04],
+        [180, 0.05, 0.04],
+      ],
+      'square',
+      0.04,
+    ),
+};
+
+// ---------- Speech (French cards) ----------
+
+export function canSpeak(): boolean {
+  return typeof speechSynthesis !== 'undefined';
+}
+
+export function speak(text: string, lang: string): void {
+  if (!canSpeak()) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = 0.9;
+  const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+  if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}

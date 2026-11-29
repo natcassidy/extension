@@ -1,0 +1,26 @@
+{
+  "sessionGapMinutes": 30,
+  "xp": { "correctBase": 5, "correctPerDifficulty": 5, "wrong": 2 },
+  "levels": { "firstLevelXp": 60, "growth": 1.2 },
+  "priorityWeights": { "main": 4, "steady": 2, "treat": 1 },
+  "defaultPriority": {
+    "aws": "main",
+    "sql": "steady",
+    "math": "steady",
+    "java": "steady",
+    "french": "treat",
+    "research": "treat"
+  },
+  "warmup": { "start": 1, "max": 5, "stepUpOnCorrect": 1, "stepDownOnWrong": 1 },
+  "egg": {
+    "cracksToHatch": 5,
+    "captions": [
+      "A WARM EGG SITS IN THE NEST.",
+      "DID IT JUST WOBBLE?",
+      "A TINY CRACK! SOMEONE'S IN THERE.",
+      "TAP... TAP... IS THAT A BEAK?",
+      "THE CRACKS ARE SPREADING.",
+      "ALMOST READY TO HATCH. IT'S LISTENING."
+    ]
+  }
+}

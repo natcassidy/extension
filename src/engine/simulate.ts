@@ -2,9 +2,11 @@
 // records a snapshot per day. Pure and seeded, so the same inputs always give
 // the same run. Used by scripts/simulate.ts and the simulator tests.
 import { SKILLS, type Skill } from '../content/constants.ts';
-import type { Priority, Rules, Trait } from '../content/schema.ts';
+import type { Priority, RaidInfo, Rules, Trait, UnlockInfo } from '../content/schema.ts';
 import type { PipEvent } from './events.ts';
+import { freshReveals, revealEvent } from './moments.ts';
 import { computePip, pendingReveals, type Look, type PipState } from './pip.ts';
+import { computeStats } from './stats.ts';
 import { pickWeighted, seededRng } from './rng.ts';
 
 export interface Profile {
@@ -66,6 +68,9 @@ export interface SimOptions {
   breaks?: readonly [from: number, to: number][];
   /** Local start date (day 1, midnight). */
   start?: Date;
+  /** Stage 5: weekend raids and gradual unlocks, as in the app. */
+  raids?: readonly RaidInfo[];
+  unlocks?: readonly UnlockInfo[];
 }
 
 export interface DaySnapshot {
@@ -79,6 +84,11 @@ export interface DaySnapshot {
   earned: number;
   /** Traits revealed today. */
   newTraits: string[];
+  /**
+   * Anything new today: traits, a raid monster beaten, unlocks, an advent
+   * door. What keeps Pip interesting past the first two months.
+   */
+  newThings: string[];
   looks: Record<Skill, Look>;
   freshness: Record<Skill, number>;
   fullness: number;
@@ -136,7 +146,13 @@ export function simulate(o: SimOptions): SimResult {
           ...(at ? { at } : {}),
         });
       };
-      for (let i = 0; i < p.cardsPerDay; i++) card();
+      for (let i = 0; i < p.cardsPerDay; i++) {
+        card();
+        // December: today's advent door, opened with the first card of the day.
+        if (i === 0 && date.getMonth() === 11 && date.getDate() <= o.rules.advent.lastDoor) {
+          events.push({ v: 1, ts, type: 'advent_opened', year: date.getFullYear(), door: date.getDate(), cost: 0, cardId: 'sim', xp: o.rules.advent.xp });
+        }
+      }
       if (rng() < (p.lifeWinChance ?? 0)) {
         ts += 60_000;
         events.push({ v: 1, ts, type: 'life_win_logged', kind: (['video', 'code', 'reading'] as const)[Math.floor(rng() * 3)]! });
@@ -163,11 +179,26 @@ export function simulate(o: SimOptions): SimResult {
         if (r.kind === 'trait') events.push({ v: 1, ts: at, type: 'trait_unlocked', traitId: r.traitId });
         else if (r.kind === 'stage') events.push({ v: 1, ts: at, type: 'stage_reached', stage: r.stage });
       }
+      if (o.raids || o.unlocks) {
+        const after = computePip(events, at, config);
+        const level = computeStats(events, at, o.rules).level.level;
+        for (const r of freshReveals(events, at, after, level, { rules: o.rules, raids: o.raids ?? [], unlocks: o.unlocks ?? [] })) {
+          events.push({ v: 1, ts: at, ...revealEvent(r, o.rules) } as PipEvent);
+        }
+      }
     }
     const endOfDay = new Date(date);
     endOfDay.setHours(23, 59, 0, 0);
     const s = computePip(events, endOfDay.getTime(), config);
     const ids = new Set(events.flatMap((e) => (e.type === 'trait_unlocked' ? [e.traitId] : [])));
+    const dayStart = date.getTime();
+    const others = events.flatMap((e) => {
+      if (e.ts < dayStart || e.ts > endOfDay.getTime()) return [];
+      if (e.type === 'raid_won') return [`raid:${e.raidId}`];
+      if (e.type === 'feature_unlocked' && !e.silent) return e.ids.map((id) => `unlock:${id}`);
+      if (e.type === 'advent_opened') return [`door:${e.door}`];
+      return [];
+    });
     snapshots.push({
       day,
       active,
@@ -176,6 +207,7 @@ export function simulate(o: SimOptions): SimResult {
       traits: ids.size,
       earned: s.earned.length,
       newTraits: [...ids].filter((id) => !earnedBefore.has(id)),
+      newThings: [...[...ids].filter((id) => !earnedBefore.has(id)), ...others],
       looks: s.looks,
       freshness: s.freshness,
       fullness: s.fullness,
@@ -197,6 +229,15 @@ export function dayReached(snaps: readonly DaySnapshot[], stage: PipState['stage
 /** Days with at least one new trait, in order. */
 export function traitDays(snaps: readonly DaySnapshot[]): number[] {
   return snaps.filter((s) => s.newTraits.length > 0).map((s) => s.day);
+}
+
+/** Longest run of days without anything new (traits, raids, unlocks, doors), from the first new thing to the end. */
+export function longestQuiet(snaps: readonly DaySnapshot[]): number {
+  const days = snaps.filter((s) => s.newThings.length > 0).map((s) => s.day);
+  if (days.length === 0) return snaps.length;
+  let longest = 0;
+  for (let i = 1; i < days.length; i++) longest = Math.max(longest, days[i]! - days[i - 1]!);
+  return Math.max(longest, snaps.length - days.at(-1)!);
 }
 
 /** Longest run of days without a new trait, counted from the first trait to the end. */

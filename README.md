@@ -40,7 +40,8 @@ Pip's card in `chrome://extensions`. Your progress is kept.
 - `content/` — cards (`content/cards/*.json`), skills, all 107 traits
   (`traits.json`, unlock conditions as data), species, loot palettes, daily
   quests and bosses (`species.json`, `loot.json`, `quests.json`,
-  `bosses.json`), Pip's lines and personality voices (`lines.json`) and
+  `bosses.json`), weekend raid monsters (`raids.json`), gradual unlocks by
+  level (`unlocks.json`), Pip's lines and personality voices (`lines.json`) and
   tunable rules (`rules.json`: growth, hunger, moods, freshness, spaced
   repetition, card sizes, French levels, combo, drop rates, habits, the toll's
   minute bank, reveal pacing), the AWS exam outline (`exam.json`)
@@ -52,18 +53,25 @@ Pip's card in `chrome://extensions`. Your progress is kept.
   (`schedule.ts`), exam focus (`exam.ts`), research quests (`research.ts`),
   the Pip engine (`pip.ts`: stage, species, hunger, mood, freshness, traits,
   loot, reveal pacing), habit counters (`habits.ts`), quests, bosses and the
-  minute bank (`game.ts`), line picking and the balancing simulator.
+  minute bank (`game.ts`), advent calendar, feathers, weekend raids and night
+  mode (`seasonal.ts`), gradual unlocks (`unlocks.ts`), the weekly letter
+  (`letter.ts`), your own cards (`userCards.ts`), line picking and the
+  balancing simulator.
 - `src/runners/` — the live code runners: SQLite in WebAssembly in a worker
   (`sqlWorker.ts`, `sql.ts`) and result comparison (`compare.ts`). The
   JavaScript runner lives in the sandboxed page `public/sandbox.js`.
   Open `newtab.html#card=<card-id>` to preview any card.
-- `src/storage/` — IndexedDB event log, settings in `chrome.storage.local`.
+- `src/storage/` — IndexedDB event log, settings in `chrome.storage.local`,
+  saved-data migrations and upgrades (`migrate.ts`), export, import and the
+  small Chrome sync backup (`backup.ts`). `tests/upgrade.test.ts` loads data
+  shaped as every earlier version saved it.
 - `src/toll/`, `src/background.ts`, `toll.html` — the Reddit toll:
   `declarativeNetRequest` redirect rules, passes that open the site for the
   banked minutes, and the toll page itself. Off by default.
 - `src/sprites/` — palette and text-map sprites, layered canvas renderer, the
   bird for each stage with anchor points (`bird.ts`), trait art
   (`traitArt.ts`), adult species (`speciesArt.ts`), nest decorations
-  (`nestArt.ts`), dusty/faded looks and palette swaps (`filters.ts`).
+  (`nestArt.ts`), dusty/faded looks and palette swaps (`filters.ts`), raid
+  monsters, the envelope and the advent gift (`raidArt.ts`).
 - `src/ui/`, `src/options/` — the new tab and the settings page (Preact).
 - `docs/research/` — research notes for each stage.

@@ -301,6 +301,28 @@ try {
   await page.getByTestId('journal').waitFor({ state: 'detached' });
   step('the Field Journal lists found and locked traits, and Escape closes it');
 
+  // ---------- Stage 5: accessibility basics ----------
+  const a11y = await page.evaluate(() => {
+    const problems = [];
+    const nameOf = (el) =>
+      (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').trim() ||
+      (el.id && document.querySelector(`label[for="${el.id}"]`)?.textContent?.trim()) ||
+      el.closest('label')?.textContent?.trim() ||
+      el.getAttribute('placeholder');
+    for (const el of document.querySelectorAll('button, a[href], input, select, textarea')) {
+      if (el.type === 'hidden' || el.closest('[aria-hidden="true"]')) continue;
+      if (!nameOf(el)) problems.push(`no name: ${el.outerHTML.slice(0, 80)}`);
+    }
+    for (const c of document.querySelectorAll('canvas')) {
+      if (c.getAttribute('aria-hidden') !== 'true' && !c.getAttribute('aria-label')) problems.push(`canvas without a label: ${c.outerHTML.slice(0, 80)}`);
+    }
+    if (!document.querySelector('[aria-live]')) problems.push('no live region');
+    if (document.documentElement.lang !== 'en') problems.push('page language not set');
+    return problems;
+  });
+  assert.deepEqual(a11y, [], a11y.join('\n'));
+  step('accessibility basics: every control has a name, every picture a label, and there is a live region');
+
   // ---------- Stage 5: keys, teach, raids log ----------
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('?');

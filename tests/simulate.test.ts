@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Trait } from '../src/content/schema.ts';
-import { PROFILES, dayReached, longestDrySpell, simulate, traitDays } from '../src/engine/simulate.ts';
+import { PROFILES, dayReached, longestDrySpell, longestQuiet, simulate, traitDays } from '../src/engine/simulate.ts';
+import raidsJson from '../content/raids.json';
+import unlocksJson from '../content/unlocks.json';
+import type { RaidInfo, UnlockInfo } from '../src/content/schema.ts';
 import traitsJson from '../content/traits.json';
 import lootJson from '../content/loot.json';
 import { rules } from './helpers.ts';
@@ -68,4 +71,46 @@ describe('60-day simulation', () => {
   it('is deterministic', () => {
     expect(sim('steady', 9).snapshots).toEqual(sim('steady', 9).snapshots);
   });
+});
+
+// Stage 5: past two months the trait stream thins out, so weekend raids,
+// unlocks and advent doors keep something new coming. A "new thing" is any
+// of those or a trait.
+describe('keeping it fresh (Stage 5)', () => {
+  const raids = raidsJson.raids as RaidInfo[];
+  const unlocks = unlocksJson.unlocks as UnlockInfo[];
+  const long = (seed: number, start?: Date) =>
+    simulate({ profile: PROFILES.steady!, days: 150, seed, rules, traits, palettes, priority: rules.defaultPriority, raids, unlocks, start });
+
+  it.each([1, 2])('steady: never more than 10 days without something new, for five months (seed %i)', (seed) => {
+    const { snapshots, events } = long(seed);
+    expect(longestQuiet(snapshots)).toBeLessThanOrEqual(10);
+    // Raids happen most weekends.
+    expect(events.filter((e) => e.type === 'raid_won').length).toBeGreaterThanOrEqual(15);
+  }, 60_000);
+
+  it('December brings 24 advent doors and Advent Star', () => {
+    const { snapshots, final } = simulate({
+      profile: { ...PROFILES.steady!, activeChance: 1 },
+      days: 40,
+      seed: 3,
+      rules,
+      traits,
+      palettes,
+      priority: rules.defaultPriority,
+      raids,
+      unlocks,
+      start: new Date(2026, 10, 20),
+    });
+    const doors = snapshots.flatMap((d) => d.newThings.filter((x) => x.startsWith('door:')));
+    expect(doors).toHaveLength(24);
+    expect(final.earned.map((e) => e.id)).toContain('advent-star');
+  }, 30_000);
+
+  it('unlocks open gradually in the first days, then stay open', () => {
+    const { snapshots } = simulate({ profile: PROFILES.light!, days: 30, seed: 1, rules, traits, palettes, priority: rules.defaultPriority, raids, unlocks });
+    const unlockDays = snapshots.filter((d) => d.newThings.some((x) => x.startsWith('unlock:'))).map((d) => d.day);
+    expect(unlockDays.length).toBeGreaterThanOrEqual(3);
+    expect(Math.max(...unlockDays)).toBeLessThanOrEqual(30);
+  }, 30_000);
 });

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pip: pixel new tab",
   "short_name": "Pip",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "A pixel-art bird on your new tab. Feed it by answering tiny learning cards.",
   "minimum_chrome_version": "120",
   "chrome_url_overrides": {

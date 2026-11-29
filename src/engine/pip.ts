@@ -4,7 +4,7 @@
 // user's time zone.
 import { FOOD_FOR_SKILL, SKILLS, STAGES, type Food, type Skill, type Slot, type Stage } from '../content/constants.ts';
 import type { Condition, Rules, Trait } from '../content/schema.ts';
-import type { PipEvent } from './events.ts';
+import { isCardEvent, repOf, type PipEvent } from './events.ts';
 
 export type Mood = 'asleep' | 'sleepy' | 'hungry' | 'happy' | 'content';
 export type Look = 'fresh' | 'dusty' | 'faded';
@@ -178,12 +178,13 @@ export function computePip(events: readonly PipEvent[], now: number, { rules, tr
     }
   };
 
-  for (const e of events) {
-    if (e.type === 'card_answered' || e.type === 'card_skipped') {
-      if (lastActivity !== null && napped(lastActivity, e.ts, rules)) wokeAt = e.ts;
-      lastActivity = e.ts;
+  for (const event of events) {
+    if (isCardEvent(event)) {
+      if (lastActivity !== null && napped(lastActivity, event.ts, rules)) wokeAt = event.ts;
+      lastActivity = event.ts;
     }
-    if (e.type === 'card_answered') {
+    const e = repOf(event, rules.research.difficulty);
+    if (e) {
       if (fullnessAt !== null) {
         fullness = Math.max(0, fullness - (wakingMs(fullnessAt, e.ts, rules) / HOUR) * rules.hunger.lossPerWakingHour);
         fullnessAt = e.ts;
@@ -202,13 +203,14 @@ export function computePip(events: readonly PipEvent[], now: number, { rules, tr
       }
       reach(stageForReps(reps, rules), e.ts);
       checkTraits(e.ts);
-    } else if (e.type === 'stage_reached') {
+    } else if (event.type === 'stage_reached') {
       // A stage once shown is kept, even if thresholds are raised later.
-      reach(e.stage, e.ts);
-      checkTraits(e.ts);
-    } else if (e.type === 'trait_unlocked') {
+      reach(event.stage, event.ts);
+      checkTraits(event.ts);
+    } else if (event.type === 'trait_unlocked') {
       // Earned is forever: a revealed trait stays even after a rebalance.
-      if (!earnedAt.has(e.traitId) && traits.some((t) => t.id === e.traitId)) earnedAt.set(e.traitId, e.ts);
+      const id = event.traitId;
+      if (!earnedAt.has(id) && traits.some((t) => t.id === id)) earnedAt.set(id, event.ts);
     }
   }
 

@@ -1,0 +1,1217 @@
+{
+  "cards": [
+    {
+      "id": "aws-root-user-mfa",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "What should you do with the AWS account root user day to day?",
+      "choices": [
+        "Turn on MFA and use it only for tasks that need root",
+        "Use it for admin work, since it has every permission",
+        "Share its password with the ops team"
+      ],
+      "answer": 0,
+      "explanation": "Protect the root user with MFA and keep it for the few tasks only root can do. Everyday admin work uses IAM roles or Identity Center users.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "root"
+      ],
+      "source": {
+        "title": "IAM User Guide: AWS account root user",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+      }
+    },
+    {
+      "id": "aws-least-privilege",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "Which principle says to grant only the permissions a task needs?",
+      "choices": [
+        "Least privilege",
+        "Defense in depth",
+        "Separation of duties"
+      ],
+      "answer": 0,
+      "explanation": "Least privilege means starting from no access and adding only what is required. Defense in depth layers controls; separation of duties splits responsibilities.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "best-practices"
+      ],
+      "source": {
+        "title": "IAM User Guide: Security best practices in IAM",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    },
+    {
+      "id": "aws-explicit-deny",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "An identity policy allows s3:DeleteObject, but a bucket policy explicitly denies it. Result?",
+      "choices": [
+        "Denied: an explicit deny always wins",
+        "Allowed: identity policies take priority",
+        "Allowed only for the bucket owner"
+      ],
+      "answer": 0,
+      "explanation": "In IAM policy evaluation an explicit Deny in any applicable policy overrides every Allow.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "policies"
+      ],
+      "source": {
+        "title": "IAM User Guide: Policy evaluation logic",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+      }
+    },
+    {
+      "id": "aws-implicit-deny",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "A new IAM user has no policies attached. What can it do?",
+      "choices": [
+        "Nothing: everything is implicitly denied",
+        "Read-only access to all services",
+        "Anything its account can do"
+      ],
+      "answer": 0,
+      "explanation": "IAM starts from an implicit deny. A request is allowed only when some policy explicitly allows it and nothing denies it.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "policies"
+      ],
+      "source": {
+        "title": "IAM User Guide: Policy evaluation logic",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+      }
+    },
+    {
+      "id": "aws-groups-for-teams",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 1,
+      "seconds": 30,
+      "prompt": "Twelve developers need the same permissions, and people join and leave often. Simplest way to manage this in IAM?",
+      "choices": [
+        "Attach the policy to an IAM group and add users to it",
+        "Attach the policy to each user",
+        "Create one shared IAM user for the team"
+      ],
+      "answer": 0,
+      "explanation": "Groups let you manage permissions once for many users. Shared users break accountability, and per-user policies drift.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "groups"
+      ],
+      "source": {
+        "title": "IAM User Guide: IAM user groups",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_groups.html"
+      }
+    },
+    {
+      "id": "aws-cross-account-role",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Auditors in account A need read access to resources in account B, without new long-term credentials. Best approach?",
+      "choices": [
+        "A role in account B that account A's users can assume",
+        "IAM users for the auditors inside account B",
+        "Share account B's root credentials"
+      ],
+      "answer": 0,
+      "explanation": "A cross-account role trusts account A; its users call sts:AssumeRole and get temporary credentials scoped to the role's permissions.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "sts",
+        "cross-account"
+      ],
+      "source": {
+        "title": "IAM User Guide: Cross-account access using roles",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html"
+      }
+    },
+    {
+      "id": "aws-sts-temporary",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Which service issues the temporary credentials returned when a role is assumed?",
+      "choices": [
+        "AWS STS",
+        "AWS KMS",
+        "Amazon Cognito user pools"
+      ],
+      "answer": 0,
+      "explanation": "AWS Security Token Service (STS) returns temporary access keys and a session token from AssumeRole and related calls.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "sts"
+      ],
+      "source": {
+        "title": "AWS STS API Reference: AssumeRole",
+        "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html"
+      }
+    },
+    {
+      "id": "aws-scp-guardrail",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "No one in any member account, admins included, may disable CloudTrail. Which control enforces this across the organization?",
+      "choices": [
+        "A service control policy (SCP) denying cloudtrail:StopLogging",
+        "An IAM policy in each account",
+        "A CloudTrail bucket policy"
+      ],
+      "answer": 0,
+      "explanation": "SCPs set the maximum permissions for accounts in AWS Organizations. A deny in an SCP applies even to account administrators.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "organizations",
+        "scp"
+      ],
+      "source": {
+        "title": "AWS Organizations User Guide: Service control policies",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+      }
+    },
+    {
+      "id": "aws-scp-no-grant",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "An SCP allows only ec2:*. A user in that account has AdministratorAccess. What can the user do?",
+      "choices": [
+        "Only EC2 actions",
+        "Everything, because AdministratorAccess wins",
+        "Nothing, since SCPs replace IAM policies"
+      ],
+      "answer": 0,
+      "explanation": "SCPs never grant permissions; they cap them. Effective permissions are the overlap of the SCP and the identity policy.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "organizations",
+        "scp"
+      ],
+      "source": {
+        "title": "AWS Organizations User Guide: Service control policies",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+      }
+    },
+    {
+      "id": "aws-control-tower",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "You want a multi-account landing zone with preconfigured guardrails, set up for you. Which service?",
+      "choices": [
+        "AWS Control Tower",
+        "AWS Organizations alone",
+        "AWS Config"
+      ],
+      "answer": 0,
+      "explanation": "Control Tower builds a landing zone on top of Organizations with account factory and preventive and detective controls. Organizations alone is the account structure.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "organizations",
+        "control-tower",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "AWS Control Tower User Guide: What is AWS Control Tower?",
+        "url": "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html"
+      }
+    },
+    {
+      "id": "aws-identity-center",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Employees sign in with the company identity provider and need access to many AWS accounts. Recommended service?",
+      "choices": [
+        "AWS IAM Identity Center",
+        "An IAM user per employee per account",
+        "Amazon Cognito user pools"
+      ],
+      "answer": 0,
+      "explanation": "IAM Identity Center connects to your identity provider and gives workforce users single sign-on across accounts in AWS Organizations.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "identity-center",
+        "federation"
+      ],
+      "source": {
+        "title": "IAM Identity Center User Guide: What is IAM Identity Center?",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+      }
+    },
+    {
+      "id": "aws-permissions-boundary",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "Developers may create IAM roles, but those roles must never exceed a set of permissions. What fits?",
+      "choices": [
+        "A permissions boundary required on roles they create",
+        "An SCP on the developers' group",
+        "A resource-based policy on each role"
+      ],
+      "answer": 0,
+      "explanation": "A permissions boundary sets the maximum permissions an IAM entity can have. Requiring it on new roles stops privilege escalation by delegation.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "boundaries",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "IAM User Guide: Permissions boundaries for IAM entities",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+      }
+    },
+    {
+      "id": "aws-resource-policy",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Which of these is a resource-based policy?",
+      "choices": [
+        "An S3 bucket policy",
+        "A policy attached to an IAM role",
+        "An SCP"
+      ],
+      "answer": 0,
+      "explanation": "Resource-based policies attach to resources (S3 buckets, SQS queues, KMS keys) and name a Principal. Identity policies attach to users, groups or roles.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "policies"
+      ],
+      "source": {
+        "title": "IAM User Guide: Identity-based and resource-based policies",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html"
+      }
+    },
+    {
+      "id": "aws-shared-responsibility-patching",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "Under the shared responsibility model, who patches the guest OS on an EC2 instance?",
+      "choices": [
+        "The customer",
+        "AWS",
+        "Both, alternating each month"
+      ],
+      "answer": 0,
+      "explanation": "AWS secures the cloud itself (hardware, facilities, hypervisor). Customers secure what they run in it, including the EC2 guest OS.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "shared-responsibility"
+      ],
+      "source": {
+        "title": "AWS: Shared Responsibility Model",
+        "url": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+      }
+    },
+    {
+      "id": "aws-shared-responsibility-rds",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "With Amazon RDS, who patches the database engine's operating system?",
+      "choices": [
+        "AWS",
+        "The customer",
+        "Nobody; RDS has no OS"
+      ],
+      "answer": 0,
+      "explanation": "For managed services like RDS, AWS handles the underlying OS and engine patching (in your maintenance window). You still manage access and data.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "shared-responsibility",
+        "rds"
+      ],
+      "source": {
+        "title": "AWS: Shared Responsibility Model",
+        "url": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+      }
+    },
+    {
+      "id": "aws-lambda-exec-role",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "How does a Lambda function get permission to write to a DynamoDB table?",
+      "choices": [
+        "Through its execution role",
+        "With access keys in environment variables",
+        "Lambda functions have full access by default"
+      ],
+      "answer": 0,
+      "explanation": "Lambda assumes the function's execution role and gets temporary credentials. Keys in environment variables are long-lived and can leak.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "lambda"
+      ],
+      "source": {
+        "title": "Lambda Developer Guide: Lambda execution role",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html"
+      }
+    },
+    {
+      "id": "aws-cognito-user-pools",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "A mobile app needs sign-up and sign-in for its customers. Which service?",
+      "choices": [
+        "Amazon Cognito user pools",
+        "AWS IAM Identity Center",
+        "IAM users"
+      ],
+      "answer": 0,
+      "explanation": "Cognito user pools are a user directory for app customers. Identity Center is for your workforce; IAM users are for AWS access, not app users.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "cognito",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Cognito Developer Guide: User pools",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html"
+      }
+    },
+    {
+      "id": "aws-cognito-identity-pools",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Signed-in app users must upload photos straight to S3 with temporary AWS credentials. Which piece provides those credentials?",
+      "choices": [
+        "Cognito identity pools",
+        "Cognito user pools",
+        "An IAM user embedded in the app"
+      ],
+      "answer": 0,
+      "explanation": "Identity pools exchange a sign-in token for temporary AWS credentials tied to an IAM role. User pools authenticate but don't hand out AWS keys.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "cognito",
+        "s3"
+      ],
+      "source": {
+        "title": "Cognito Developer Guide: Identity pools",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html"
+      }
+    },
+    {
+      "id": "aws-guardduty",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Which service detects threats such as an EC2 instance talking to known malicious IPs, using logs it reads itself?",
+      "choices": [
+        "Amazon GuardDuty",
+        "Amazon Inspector",
+        "Amazon Macie"
+      ],
+      "answer": 0,
+      "explanation": "GuardDuty analyses VPC Flow Logs, DNS logs and CloudTrail events for threats. Inspector scans for vulnerabilities; Macie finds sensitive data in S3.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "guardduty",
+        "security-services",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "GuardDuty User Guide: What is Amazon GuardDuty?",
+        "url": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+      }
+    },
+    {
+      "id": "aws-macie",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Find S3 objects that contain personal data such as passport numbers. Which service?",
+      "choices": [
+        "Amazon Macie",
+        "Amazon GuardDuty",
+        "AWS Config"
+      ],
+      "answer": 0,
+      "explanation": "Macie uses managed data identifiers and machine learning to discover sensitive data in S3 buckets.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "macie",
+        "security-services"
+      ],
+      "source": {
+        "title": "Macie User Guide: What is Amazon Macie?",
+        "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"
+      }
+    },
+    {
+      "id": "aws-inspector",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Which service scans EC2 instances and container images for software vulnerabilities (CVEs)?",
+      "choices": [
+        "Amazon Inspector",
+        "Amazon GuardDuty",
+        "AWS Shield"
+      ],
+      "answer": 0,
+      "explanation": "Inspector continuously scans EC2, ECR images and Lambda functions for known vulnerabilities and network exposure.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "inspector",
+        "security-services",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Amazon Inspector User Guide: What is Amazon Inspector?",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+      }
+    },
+    {
+      "id": "aws-waf-sqli",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "A public web app behind an ALB is hit by SQL injection attempts. What blocks them before they reach the app?",
+      "choices": [
+        "AWS WAF rules on the ALB",
+        "A network ACL",
+        "AWS Shield Standard"
+      ],
+      "answer": 0,
+      "explanation": "WAF inspects HTTP requests and has managed rules for SQL injection and cross-site scripting. NACLs and Shield work at lower layers.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "waf",
+        "threats"
+      ],
+      "source": {
+        "title": "AWS WAF Developer Guide: What is AWS WAF?",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html"
+      }
+    },
+    {
+      "id": "aws-shield-advanced",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "You need DDoS protection with 24/7 access to the AWS response team and cost protection for scaling during an attack.",
+      "choices": [
+        "AWS Shield Advanced",
+        "AWS Shield Standard",
+        "AWS WAF alone"
+      ],
+      "answer": 0,
+      "explanation": "Shield Standard is automatic and free for common network attacks. Shield Advanced adds the Shield Response Team, extra detection and DDoS cost protection.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "shield",
+        "threats",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "AWS Shield Developer Guide: How AWS Shield works",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html"
+      }
+    },
+    {
+      "id": "aws-secrets-rotation",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "A database password must rotate automatically every 30 days, and apps should fetch the current one at runtime.",
+      "choices": [
+        "AWS Secrets Manager with rotation",
+        "A KMS key with rotation",
+        "An encrypted environment variable"
+      ],
+      "answer": 0,
+      "explanation": "Secrets Manager stores secrets and can rotate them on a schedule with a Lambda rotation function, including managed rotation for RDS.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "secrets-manager",
+        "credentials"
+      ],
+      "source": {
+        "title": "Secrets Manager User Guide: Rotate secrets",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
+      }
+    },
+    {
+      "id": "aws-parameter-store-vs-secrets",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Store plain config values (feature flags, endpoints) cheaply, with no rotation needed. Best fit?",
+      "choices": [
+        "Systems Manager Parameter Store",
+        "AWS Secrets Manager",
+        "AWS KMS"
+      ],
+      "answer": 0,
+      "explanation": "Parameter Store holds config and SecureString values; standard parameters cost nothing extra. Secrets Manager adds rotation and is priced per secret.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "ssm",
+        "secrets-manager",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Systems Manager User Guide: Parameter Store",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html"
+      }
+    },
+    {
+      "id": "aws-nacl-stateless",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "A NACL allows inbound TCP 443. Clients connect but responses never arrive. Most likely cause?",
+      "choices": [
+        "No outbound rule for ephemeral ports 1024-65535",
+        "Security groups block responses",
+        "NACLs can't allow port 443"
+      ],
+      "answer": 0,
+      "explanation": "Network ACLs are stateless, so return traffic needs its own outbound rule, usually the ephemeral port range.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "vpc",
+        "nacl"
+      ],
+      "source": {
+        "title": "VPC User Guide: Network ACLs",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+      }
+    },
+    {
+      "id": "aws-nacl-deny-ip",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Block one specific IP address from reaching every instance in a subnet. Which tool can do it?",
+      "choices": [
+        "A network ACL deny rule",
+        "A security group deny rule",
+        "A route table entry"
+      ],
+      "answer": 0,
+      "explanation": "Security groups only have allow rules. Network ACLs support explicit deny rules, evaluated in number order, at the subnet level.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "vpc",
+        "nacl",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "VPC User Guide: Network ACLs",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+      }
+    },
+    {
+      "id": "aws-sg-reference",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Only the web tier's instances may reach the database on port 3306, even as instances come and go.",
+      "choices": [
+        "Allow 3306 from the web tier's security group",
+        "Allow 3306 from 0.0.0.0/0",
+        "Allow 3306 from each web instance's IP"
+      ],
+      "answer": 0,
+      "explanation": "A security group rule can reference another security group as its source, so membership changes need no rule updates.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "vpc",
+        "security-groups"
+      ],
+      "source": {
+        "title": "VPC User Guide: Security group rules",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+      }
+    },
+    {
+      "id": "aws-private-subnet",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "What makes a subnet \"public\" in a VPC?",
+      "choices": [
+        "Its route table has a route to an internet gateway",
+        "It has a NAT gateway inside it",
+        "Its instances have security groups"
+      ],
+      "answer": 0,
+      "explanation": "A public subnet routes 0.0.0.0/0 to an internet gateway. Private subnets have no such route and reach out through a NAT gateway.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "vpc",
+        "subnets"
+      ],
+      "source": {
+        "title": "VPC User Guide: Subnets for your VPC",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html"
+      }
+    },
+    {
+      "id": "aws-gateway-endpoint-s3",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Instances in private subnets must reach S3 without traversing the internet or a NAT gateway.",
+      "choices": [
+        "A gateway VPC endpoint for S3",
+        "An internet gateway",
+        "A Site-to-Site VPN"
+      ],
+      "answer": 0,
+      "explanation": "Gateway endpoints add a route to S3 (or DynamoDB) in your route tables, keeping traffic on the AWS network at no hourly charge.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "vpc",
+        "endpoints",
+        "s3"
+      ],
+      "source": {
+        "title": "AWS PrivateLink Guide: Gateway endpoints",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+      }
+    },
+    {
+      "id": "aws-privatelink-saas",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Expose your service to other VPCs privately, without peering and without exposing your whole network.",
+      "choices": [
+        "AWS PrivateLink with an endpoint service behind an NLB",
+        "VPC peering",
+        "A public ALB with security groups"
+      ],
+      "answer": 0,
+      "explanation": "PrivateLink lets consumers reach your service through interface endpoints in their own VPC; only that service is exposed, not your network.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "vpc",
+        "privatelink"
+      ],
+      "source": {
+        "title": "AWS PrivateLink Guide: What is AWS PrivateLink?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
+      }
+    },
+    {
+      "id": "aws-session-manager",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Admins need shell access to private instances with no open SSH port and no bastion host.",
+      "choices": [
+        "Systems Manager Session Manager",
+        "A bastion host in a public subnet",
+        "Port 22 open to the office IP"
+      ],
+      "answer": 0,
+      "explanation": "Session Manager opens shells through the SSM agent, with IAM-controlled access, logging, and no inbound ports.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "ssm",
+        "ec2"
+      ],
+      "source": {
+        "title": "Systems Manager User Guide: Session Manager",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
+      }
+    },
+    {
+      "id": "aws-vpn-vs-dx",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "You need an encrypted link from the office to a VPC this week, over the internet. Which option?",
+      "choices": [
+        "AWS Site-to-Site VPN",
+        "AWS Direct Connect",
+        "VPC peering"
+      ],
+      "answer": 0,
+      "explanation": "A Site-to-Site VPN uses IPsec over the internet and is quick to set up. Direct Connect is a dedicated private line that takes longer to provision.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "vpn",
+        "direct-connect",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Site-to-Site VPN User Guide: What is AWS Site-to-Site VPN?",
+        "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html"
+      }
+    },
+    {
+      "id": "aws-dx-encryption",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "Is traffic over AWS Direct Connect encrypted by default?",
+      "choices": [
+        "No: add a VPN over it or MACsec if you need encryption",
+        "Yes, always with IPsec",
+        "Yes, but only for S3 traffic"
+      ],
+      "answer": 0,
+      "explanation": "Direct Connect is a private connection but not encrypted by default. Options are an IPsec VPN over Direct Connect or MACsec on supported connections.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "direct-connect",
+        "encryption"
+      ],
+      "source": {
+        "title": "Direct Connect User Guide: What is AWS Direct Connect?",
+        "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
+      }
+    },
+    {
+      "id": "aws-kms-rotation",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "You turn on automatic rotation for a customer managed KMS key. What happens to data encrypted earlier?",
+      "choices": [
+        "It still decrypts: KMS keeps old key material",
+        "It must be re-encrypted first",
+        "It becomes unreadable"
+      ],
+      "answer": 0,
+      "explanation": "Rotation creates new key material for new encryptions; KMS keeps the old material so existing ciphertext still decrypts.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "kms",
+        "encryption",
+        "rotation"
+      ],
+      "source": {
+        "title": "KMS Developer Guide: Rotating AWS KMS keys",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+      }
+    },
+    {
+      "id": "aws-kms-key-policy",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Which policy is the primary way to control access to a KMS key?",
+      "choices": [
+        "The key policy",
+        "An S3 bucket policy",
+        "A VPC endpoint policy"
+      ],
+      "answer": 0,
+      "explanation": "Every KMS key has a key policy. Without it allowing access (directly or by enabling IAM policies), no one can use the key.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "kms",
+        "policies"
+      ],
+      "source": {
+        "title": "KMS Developer Guide: Key policies",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html"
+      }
+    },
+    {
+      "id": "aws-cloudhsm",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "Compliance requires single-tenant hardware security modules that only you control. Which service?",
+      "choices": [
+        "AWS CloudHSM",
+        "AWS KMS with AWS managed keys",
+        "AWS Secrets Manager"
+      ],
+      "answer": 0,
+      "explanation": "CloudHSM gives you dedicated FIPS-validated HSMs in your VPC that you manage. KMS is multi-tenant and AWS-managed.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "cloudhsm",
+        "kms",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "CloudHSM User Guide: What is AWS CloudHSM?",
+        "url": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html"
+      }
+    },
+    {
+      "id": "aws-acm-tls",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Which service provides free public TLS certificates for an ALB or CloudFront and renews them?",
+      "choices": [
+        "AWS Certificate Manager (ACM)",
+        "AWS KMS",
+        "AWS Secrets Manager"
+      ],
+      "answer": 0,
+      "explanation": "ACM issues public certificates at no extra cost for integrated services and renews them automatically.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "acm",
+        "encryption-in-transit"
+      ],
+      "source": {
+        "title": "ACM User Guide: What is AWS Certificate Manager?",
+        "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html"
+      }
+    },
+    {
+      "id": "aws-rds-encrypt-existing",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "An existing RDS instance was created unencrypted. How do you get an encrypted copy?",
+      "choices": [
+        "Snapshot it, copy the snapshot with encryption, restore",
+        "Tick \"enable encryption\" on the running instance",
+        "Turn on S3 default encryption"
+      ],
+      "answer": 0,
+      "explanation": "You can't encrypt an unencrypted RDS instance in place. Copy a snapshot with encryption enabled and restore a new instance from it.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "rds",
+        "encryption"
+      ],
+      "source": {
+        "title": "RDS User Guide: Encrypting Amazon RDS resources",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+      }
+    },
+    {
+      "id": "aws-s3-block-public",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "Which S3 feature stops any bucket in the account from being made public by mistake?",
+      "choices": [
+        "S3 Block Public Access",
+        "S3 Versioning",
+        "S3 Transfer Acceleration"
+      ],
+      "answer": 0,
+      "explanation": "Block Public Access settings at account or bucket level override policies and ACLs that would grant public access.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "s3",
+        "access"
+      ],
+      "source": {
+        "title": "S3 User Guide: Blocking public access",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+      }
+    },
+    {
+      "id": "aws-s3-object-lock",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Records must be write-once-read-many for seven years; nobody, root included, may delete them early.",
+      "choices": [
+        "S3 Object Lock in compliance mode",
+        "S3 Versioning with MFA Delete",
+        "A bucket policy denying deletes"
+      ],
+      "answer": 0,
+      "explanation": "Object Lock compliance mode prevents any user, including root, from deleting or overwriting a locked version until the retention date.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "s3",
+        "retention"
+      ],
+      "source": {
+        "title": "S3 User Guide: Locking objects with Object Lock",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+      }
+    },
+    {
+      "id": "aws-s3-presigned",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Let a customer download one private S3 object for the next 15 minutes, without an AWS account.",
+      "choices": [
+        "A presigned URL",
+        "Make the object public for 15 minutes",
+        "Create an IAM user for them"
+      ],
+      "answer": 0,
+      "explanation": "A presigned URL carries the signer's permissions for one object and expires after the time you set.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "s3",
+        "access"
+      ],
+      "source": {
+        "title": "S3 User Guide: Sharing objects with presigned URLs",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html"
+      }
+    },
+    {
+      "id": "aws-cloudfront-oac",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "S3 content should be served only through CloudFront, never directly from the bucket URL.",
+      "choices": [
+        "Origin access control (OAC) plus a bucket policy for CloudFront",
+        "Make the bucket public",
+        "Signed cookies on the S3 bucket"
+      ],
+      "answer": 0,
+      "explanation": "With OAC, CloudFront signs requests to S3, and the bucket policy allows only that distribution, so direct bucket access is denied.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "cloudfront",
+        "s3"
+      ],
+      "source": {
+        "title": "CloudFront Developer Guide: Restricting access to an Amazon S3 origin",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
+      }
+    },
+    {
+      "id": "aws-cloudtrail-vs-config",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Who deleted that security group yesterday, and from which IP?",
+      "choices": [
+        "AWS CloudTrail",
+        "AWS Config",
+        "Amazon CloudWatch metrics"
+      ],
+      "answer": 0,
+      "explanation": "CloudTrail records API calls with the caller, time and source IP. Config records resource configuration history and compliance.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "cloudtrail",
+        "config",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "CloudTrail User Guide: What is AWS CloudTrail?",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"
+      }
+    },
+    {
+      "id": "aws-config-rules",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Continuously check that every EBS volume is encrypted and flag any that aren't.",
+      "choices": [
+        "An AWS Config rule",
+        "A CloudTrail trail",
+        "An Amazon Inspector scan"
+      ],
+      "answer": 0,
+      "explanation": "AWS Config evaluates resource configurations against rules, including managed rules such as encrypted-volumes, and reports noncompliant resources.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "config",
+        "compliance"
+      ],
+      "source": {
+        "title": "AWS Config Developer Guide: What is AWS Config?",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"
+      }
+    },
+    {
+      "id": "aws-backup-vault-lock",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Backups across accounts must be protected from deletion, even by an attacker with admin rights.",
+      "choices": [
+        "AWS Backup Vault Lock in compliance mode",
+        "S3 Versioning",
+        "Daily EBS snapshots by script"
+      ],
+      "answer": 0,
+      "explanation": "Backup Vault Lock enforces WORM on recovery points; in compliance mode the lock can't be removed once its grace period ends.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "backup",
+        "retention"
+      ],
+      "source": {
+        "title": "AWS Backup Developer Guide: AWS Backup Vault Lock",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+      }
+    },
+    {
+      "id": "aws-ad-connector",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Let users sign in to AWS with existing on-premises Active Directory accounts, without syncing passwords to the cloud.",
+      "choices": [
+        "AD Connector (AWS Directory Service)",
+        "Cognito user pools",
+        "Recreate users in IAM"
+      ],
+      "answer": 0,
+      "explanation": "AD Connector is a proxy that redirects directory requests to your on-premises Active Directory, without caching information in the cloud.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "directory-service",
+        "federation"
+      ],
+      "source": {
+        "title": "Directory Service Admin Guide: AD Connector",
+        "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html"
+      }
+    },
+    {
+      "id": "aws-artifact",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Where do you download AWS compliance reports such as SOC 2 and ISO certifications?",
+      "choices": [
+        "AWS Artifact",
+        "AWS Audit Manager",
+        "AWS Trusted Advisor"
+      ],
+      "answer": 0,
+      "explanation": "AWS Artifact is the self-service portal for AWS security and compliance reports and agreements.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "artifact",
+        "compliance"
+      ],
+      "source": {
+        "title": "AWS Artifact User Guide: What is AWS Artifact?",
+        "url": "https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+      }
+    }
+  ]
+}

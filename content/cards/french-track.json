@@ -1,0 +1,1169 @@
+{
+  "cards": [
+    {
+      "id": "french-place-passe-compose",
+      "skill": "french",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "« Hier, je ___ au cinéma. » Which fits?",
+      "speak": {
+        "text": "Hier, je suis allé au cinéma.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "suis allé",
+        "ai allé",
+        "vais"
+      ],
+      "answer": 0,
+      "explanation": "Aller takes être in the passé composé: je suis allé(e). « Yesterday I went to the cinema. »",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "placement",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: aller",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/aller.html"
+      }
+    },
+    {
+      "id": "french-place-semaine-derniere",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "« la semaine dernière » means…",
+      "speak": {
+        "text": "la semaine dernière",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "last week",
+        "next week",
+        "the final week"
+      ],
+      "answer": 0,
+      "explanation": "Dernier after the noun means \"last\" (the one before this): last week. « La dernière semaine » would be the final week.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "placement"
+      ],
+      "source": {
+        "title": "Wiktionary: dernier",
+        "url": "https://en.wiktionary.org/wiki/dernier"
+      }
+    },
+    {
+      "id": "french-place-imparfait",
+      "skill": "french",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "« Quand j'étais petit, je ___ souvent chez ma grand-mère. »",
+      "speak": {
+        "text": "Quand j'étais petit, j'allais souvent chez ma grand-mère.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "allais",
+        "suis allé",
+        "irai"
+      ],
+      "answer": 0,
+      "explanation": "Habits in the past take the imparfait: j'allais. « When I was little, I often went to my grandmother's. »",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1",
+        "placement",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: aller",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/aller.html"
+      }
+    },
+    {
+      "id": "french-place-conditionnel",
+      "skill": "french",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "« Si j'avais le temps, je ___ plus. »",
+      "speak": {
+        "text": "Si j'avais le temps, je voyagerais plus.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "voyagerais",
+        "voyagerai",
+        "voyage"
+      ],
+      "answer": 0,
+      "explanation": "Si + imparfait is followed by the conditional: je voyagerais. « If I had the time, I would travel more. »",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1",
+        "placement",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: voyager",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/voyager.html"
+      }
+    },
+    {
+      "id": "french-place-subjonctif",
+      "skill": "french",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "« Il faut que tu ___ demain. » (venir)",
+      "speak": {
+        "text": "Il faut que tu viennes demain.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "viennes",
+        "viens",
+        "viendras"
+      ],
+      "answer": 0,
+      "explanation": "Il faut que triggers the subjunctive: que tu viennes. « You have to come tomorrow. »",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2",
+        "placement",
+        "grammar",
+        "subjunctive"
+      ],
+      "source": {
+        "title": "Le Conjugueur: venir",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/venir.html"
+      }
+    },
+    {
+      "id": "french-place-neanmoins",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "« néanmoins » means…",
+      "speak": {
+        "text": "néanmoins",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "nevertheless",
+        "meanwhile",
+        "therefore"
+      ],
+      "answer": 0,
+      "explanation": "Néanmoins is a formal connector meaning \"nevertheless\", like pourtant or cependant.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2",
+        "placement"
+      ],
+      "source": {
+        "title": "Wiktionary: néanmoins",
+        "url": "https://en.wiktionary.org/wiki/néanmoins"
+      }
+    },
+    {
+      "id": "french-vocab-souvent",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "« souvent » means…",
+      "speak": {
+        "text": "souvent",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "often",
+        "sometimes",
+        "never"
+      ],
+      "answer": 0,
+      "explanation": "Souvent = often. Parfois = sometimes; jamais = never.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2"
+      ],
+      "source": {
+        "title": "Wiktionary: souvent",
+        "url": "https://en.wiktionary.org/wiki/souvent"
+      }
+    },
+    {
+      "id": "french-vocab-chose",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "« une chose » means…",
+      "speak": {
+        "text": "une chose",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "a thing",
+        "a choice",
+        "a house"
+      ],
+      "answer": 0,
+      "explanation": "Une chose = a thing, one of the most frequent French nouns. Quelque chose = something.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2"
+      ],
+      "source": {
+        "title": "Wiktionary: chose",
+        "url": "https://en.wiktionary.org/wiki/chose"
+      }
+    },
+    {
+      "id": "french-vocab-fois",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "« une fois » means…",
+      "speak": {
+        "text": "une fois",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "once (one time)",
+        "a liver",
+        "a voice"
+      ],
+      "answer": 0,
+      "explanation": "Fois counts occurrences: une fois, deux fois. Le foie is the liver; la voix is a voice.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2"
+      ],
+      "source": {
+        "title": "Wiktionary: fois",
+        "url": "https://en.wiktionary.org/wiki/fois"
+      }
+    },
+    {
+      "id": "french-vocab-maintenant",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "« maintenant » means…",
+      "speak": {
+        "text": "maintenant",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "now",
+        "tomorrow",
+        "meanwhile"
+      ],
+      "answer": 0,
+      "explanation": "Maintenant = now. Demain = tomorrow; pendant ce temps = meanwhile.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2"
+      ],
+      "source": {
+        "title": "Wiktionary: maintenant",
+        "url": "https://en.wiktionary.org/wiki/maintenant"
+      }
+    },
+    {
+      "id": "french-vocab-falloir",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "« il faut » means…",
+      "speak": {
+        "text": "il faut",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "it is necessary / you have to",
+        "it's fine",
+        "it's cold"
+      ],
+      "answer": 0,
+      "explanation": "Il faut (from falloir) expresses necessity: il faut partir, we have to leave. Il fait froid = it's cold.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2"
+      ],
+      "source": {
+        "title": "Wiktionary: falloir",
+        "url": "https://en.wiktionary.org/wiki/falloir"
+      }
+    },
+    {
+      "id": "french-vocab-ensuite",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "« ensuite » means…",
+      "speak": {
+        "text": "ensuite",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "then, next",
+        "together",
+        "still"
+      ],
+      "answer": 0,
+      "explanation": "Ensuite = then, next, for ordering steps. Ensemble = together; encore = still or again.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1"
+      ],
+      "source": {
+        "title": "Wiktionary: ensuite",
+        "url": "https://en.wiktionary.org/wiki/ensuite"
+      }
+    },
+    {
+      "id": "french-vocab-pourtant",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "« pourtant » means…",
+      "speak": {
+        "text": "pourtant",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "yet, however",
+        "because",
+        "so"
+      ],
+      "answer": 0,
+      "explanation": "Pourtant marks contrast: « Il est riche, et pourtant il est malheureux. »",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1"
+      ],
+      "source": {
+        "title": "Wiktionary: pourtant",
+        "url": "https://en.wiktionary.org/wiki/pourtant"
+      }
+    },
+    {
+      "id": "french-vocab-davantage",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "« davantage » means…",
+      "speak": {
+        "text": "davantage",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "more",
+        "advantage",
+        "in front"
+      ],
+      "answer": 0,
+      "explanation": "Davantage = more (plus): « Je voudrais en savoir davantage. » Un avantage is an advantage.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2"
+      ],
+      "source": {
+        "title": "Wiktionary: davantage",
+        "url": "https://en.wiktionary.org/wiki/davantage"
+      }
+    },
+    {
+      "id": "french-vocab-ff-sensible",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "« sensible » means…",
+      "speak": {
+        "text": "sensible",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "sensitive",
+        "sensible",
+        "sentimental"
+      ],
+      "answer": 0,
+      "explanation": "False friend: sensible = sensitive. \"Sensible\" in English is raisonnable in French.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1"
+      ],
+      "source": {
+        "title": "Wiktionary: sensible",
+        "url": "https://en.wiktionary.org/wiki/sensible"
+      }
+    },
+    {
+      "id": "french-vocab-ff-coin",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "« le coin » means…",
+      "speak": {
+        "text": "le coin",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "the corner",
+        "the coin",
+        "the cushion"
+      ],
+      "answer": 0,
+      "explanation": "False friend: le coin = the corner. A coin is une pièce.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1"
+      ],
+      "source": {
+        "title": "Wiktionary: coin",
+        "url": "https://en.wiktionary.org/wiki/coin"
+      }
+    },
+    {
+      "id": "french-vocab-ff-blesser",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "« blessé » means…",
+      "speak": {
+        "text": "blessé",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "injured",
+        "blessed",
+        "tired"
+      ],
+      "answer": 0,
+      "explanation": "False friend: blessé = injured, wounded. Blessed is béni.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1"
+      ],
+      "source": {
+        "title": "Wiktionary: blessé",
+        "url": "https://en.wiktionary.org/wiki/blessé"
+      }
+    },
+    {
+      "id": "french-vocab-ff-assister",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "« assister à une réunion » means…",
+      "speak": {
+        "text": "assister à une réunion",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "to attend a meeting",
+        "to help at a meeting",
+        "to organise a meeting"
+      ],
+      "answer": 0,
+      "explanation": "False friend: assister à = to attend. To help someone is aider quelqu'un.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2"
+      ],
+      "source": {
+        "title": "Wiktionary: assister",
+        "url": "https://en.wiktionary.org/wiki/assister"
+      }
+    },
+    {
+      "id": "french-vocab-ff-eventuellement",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "« éventuellement » means…",
+      "speak": {
+        "text": "éventuellement",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "possibly, if need be",
+        "eventually",
+        "evidently"
+      ],
+      "answer": 0,
+      "explanation": "False friend: éventuellement = possibly. \"Eventually\" is finalement or à la longue.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2"
+      ],
+      "source": {
+        "title": "Wiktionary: éventuellement",
+        "url": "https://en.wiktionary.org/wiki/éventuellement"
+      }
+    },
+    {
+      "id": "french-vocab-se-rendre-compte",
+      "skill": "french",
+      "type": "vocab",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "« se rendre compte » means…",
+      "speak": {
+        "text": "se rendre compte",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "to realise",
+        "to give an account",
+        "to go to the bank"
+      ],
+      "answer": 0,
+      "explanation": "Se rendre compte (de) = to realise: « Je me suis rendu compte de mon erreur. »",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2"
+      ],
+      "source": {
+        "title": "Wiktionary: se rendre compte",
+        "url": "https://en.wiktionary.org/wiki/se_rendre_compte"
+      }
+    },
+    {
+      "id": "french-conj-etre-vous",
+      "skill": "french",
+      "type": "conjugation",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "Type être in the present: « vous ___ » (you are)",
+      "speak": {
+        "text": "vous êtes",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "êtes"
+      ],
+      "explanation": "Être is irregular: je suis, tu es, il est, nous sommes, vous êtes, ils sont.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: être",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/être.html"
+      }
+    },
+    {
+      "id": "french-conj-avoir-ils",
+      "skill": "french",
+      "type": "conjugation",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "Type avoir in the present: « ils ___ » (they have)",
+      "speak": {
+        "text": "ils ont",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "ont"
+      ],
+      "explanation": "Avoir: j'ai, tu as, il a, nous avons, vous avez, ils ont.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: avoir",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/avoir.html"
+      }
+    },
+    {
+      "id": "french-conj-faire-nous",
+      "skill": "french",
+      "type": "conjugation",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Type faire in the present: « nous ___ » (we do/make)",
+      "speak": {
+        "text": "nous faisons",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "faisons"
+      ],
+      "explanation": "Faire: je fais, tu fais, il fait, nous faisons, vous faites, ils font. Note vous faites, not « faisez ».",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: faire",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/faire.html"
+      }
+    },
+    {
+      "id": "french-conj-aller-futur",
+      "skill": "french",
+      "type": "conjugation",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Type aller in the futur simple: « j'___ » (I will go)",
+      "speak": {
+        "text": "j'irai",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "irai"
+      ],
+      "explanation": "Aller has an irregular future stem ir-: j'irai, tu iras, il ira.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: aller",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/aller.html"
+      }
+    },
+    {
+      "id": "french-conj-pouvoir-cond",
+      "skill": "french",
+      "type": "conjugation",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Type pouvoir in the conditional: « je ___ » (I could)",
+      "speak": {
+        "text": "je pourrais",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "pourrais"
+      ],
+      "explanation": "Pouvoir uses the stem pourr- in the future and conditional: je pourrais = I could, I would be able to.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: pouvoir",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/pouvoir.html"
+      }
+    },
+    {
+      "id": "french-conj-venir-pc",
+      "skill": "french",
+      "type": "conjugation",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Type the passé composé: « elle ___ » (she came; venir)",
+      "speak": {
+        "text": "elle est venue",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "est venue"
+      ],
+      "explanation": "Venir takes être, and the participle agrees with the subject: elle est venue.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: venir",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/venir.html"
+      }
+    },
+    {
+      "id": "french-conj-prendre-imparfait",
+      "skill": "french",
+      "type": "conjugation",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Type prendre in the imparfait: « nous ___ » (we used to take)",
+      "speak": {
+        "text": "nous prenions",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "prenions"
+      ],
+      "explanation": "Imparfait = nous-present stem (pren-) + -ions: nous prenions.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: prendre",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/prendre.html"
+      }
+    },
+    {
+      "id": "french-conj-savoir-subj",
+      "skill": "french",
+      "type": "conjugation",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "Type savoir in the subjunctive: « il faut que je le ___ » (that I know it)",
+      "speak": {
+        "text": "il faut que je le sache",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "sache"
+      ],
+      "explanation": "Savoir has an irregular subjunctive: que je sache, que tu saches, qu'il sache.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: savoir",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/savoir.html"
+      }
+    },
+    {
+      "id": "french-conj-faire-subj",
+      "skill": "french",
+      "type": "conjugation",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "Type faire in the subjunctive: « bien que vous le ___ » (although you do it)",
+      "speak": {
+        "text": "bien que vous le fassiez",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "fassiez"
+      ],
+      "explanation": "Bien que takes the subjunctive. Faire: que je fasse, que vous fassiez.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: faire",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/faire.html"
+      }
+    },
+    {
+      "id": "french-conj-vouloir-present",
+      "skill": "french",
+      "type": "conjugation",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Type vouloir in the present: « tu ___ » (you want)",
+      "speak": {
+        "text": "tu veux",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "veux"
+      ],
+      "explanation": "Vouloir: je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "grammar"
+      ],
+      "source": {
+        "title": "Le Conjugueur: vouloir",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/vouloir.html"
+      }
+    },
+    {
+      "id": "french-listen-heure",
+      "skill": "french",
+      "type": "listening",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "Listen. What does it mean?",
+      "speak": {
+        "text": "Il est quelle heure ?",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "What time is it?",
+        "How old is he?",
+        "Where is he?"
+      ],
+      "answer": 0,
+      "explanation": "« Il est quelle heure ? » is the everyday spoken way to ask the time; « Quelle heure est-il ? » is more formal.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "listening"
+      ],
+      "source": {
+        "title": "Wiktionary: quelle heure est-il",
+        "url": "https://en.wiktionary.org/wiki/quelle_heure_est-il"
+      }
+    },
+    {
+      "id": "french-listen-addition",
+      "skill": "french",
+      "type": "listening",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "Listen. What does it mean?",
+      "speak": {
+        "text": "L'addition, s'il vous plaît.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "The bill, please.",
+        "One more, please.",
+        "The menu, please."
+      ],
+      "answer": 0,
+      "explanation": "L'addition is the bill in a restaurant. La carte is the menu.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "listening"
+      ],
+      "source": {
+        "title": "Wiktionary: addition",
+        "url": "https://en.wiktionary.org/wiki/addition"
+      }
+    },
+    {
+      "id": "french-listen-retard",
+      "skill": "french",
+      "type": "listening",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Listen. What does it mean?",
+      "speak": {
+        "text": "Désolé, je suis en retard.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "Sorry, I'm late.",
+        "Sorry, I'm tired.",
+        "Sorry, I'm lost."
+      ],
+      "answer": 0,
+      "explanation": "Être en retard = to be late. Fatigué = tired; perdu = lost.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "listening"
+      ],
+      "source": {
+        "title": "Wiktionary: en retard",
+        "url": "https://en.wiktionary.org/wiki/en_retard"
+      }
+    },
+    {
+      "id": "french-listen-deja-vu",
+      "skill": "french",
+      "type": "listening",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Listen. What does it mean?",
+      "speak": {
+        "text": "Je l'ai déjà vu deux fois.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "I've already seen it twice.",
+        "I'll see it twice.",
+        "I saw it for the first time."
+      ],
+      "answer": 0,
+      "explanation": "Déjà = already; deux fois = twice. Je l'ai vu is the passé composé of voir.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1",
+        "listening"
+      ],
+      "source": {
+        "title": "Wiktionary: déjà",
+        "url": "https://en.wiktionary.org/wiki/déjà"
+      }
+    },
+    {
+      "id": "french-listen-ca-depend",
+      "skill": "french",
+      "type": "listening",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Listen. What does it mean?",
+      "speak": {
+        "text": "Ça dépend de la météo.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "It depends on the weather.",
+        "The weather is nice.",
+        "It's raining again."
+      ],
+      "answer": 0,
+      "explanation": "Ça dépend de = it depends on. La météo is the weather forecast, or the weather in general.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1",
+        "listening"
+      ],
+      "source": {
+        "title": "Wiktionary: météo",
+        "url": "https://en.wiktionary.org/wiki/météo"
+      }
+    },
+    {
+      "id": "french-listen-si-javais-su",
+      "skill": "french",
+      "type": "listening",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "Listen. What does it mean?",
+      "speak": {
+        "text": "Si j'avais su, je serais venu plus tôt.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "If I had known, I would have come earlier.",
+        "If I know, I will come earlier.",
+        "I knew, so I came earlier."
+      ],
+      "answer": 0,
+      "explanation": "Si + plus-que-parfait, then conditionnel passé: an unreal past. « Si j'avais su… » = \"Had I known…\"",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2",
+        "listening"
+      ],
+      "source": {
+        "title": "Le Conjugueur: savoir",
+        "url": "https://leconjugueur.lefigaro.fr/conjugaison/verbe/savoir.html"
+      }
+    },
+    {
+      "id": "french-listen-avoir-beau",
+      "skill": "french",
+      "type": "listening",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "Listen. What does it mean?",
+      "speak": {
+        "text": "J'ai beau essayer, ça ne marche pas.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "However hard I try, it doesn't work.",
+        "I tried nicely and it worked.",
+        "I have a nice try."
+      ],
+      "answer": 0,
+      "explanation": "Avoir beau + infinitive = no matter how much, in vain: « J'ai beau essayer » = however hard I try.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2",
+        "listening"
+      ],
+      "source": {
+        "title": "Wiktionary: avoir beau",
+        "url": "https://en.wiktionary.org/wiki/avoir_beau"
+      }
+    },
+    {
+      "id": "french-dialogue-ca-va",
+      "skill": "french",
+      "type": "dialogue",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "Someone says « Salut, ça va ? » Most natural reply?",
+      "speak": {
+        "text": "Salut, ça va ?",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "Oui, ça va, et toi ?",
+        "Oui, j'ai vingt ans.",
+        "Non, il pleut."
+      ],
+      "answer": 0,
+      "explanation": "The answer mirrors the question: « Ça va, et toi ? » is the usual informal reply.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "dialogue"
+      ],
+      "source": {
+        "title": "Wiktionary: ça va",
+        "url": "https://en.wiktionary.org/wiki/ça_va"
+      }
+    },
+    {
+      "id": "french-dialogue-merci",
+      "skill": "french",
+      "type": "dialogue",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "Someone says « Merci beaucoup ! » Most natural reply?",
+      "speak": {
+        "text": "Merci beaucoup !",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "De rien !",
+        "Pardon !",
+        "À demain, merci !"
+      ],
+      "answer": 0,
+      "explanation": "De rien (or je vous en prie, more formal) answers thanks. Pardon is for excuse me or sorry.",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "dialogue"
+      ],
+      "source": {
+        "title": "Wiktionary: de rien",
+        "url": "https://en.wiktionary.org/wiki/de_rien"
+      }
+    },
+    {
+      "id": "french-dialogue-cafe",
+      "skill": "french",
+      "type": "dialogue",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Someone says « Vous désirez ? » Most natural reply?",
+      "speak": {
+        "text": "Vous désirez ?",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "Un café, s'il vous plaît.",
+        "Oui, je désire.",
+        "Je m'appelle Paul."
+      ],
+      "answer": 0,
+      "explanation": "A waiter's « Vous désirez ? » means \"What would you like?\". Order directly: « Un café, s'il vous plaît. »",
+      "food": "croissant",
+      "tags": [
+        "cefr:a2",
+        "dialogue"
+      ],
+      "source": {
+        "title": "Wiktionary: désirer",
+        "url": "https://en.wiktionary.org/wiki/désirer"
+      }
+    },
+    {
+      "id": "french-dialogue-on-se-tutoie",
+      "skill": "french",
+      "type": "dialogue",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Someone says « On se tutoie ? » Most natural reply?",
+      "speak": {
+        "text": "On se tutoie ?",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "Oui, avec plaisir !",
+        "Non, je suis tutoyé.",
+        "Je ne tue personne."
+      ],
+      "answer": 0,
+      "explanation": "Se tutoyer = to switch to tu. Accepting warmly is normal: « Oui, avec plaisir ! »",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1",
+        "dialogue"
+      ],
+      "source": {
+        "title": "Wiktionary: tutoyer",
+        "url": "https://en.wiktionary.org/wiki/tutoyer"
+      }
+    },
+    {
+      "id": "french-dialogue-ca-te-dit",
+      "skill": "french",
+      "type": "dialogue",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Someone says « Ça te dit d'aller au ciné ce soir ? » Most natural reply?",
+      "speak": {
+        "text": "Ça te dit d'aller au ciné ce soir ?",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "Oui, bonne idée !",
+        "Il m'a dit ce soir.",
+        "Je dis le cinéma."
+      ],
+      "answer": 0,
+      "explanation": "« Ça te dit de… ? » = \"Do you fancy…?\". It's an invitation, so accept or decline politely.",
+      "food": "croissant",
+      "tags": [
+        "cefr:b1",
+        "dialogue"
+      ],
+      "source": {
+        "title": "Wiktionary: dire",
+        "url": "https://en.wiktionary.org/wiki/dire"
+      }
+    },
+    {
+      "id": "french-dialogue-desole-retard",
+      "skill": "french",
+      "type": "dialogue",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "Someone says « Désolé pour le retard, il y avait des bouchons. » Most natural reply?",
+      "speak": {
+        "text": "Désolé pour le retard, il y avait des bouchons.",
+        "lang": "fr-FR"
+      },
+      "choices": [
+        "Ce n'est pas grave, on vient de commencer.",
+        "Oui, les bouchons sont délicieux.",
+        "Il y a des bouchons partout chez moi."
+      ],
+      "answer": 0,
+      "explanation": "Des bouchons are traffic jams here (also corks). A kind reply reassures: « Ce n'est pas grave. »",
+      "food": "croissant",
+      "tags": [
+        "cefr:b2",
+        "dialogue"
+      ],
+      "source": {
+        "title": "Wiktionary: bouchon",
+        "url": "https://en.wiktionary.org/wiki/bouchon"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1007 @@
+{
+  "cards": [
+    {
+      "id": "aws-sqs-fifo",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Payment events must be processed exactly once and in the order sent. Which queue type?",
+      "choices": [
+        "SQS FIFO queue",
+        "SQS standard queue",
+        "SNS standard topic"
+      ],
+      "answer": 0,
+      "explanation": "FIFO queues preserve order within a message group and deduplicate, giving exactly-once processing. Standard queues are at-least-once with best-effort order.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "sqs",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "SQS Developer Guide: FIFO queues",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html"
+      }
+    },
+    {
+      "id": "aws-sqs-visibility",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "A worker takes 5 minutes per message, and messages get processed twice. Which setting is most likely too short?",
+      "choices": [
+        "The visibility timeout",
+        "The retention period",
+        "The delivery delay"
+      ],
+      "answer": 0,
+      "explanation": "While a message is being handled it is hidden for the visibility timeout. If processing outlasts it, the message reappears and another worker takes it.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "sqs"
+      ],
+      "source": {
+        "title": "SQS Developer Guide: Visibility timeout",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+      }
+    },
+    {
+      "id": "aws-sqs-dlq",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "A few malformed messages fail over and over and block nothing else, but you want them set aside for inspection.",
+      "choices": [
+        "A dead-letter queue with a maxReceiveCount",
+        "A longer retention period",
+        "A FIFO queue"
+      ],
+      "answer": 0,
+      "explanation": "After a message is received maxReceiveCount times without being deleted, SQS moves it to the dead-letter queue for later analysis.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "sqs",
+        "decoupling"
+      ],
+      "source": {
+        "title": "SQS Developer Guide: Dead-letter queues",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+      }
+    },
+    {
+      "id": "aws-sqs-long-polling",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Workers poll an often-empty queue and you pay for many empty responses. What reduces them?",
+      "choices": [
+        "Long polling (ReceiveMessageWaitTimeSeconds up to 20)",
+        "Short polling every second",
+        "A bigger visibility timeout"
+      ],
+      "answer": 0,
+      "explanation": "Long polling waits up to 20 seconds for a message before returning, cutting empty responses and cost.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "sqs",
+        "cost"
+      ],
+      "source": {
+        "title": "SQS Developer Guide: Short and long polling",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html"
+      }
+    },
+    {
+      "id": "aws-sns-fanout",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "One order event must reach three independent services, each processing at its own pace.",
+      "choices": [
+        "An SNS topic with an SQS queue per service (fan-out)",
+        "One SQS queue shared by all three",
+        "Three Lambda functions calling each other"
+      ],
+      "answer": 0,
+      "explanation": "SNS publishes each message to every subscribed queue; each service then consumes its own queue independently.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "sns",
+        "sqs",
+        "decoupling"
+      ],
+      "source": {
+        "title": "SNS Developer Guide: Fanout to Amazon SQS queues",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
+      }
+    },
+    {
+      "id": "aws-eventbridge",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Route events by content (for example, only orders over €100) from SaaS apps and AWS services to targets.",
+      "choices": [
+        "Amazon EventBridge",
+        "Amazon SQS",
+        "Amazon Kinesis Data Streams"
+      ],
+      "answer": 0,
+      "explanation": "EventBridge rules match event patterns on content and route to targets, with built-in SaaS partner sources and scheduling.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "eventbridge",
+        "event-driven",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "EventBridge User Guide: What is Amazon EventBridge?",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      }
+    },
+    {
+      "id": "aws-step-functions",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "An order workflow has steps, retries, a wait for human approval and branching. What orchestrates it?",
+      "choices": [
+        "AWS Step Functions",
+        "A chain of Lambda functions calling each other",
+        "An SQS FIFO queue"
+      ],
+      "answer": 0,
+      "explanation": "Step Functions state machines model steps, retries, waits, parallel branches and callbacks, with visible execution history.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "step-functions",
+        "orchestration"
+      ],
+      "source": {
+        "title": "Step Functions Developer Guide: What is Step Functions?",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html"
+      }
+    },
+    {
+      "id": "aws-lambda-reserved-concurrency",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "A Lambda function overloads a small database when traffic spikes. Which setting caps how many copies run at once?",
+      "choices": [
+        "Reserved concurrency",
+        "Provisioned concurrency",
+        "Memory size"
+      ],
+      "answer": 0,
+      "explanation": "Reserved concurrency sets a maximum number of concurrent executions for a function. Provisioned concurrency keeps environments warm.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "lambda",
+        "scaling"
+      ],
+      "source": {
+        "title": "Lambda Developer Guide: Configuring reserved concurrency",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
+      }
+    },
+    {
+      "id": "aws-lambda-provisioned",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "An API on Lambda must avoid cold-start latency at 9 AM each weekday. What fits?",
+      "choices": [
+        "Provisioned concurrency, scheduled with Application Auto Scaling",
+        "Reserved concurrency",
+        "A larger timeout"
+      ],
+      "answer": 0,
+      "explanation": "Provisioned concurrency keeps execution environments initialised, so requests skip cold starts; it can be scaled on a schedule.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "lambda",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Lambda Developer Guide: Configuring provisioned concurrency",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html"
+      }
+    },
+    {
+      "id": "aws-api-gateway-throttle",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "How do you stop one client from flooding a REST API in API Gateway?",
+      "choices": [
+        "Usage plans with API keys and throttling limits",
+        "A larger Lambda memory setting",
+        "A NAT gateway"
+      ],
+      "answer": 0,
+      "explanation": "API Gateway throttles by account, stage and method, and usage plans set per-client rate and burst limits tied to API keys.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "api-gateway",
+        "throttling"
+      ],
+      "source": {
+        "title": "API Gateway Developer Guide: Throttle requests",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+      }
+    },
+    {
+      "id": "aws-alb-vs-nlb",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "A game server needs millions of TCP/UDP connections at very low latency with a static IP per AZ.",
+      "choices": [
+        "Network Load Balancer",
+        "Application Load Balancer",
+        "Classic Load Balancer"
+      ],
+      "answer": 0,
+      "explanation": "NLB works at layer 4, handles TCP and UDP at very high scale, and gives a static IP per Availability Zone. ALB is layer 7 HTTP.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "elb",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Network Load Balancers: What is a Network Load Balancer?",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html"
+      }
+    },
+    {
+      "id": "aws-elb-health-checks",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "What does a load balancer do with a target that fails its health checks?",
+      "choices": [
+        "Stops routing traffic to it until it passes again",
+        "Terminates it",
+        "Restarts the application on it"
+      ],
+      "answer": 0,
+      "explanation": "The load balancer only routes to healthy targets. An Auto Scaling group using ELB health checks can then replace the instance.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "elb",
+        "high-availability"
+      ],
+      "source": {
+        "title": "Application Load Balancers: Health checks for target groups",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
+      }
+    },
+    {
+      "id": "aws-asg-multi-az",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "A web tier must survive the loss of an Availability Zone. Simplest design?",
+      "choices": [
+        "An Auto Scaling group across at least two AZs behind a load balancer",
+        "Bigger instances in one AZ",
+        "Nightly AMIs of one instance"
+      ],
+      "answer": 0,
+      "explanation": "Spreading an Auto Scaling group over several AZs and balancing across them removes the single-AZ failure point.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "auto-scaling",
+        "high-availability"
+      ],
+      "source": {
+        "title": "EC2 Auto Scaling User Guide: Example: distribute instances across Availability Zones",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+      }
+    },
+    {
+      "id": "aws-asg-target-tracking",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Keep average CPU of a fleet near 50%, adding and removing instances as needed.",
+      "choices": [
+        "Target tracking scaling policy",
+        "Scheduled scaling",
+        "Simple scaling with one alarm"
+      ],
+      "answer": 0,
+      "explanation": "Target tracking adjusts capacity to hold a metric at a target value, like a thermostat. Scheduled scaling changes capacity at set times.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "auto-scaling",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "EC2 Auto Scaling User Guide: Target tracking scaling policies",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
+      }
+    },
+    {
+      "id": "aws-asg-scheduled",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Traffic always triples at 8 AM on weekdays. How do you have capacity ready in advance?",
+      "choices": [
+        "Scheduled scaling actions",
+        "Target tracking on CPU only",
+        "A bigger instance type all day"
+      ],
+      "answer": 0,
+      "explanation": "Scheduled actions raise capacity before a known peak and lower it afterwards; dynamic policies still handle surprises.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "auto-scaling"
+      ],
+      "source": {
+        "title": "EC2 Auto Scaling User Guide: Scheduled scaling",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html"
+      }
+    },
+    {
+      "id": "aws-stateless-sessions",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Users get logged out whenever Auto Scaling removes an instance. How do you fix it?",
+      "choices": [
+        "Store sessions in ElastiCache or DynamoDB",
+        "Turn off scale-in",
+        "Use sticky sessions on one instance forever"
+      ],
+      "answer": 0,
+      "explanation": "Keeping session state outside the instances makes the web tier stateless, so any instance can serve any user and scale-in is safe.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "elasticache",
+        "stateless"
+      ],
+      "source": {
+        "title": "ElastiCache User Guide: Common ElastiCache use cases",
+        "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/elasticache-use-cases.html"
+      }
+    },
+    {
+      "id": "aws-read-replica-vs-multiaz",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Reports slow down the main database with heavy reads. Which RDS feature takes that load off the primary?",
+      "choices": [
+        "Read replicas",
+        "Multi-AZ standby",
+        "Automated backups"
+      ],
+      "answer": 0,
+      "explanation": "Read replicas serve read traffic asynchronously. A Multi-AZ single-standby instance exists for failover and serves no reads.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "rds",
+        "read-replicas",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "RDS User Guide: Working with DB instance read replicas",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+      }
+    },
+    {
+      "id": "aws-aurora-replicas",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "How many Aurora Replicas can one Aurora DB cluster have, sharing the same storage volume?",
+      "choices": [
+        "Up to 15",
+        "Up to 5",
+        "Exactly 1"
+      ],
+      "answer": 0,
+      "explanation": "An Aurora cluster has one writer and up to 15 Aurora Replicas that read from the shared cluster volume and can be promoted on failover.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "aurora",
+        "read-replicas"
+      ],
+      "source": {
+        "title": "Aurora User Guide: Replication with Amazon Aurora",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Replication.html"
+      }
+    },
+    {
+      "id": "aws-aurora-global",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "A database must serve readers in two Regions and recover in another Region within about a minute if one fails.",
+      "choices": [
+        "Aurora Global Database",
+        "RDS Multi-AZ",
+        "DynamoDB with on-demand capacity"
+      ],
+      "answer": 0,
+      "explanation": "Aurora Global Database replicates to secondary Regions with typical lag under a second, and a secondary can be promoted for cross-Region recovery.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "aurora",
+        "dr"
+      ],
+      "source": {
+        "title": "Aurora User Guide: Using Amazon Aurora Global Database",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
+      }
+    },
+    {
+      "id": "aws-dynamodb-global-tables",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "A NoSQL table must accept writes in several Regions for a global app.",
+      "choices": [
+        "DynamoDB global tables",
+        "DynamoDB Accelerator (DAX)",
+        "A DynamoDB stream to S3"
+      ],
+      "answer": 0,
+      "explanation": "Global tables replicate a DynamoDB table across chosen Regions, with reads and writes in each replica.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "dynamodb",
+        "multi-region"
+      ],
+      "source": {
+        "title": "DynamoDB Developer Guide: Global tables",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+      }
+    },
+    {
+      "id": "aws-rds-proxy",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Thousands of Lambda invocations open new database connections and exhaust the RDS connection limit.",
+      "choices": [
+        "Amazon RDS Proxy",
+        "A bigger Lambda timeout",
+        "A read replica"
+      ],
+      "answer": 0,
+      "explanation": "RDS Proxy pools and shares database connections, so bursty serverless clients don't overwhelm the database.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "rds",
+        "lambda",
+        "proxy"
+      ],
+      "source": {
+        "title": "RDS User Guide: Amazon RDS Proxy",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
+      }
+    },
+    {
+      "id": "aws-r53-failover",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Send users to a standby site only when health checks show the primary is down.",
+      "choices": [
+        "Route 53 failover routing",
+        "Route 53 weighted routing",
+        "Route 53 geolocation routing"
+      ],
+      "answer": 0,
+      "explanation": "Failover routing answers with the primary record while it is healthy and switches to the secondary when its health check fails.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "route53",
+        "dr",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Route 53 Developer Guide: Choosing a routing policy",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html"
+      }
+    },
+    {
+      "id": "aws-r53-latency",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Users should reach whichever Region gives them the lowest network latency.",
+      "choices": [
+        "Latency-based routing",
+        "Geolocation routing",
+        "Simple routing"
+      ],
+      "answer": 0,
+      "explanation": "Latency routing answers with the Region that has the lowest latency for the user. Geolocation routes by the user's location, regardless of latency.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "route53",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Route 53 Developer Guide: Choosing a routing policy",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html"
+      }
+    },
+    {
+      "id": "aws-r53-weighted",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Send 10% of traffic to a new version of the app and 90% to the old one.",
+      "choices": [
+        "Route 53 weighted routing",
+        "Route 53 failover routing",
+        "Route 53 multivalue answer routing"
+      ],
+      "answer": 0,
+      "explanation": "Weighted routing splits DNS answers across records in proportion to their weights, useful for canary releases.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "route53"
+      ],
+      "source": {
+        "title": "Route 53 Developer Guide: Weighted routing",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html"
+      }
+    },
+    {
+      "id": "aws-r53-geolocation",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Users in Germany must be served from the EU for data-residency reasons, whatever the latency.",
+      "choices": [
+        "Geolocation routing",
+        "Latency-based routing",
+        "Weighted routing"
+      ],
+      "answer": 0,
+      "explanation": "Geolocation routing chooses records by the user's location (continent, country, state), which suits content rules and data residency.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "route53"
+      ],
+      "source": {
+        "title": "Route 53 Developer Guide: Geolocation routing",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geo.html"
+      }
+    },
+    {
+      "id": "aws-dr-backup-restore",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Which DR strategy costs least but has the longest recovery time?",
+      "choices": [
+        "Backup and restore",
+        "Pilot light",
+        "Multi-site active/active"
+      ],
+      "answer": 0,
+      "explanation": "Backup and restore keeps only backups, so it is cheapest, with RTO and RPO measured in hours. Active/active is the most expensive and fastest.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "dr",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Disaster Recovery of Workloads on AWS: Disaster recovery options in the cloud",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+      }
+    },
+    {
+      "id": "aws-dr-pilot-light",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Data is replicated live to a second Region, but servers are off until a disaster. Which strategy?",
+      "choices": [
+        "Pilot light",
+        "Warm standby",
+        "Backup and restore"
+      ],
+      "answer": 0,
+      "explanation": "In pilot light the core (data) runs in the recovery Region, while app servers are provisioned only when needed. Warm standby runs a scaled-down full copy.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "dr",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Disaster Recovery of Workloads on AWS: Disaster recovery options in the cloud",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+      }
+    },
+    {
+      "id": "aws-dr-warm-standby",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "A scaled-down but fully working copy of production runs in another Region and can take traffic right away.",
+      "choices": [
+        "Warm standby",
+        "Pilot light",
+        "Backup and restore"
+      ],
+      "answer": 0,
+      "explanation": "Warm standby is always running at reduced capacity and is scaled up on failover, giving a shorter RTO than pilot light.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "dr",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Disaster Recovery of Workloads on AWS: Disaster recovery options in the cloud",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+      }
+    },
+    {
+      "id": "aws-rpo-rto",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "\"We can lose at most 15 minutes of data.\" Which metric is that?",
+      "choices": [
+        "Recovery point objective (RPO)",
+        "Recovery time objective (RTO)",
+        "Mean time between failures"
+      ],
+      "answer": 0,
+      "explanation": "RPO is the maximum acceptable data loss, measured back in time. RTO is how long recovery may take.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "dr"
+      ],
+      "source": {
+        "title": "Disaster Recovery of Workloads on AWS: Disaster recovery options in the cloud",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+      }
+    },
+    {
+      "id": "aws-s3-crr",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Objects in an S3 bucket must be copied automatically to a bucket in another Region.",
+      "choices": [
+        "S3 Cross-Region Replication",
+        "S3 Transfer Acceleration",
+        "A lifecycle rule"
+      ],
+      "answer": 0,
+      "explanation": "Replication copies new objects asynchronously to a bucket in another Region; versioning must be on for both buckets.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "s3",
+        "replication",
+        "dr"
+      ],
+      "source": {
+        "title": "S3 User Guide: Replicating objects",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
+      }
+    },
+    {
+      "id": "aws-s3-durability",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "S3 Standard is designed for how much durability?",
+      "choices": [
+        "99.999999999% (11 nines)",
+        "99.9%",
+        "99.99%"
+      ],
+      "answer": 0,
+      "explanation": "S3 Standard is designed for eleven nines of durability by storing data redundantly across at least three Availability Zones.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "s3",
+        "durability"
+      ],
+      "source": {
+        "title": "S3 User Guide: Data protection in Amazon S3",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DataDurability.html"
+      }
+    },
+    {
+      "id": "aws-ebs-az-scope",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "An EBS volume lives in which scope?",
+      "choices": [
+        "A single Availability Zone",
+        "A whole Region",
+        "Globally"
+      ],
+      "answer": 0,
+      "explanation": "An EBS volume is replicated within its Availability Zone and attaches to instances in that AZ. Snapshots go to S3 and can be copied elsewhere.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "ebs",
+        "durability"
+      ],
+      "source": {
+        "title": "Amazon EBS User Guide: Amazon EBS volumes",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
+      }
+    },
+    {
+      "id": "aws-fargate",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Run containers without managing any EC2 instances or clusters of servers.",
+      "choices": [
+        "AWS Fargate",
+        "Amazon EC2 with Docker",
+        "AWS Outposts"
+      ],
+      "answer": 0,
+      "explanation": "Fargate is serverless compute for ECS and EKS: you define tasks or pods and AWS runs them without servers to manage.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "fargate",
+        "containers",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Amazon ECS Developer Guide: AWS Fargate",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
+      }
+    },
+    {
+      "id": "aws-ecs-vs-eks",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "The team already runs Kubernetes on premises and wants the same tooling on AWS.",
+      "choices": [
+        "Amazon EKS",
+        "Amazon ECS",
+        "AWS Elastic Beanstalk"
+      ],
+      "answer": 0,
+      "explanation": "EKS runs upstream Kubernetes, so existing manifests and tools carry over. ECS is AWS's own container orchestrator.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "eks",
+        "ecs",
+        "containers",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Amazon EKS User Guide: What is Amazon EKS?",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html"
+      }
+    },
+    {
+      "id": "aws-xray",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Which service traces requests across microservices to show where latency comes from?",
+      "choices": [
+        "AWS X-Ray",
+        "AWS CloudTrail",
+        "AWS Config"
+      ],
+      "answer": 0,
+      "explanation": "X-Ray collects traces across services and builds a service map with latency and errors per segment.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "xray",
+        "observability"
+      ],
+      "source": {
+        "title": "AWS X-Ray Developer Guide: What is AWS X-Ray?",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html"
+      }
+    },
+    {
+      "id": "aws-service-quotas-dr",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Your DR Region must be able to launch 200 instances on failover. What should you check in advance?",
+      "choices": [
+        "Service quotas in the DR Region",
+        "Your Savings Plan commitment",
+        "CloudTrail log retention"
+      ],
+      "answer": 0,
+      "explanation": "Quotas are per Region. Raise them in the recovery Region beforehand so a failover isn't blocked by limits.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "quotas",
+        "dr"
+      ],
+      "source": {
+        "title": "Service Quotas User Guide: What is Service Quotas?",
+        "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"
+      }
+    },
+    {
+      "id": "aws-cloudformation-immutable",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Which service rebuilds the same infrastructure from a template, for repeatable environments?",
+      "choices": [
+        "AWS CloudFormation",
+        "AWS Config",
+        "AWS Systems Manager Inventory"
+      ],
+      "answer": 0,
+      "explanation": "CloudFormation provisions resources from templates as stacks, making environments reproducible and easy to recreate.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "cloudformation",
+        "iac"
+      ],
+      "source": {
+        "title": "CloudFormation User Guide: What is AWS CloudFormation?",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
+      }
+    },
+    {
+      "id": "aws-global-accelerator-failover",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "A TCP app needs two static anycast IPs and fast failover between Regions without DNS caching delays.",
+      "choices": [
+        "AWS Global Accelerator",
+        "Amazon CloudFront",
+        "Route 53 latency routing"
+      ],
+      "answer": 0,
+      "explanation": "Global Accelerator gives static anycast IPs and reroutes to healthy endpoints in seconds, independent of client DNS caching.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "global-accelerator",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Global Accelerator Developer Guide: What is AWS Global Accelerator?",
+        "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html"
+      }
+    },
+    {
+      "id": "aws-elastic-beanstalk",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Developers want to upload a Java web app and let AWS handle capacity, load balancing and scaling.",
+      "choices": [
+        "AWS Elastic Beanstalk",
+        "AWS CloudFormation by hand",
+        "Amazon Lightsail"
+      ],
+      "answer": 0,
+      "explanation": "Elastic Beanstalk deploys an app and provisions the load balancer, Auto Scaling and monitoring for you, while you keep control of the resources.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "elastic-beanstalk"
+      ],
+      "source": {
+        "title": "Elastic Beanstalk Developer Guide: What is AWS Elastic Beanstalk?",
+        "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html"
+      }
+    },
+    {
+      "id": "aws-efs-multi-az",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Where does EFS Standard store file data?",
+      "choices": [
+        "Redundantly across multiple Availability Zones",
+        "On one EBS volume",
+        "In a single AZ only"
+      ],
+      "answer": 0,
+      "explanation": "EFS Standard storage classes store data across multiple AZs in a Region; One Zone classes keep it in one AZ for lower cost.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "efs",
+        "durability"
+      ],
+      "source": {
+        "title": "Amazon EFS User Guide: Amazon EFS features",
+        "url": "https://docs.aws.amazon.com/efs/latest/ug/features.html"
+      }
+    }
+  ]
+}

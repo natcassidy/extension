@@ -1,0 +1,858 @@
+{
+  "cards": [
+    {
+      "id": "math-mean-vs-median-skew",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Salaries at a startup: most are modest, the founder's is huge. Which is pulled up more by the founder?",
+      "choices": [
+        "The mean",
+        "The median",
+        "Neither"
+      ],
+      "answer": 0,
+      "explanation": "The mean uses every value, so one extreme value drags it. The median is the middle value and barely moves.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "central-tendency"
+      ],
+      "source": {
+        "title": "Wikipedia: Median",
+        "url": "https://en.wikipedia.org/wiki/Median"
+      }
+    },
+    {
+      "id": "math-mode",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "What is the mode of 2, 3, 3, 5, 7?",
+      "choices": [
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 0,
+      "explanation": "The mode is the most frequent value. Here 3 appears twice.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "central-tendency"
+      ],
+      "source": {
+        "title": "Wikipedia: Mode (statistics)",
+        "url": "https://en.wikipedia.org/wiki/Mode_(statistics)"
+      }
+    },
+    {
+      "id": "math-mean-calc",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "What is the mean of 4, 8 and 12?",
+      "choices": [
+        "8",
+        "12",
+        "24"
+      ],
+      "answer": 0,
+      "explanation": "Add them (24) and divide by how many there are (3): 8.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "central-tendency"
+      ],
+      "source": {
+        "title": "Wikipedia: Arithmetic mean",
+        "url": "https://en.wikipedia.org/wiki/Arithmetic_mean"
+      }
+    },
+    {
+      "id": "math-median-even",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "What is the median of 3, 9, 1, 7?",
+      "choices": [
+        "5",
+        "8",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "Sort first: 1, 3, 7, 9. With an even count, average the middle two: (3 + 7) / 2 = 5.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "central-tendency"
+      ],
+      "source": {
+        "title": "Wikipedia: Median",
+        "url": "https://en.wikipedia.org/wiki/Median"
+      }
+    },
+    {
+      "id": "math-percentile-meaning",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Your page load time is at the 90th percentile. What does that mean?",
+      "choices": [
+        "About 90% of loads were as fast or faster",
+        "You were faster than 90% of loads",
+        "90% of loads failed"
+      ],
+      "answer": 0,
+      "explanation": "The 90th percentile is the value below which about 90% of observations fall. For latency, p90 shows the slow tail.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "percentiles"
+      ],
+      "source": {
+        "title": "Wikipedia: Percentile",
+        "url": "https://en.wikipedia.org/wiki/Percentile"
+      }
+    },
+    {
+      "id": "math-iqr",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Q1 = 20 and Q3 = 50. What is the interquartile range?",
+      "choices": [
+        "30",
+        "35",
+        "70"
+      ],
+      "answer": 0,
+      "explanation": "IQR = Q3 − Q1 = 30: the spread of the middle half of the data, robust to outliers.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "spread"
+      ],
+      "source": {
+        "title": "Wikipedia: Interquartile range",
+        "url": "https://en.wikipedia.org/wiki/Interquartile_range"
+      }
+    },
+    {
+      "id": "math-outlier-rule",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "With Q1 = 20, Q3 = 50, the common 1.5 × IQR rule flags values above what as outliers?",
+      "choices": [
+        "95",
+        "80",
+        "65"
+      ],
+      "answer": 0,
+      "explanation": "Upper fence = Q3 + 1.5 × IQR = 50 + 45 = 95.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "outliers"
+      ],
+      "source": {
+        "title": "Wikipedia: Interquartile range",
+        "url": "https://en.wikipedia.org/wiki/Interquartile_range"
+      }
+    },
+    {
+      "id": "math-std-dev-meaning",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "What does a larger standard deviation tell you?",
+      "choices": [
+        "The values are more spread out around the mean",
+        "The mean is larger",
+        "There are more values"
+      ],
+      "answer": 0,
+      "explanation": "Standard deviation measures typical distance from the mean. It says nothing about the mean's size or the sample size.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "spread"
+      ],
+      "source": {
+        "title": "Wikipedia: Standard deviation",
+        "url": "https://en.wikipedia.org/wiki/Standard_deviation"
+      }
+    },
+    {
+      "id": "math-variance-sd",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "The variance of a dataset is 16. What is its standard deviation?",
+      "choices": [
+        "4",
+        "8",
+        "256"
+      ],
+      "answer": 0,
+      "explanation": "Standard deviation is the square root of variance: √16 = 4, in the same units as the data.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "spread"
+      ],
+      "source": {
+        "title": "Wikipedia: Variance",
+        "url": "https://en.wikipedia.org/wiki/Variance"
+      }
+    },
+    {
+      "id": "math-empirical-rule",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "In a normal distribution, about what share of values lie within one standard deviation of the mean?",
+      "choices": [
+        "68%",
+        "95%",
+        "50%"
+      ],
+      "answer": 0,
+      "explanation": "The 68-95-99.7 rule: about 68% within 1 SD, 95% within 2 SD, 99.7% within 3 SD.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "normal-distribution"
+      ],
+      "source": {
+        "title": "Wikipedia: 68–95–99.7 rule",
+        "url": "https://en.wikipedia.org/wiki/68%E2%80%9395%E2%80%9399.7_rule"
+      }
+    },
+    {
+      "id": "math-empirical-rule-2",
+      "skill": "math",
+      "type": "estimate",
+      "difficulty": 3,
+      "seconds": 20,
+      "prompt": "Heights are normal with mean 170 cm and SD 10 cm. Roughly what share are taller than 190 cm?",
+      "choices": [
+        "About 2.5%",
+        "About 5%",
+        "About 16%"
+      ],
+      "answer": 0,
+      "explanation": "190 is 2 SD above the mean. About 95% lie within 2 SD, leaving 5% in both tails, so about 2.5% above.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "normal-distribution"
+      ],
+      "source": {
+        "title": "Wikipedia: 68–95–99.7 rule",
+        "url": "https://en.wikipedia.org/wiki/68%E2%80%9395%E2%80%9399.7_rule"
+      }
+    },
+    {
+      "id": "math-z-score",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Mean 60, SD 8. What is the z-score of 76?",
+      "choices": [
+        "2",
+        "16",
+        "1.5"
+      ],
+      "answer": 0,
+      "explanation": "z = (x − mean) / SD = (76 − 60) / 8 = 2: two standard deviations above the mean.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "normal-distribution"
+      ],
+      "source": {
+        "title": "Wikipedia: Standard score",
+        "url": "https://en.wikipedia.org/wiki/Standard_score"
+      }
+    },
+    {
+      "id": "math-prob-complement",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "The chance of rain is 30%. What is the chance of no rain?",
+      "choices": [
+        "70%",
+        "30%",
+        "100%"
+      ],
+      "answer": 0,
+      "explanation": "Complement rule: P(not A) = 1 − P(A).",
+      "food": "pie",
+      "tags": [
+        "probability"
+      ],
+      "source": {
+        "title": "Wikipedia: Complementary event",
+        "url": "https://en.wikipedia.org/wiki/Complementary_event"
+      }
+    },
+    {
+      "id": "math-prob-at-least-one",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Roll a fair die 3 times. Probability of at least one six?",
+      "choices": [
+        "1 − (5/6)³ ≈ 42%",
+        "3 × 1/6 = 50%",
+        "(1/6)³ ≈ 0.5%"
+      ],
+      "answer": 0,
+      "explanation": "\"At least one\" is easiest via the complement: 1 − P(no six in all three) = 1 − (5/6)³ ≈ 0.42.",
+      "food": "pie",
+      "tags": [
+        "probability"
+      ],
+      "source": {
+        "title": "Wikipedia: Complementary event",
+        "url": "https://en.wikipedia.org/wiki/Complementary_event"
+      }
+    },
+    {
+      "id": "math-prob-or",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "One card from a 52-card deck. Probability it is a heart or a king?",
+      "choices": [
+        "16/52",
+        "17/52",
+        "13/52"
+      ],
+      "answer": 0,
+      "explanation": "P(A or B) = P(A) + P(B) − P(A and B) = 13/52 + 4/52 − 1/52 = 16/52. The king of hearts must not be counted twice.",
+      "food": "pie",
+      "tags": [
+        "probability"
+      ],
+      "source": {
+        "title": "Wikipedia: Inclusion–exclusion principle",
+        "url": "https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle"
+      }
+    },
+    {
+      "id": "math-conditional-prob",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Of 100 users, 40 are on mobile; 10 of those mobile users bought. P(bought | mobile)?",
+      "choices": [
+        "25%",
+        "10%",
+        "40%"
+      ],
+      "answer": 0,
+      "explanation": "Conditional probability restricts to the condition: 10 buyers among 40 mobile users = 25%.",
+      "food": "pie",
+      "tags": [
+        "probability",
+        "conditional"
+      ],
+      "source": {
+        "title": "Wikipedia: Conditional probability",
+        "url": "https://en.wikipedia.org/wiki/Conditional_probability"
+      }
+    },
+    {
+      "id": "math-bayes-base-rate",
+      "skill": "math",
+      "type": "estimate",
+      "difficulty": 5,
+      "seconds": 20,
+      "prompt": "A disease affects 1% of people. A test catches 90% of cases and has a 9% false-positive rate. A positive result means roughly what chance of disease?",
+      "choices": [
+        "About 9%",
+        "About 90%",
+        "About 50%"
+      ],
+      "answer": 0,
+      "explanation": "Per 1,000: 9 true positives, about 89 false ones. 9 / 98 ≈ 9%. With a rare condition, most positives are false (base-rate neglect).",
+      "food": "pie",
+      "tags": [
+        "probability",
+        "bayes"
+      ],
+      "source": {
+        "title": "Wikipedia: Base rate fallacy",
+        "url": "https://en.wikipedia.org/wiki/Base_rate_fallacy"
+      }
+    },
+    {
+      "id": "math-independence",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "A fair coin landed heads five times in a row. Chance of heads next?",
+      "choices": [
+        "50%",
+        "Less than 50%",
+        "More than 50%"
+      ],
+      "answer": 0,
+      "explanation": "Independent flips have no memory. Expecting tails to be \"due\" is the gambler's fallacy.",
+      "food": "pie",
+      "tags": [
+        "probability"
+      ],
+      "source": {
+        "title": "Wikipedia: Gambler's fallacy",
+        "url": "https://en.wikipedia.org/wiki/Gambler%27s_fallacy"
+      }
+    },
+    {
+      "id": "math-expected-value",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "A game pays €10 with probability 0.2 and €0 otherwise. Expected payout?",
+      "choices": [
+        "€2",
+        "€10",
+        "€8"
+      ],
+      "answer": 0,
+      "explanation": "Expected value = Σ value × probability = 10 × 0.2 + 0 × 0.8 = €2.",
+      "food": "pie",
+      "tags": [
+        "probability",
+        "expected-value"
+      ],
+      "source": {
+        "title": "Wikipedia: Expected value",
+        "url": "https://en.wikipedia.org/wiki/Expected_value"
+      }
+    },
+    {
+      "id": "math-standard-error",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "To halve the standard error of a sample mean, how much bigger must the sample be?",
+      "choices": [
+        "4 times",
+        "2 times",
+        "√2 times"
+      ],
+      "answer": 0,
+      "explanation": "Standard error = SD / √n. Halving it needs √n to double, so n must quadruple.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "sampling"
+      ],
+      "source": {
+        "title": "Wikipedia: Standard error",
+        "url": "https://en.wikipedia.org/wiki/Standard_error"
+      }
+    },
+    {
+      "id": "math-p-value",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "An A/B test gives p = 0.03. What does that mean?",
+      "choices": [
+        "If there were no real difference, data this extreme would turn up about 3% of the time",
+        "There is a 97% chance B is better",
+        "The effect is 3% large"
+      ],
+      "answer": 0,
+      "explanation": "A p-value assumes the null hypothesis is true and gives the chance of results at least this extreme. It is not the probability that B is better.",
+      "food": "pie",
+      "tags": [
+        "ab-testing",
+        "inference"
+      ],
+      "source": {
+        "title": "Wikipedia: p-value",
+        "url": "https://en.wikipedia.org/wiki/P-value"
+      }
+    },
+    {
+      "id": "math-peeking",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "Why is stopping an A/B test the moment it hits p < 0.05 a problem?",
+      "choices": [
+        "Checking repeatedly inflates the false-positive rate",
+        "It makes the test less powerful",
+        "p-values can't change over time"
+      ],
+      "answer": 0,
+      "explanation": "Each peek is another chance for noise to cross the line, so stopping at the first \"significant\" look gives far more than 5% false positives.",
+      "food": "pie",
+      "tags": [
+        "ab-testing",
+        "inference"
+      ],
+      "source": {
+        "title": "Wikipedia: Multiple comparisons problem",
+        "url": "https://en.wikipedia.org/wiki/Multiple_comparisons_problem"
+      }
+    },
+    {
+      "id": "math-power",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "What does a test's statistical power measure?",
+      "choices": [
+        "The chance of detecting a real effect of a given size",
+        "The chance of a false positive",
+        "How big the effect is"
+      ],
+      "answer": 0,
+      "explanation": "Power = 1 − β, the probability of rejecting the null when a real effect exists. Bigger samples and bigger effects raise it.",
+      "food": "pie",
+      "tags": [
+        "ab-testing",
+        "inference"
+      ],
+      "source": {
+        "title": "Wikipedia: Power (statistics)",
+        "url": "https://en.wikipedia.org/wiki/Power_(statistics)"
+      }
+    },
+    {
+      "id": "math-practical-significance",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "With millions of users, a 0.01% lift in sign-ups is statistically significant. Ship it?",
+      "choices": [
+        "Only if the lift is worth the cost: significant isn't the same as important",
+        "Yes, significant means important",
+        "No, big samples give wrong p-values"
+      ],
+      "answer": 0,
+      "explanation": "Huge samples make tiny effects significant. Whether to act depends on effect size and business value.",
+      "food": "pie",
+      "tags": [
+        "ab-testing",
+        "inference"
+      ],
+      "source": {
+        "title": "Wikipedia: Effect size",
+        "url": "https://en.wikipedia.org/wiki/Effect_size"
+      }
+    },
+    {
+      "id": "math-correlation-causation",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Ice cream sales and sunburns rise together. What is the most likely explanation?",
+      "choices": [
+        "A third factor, sunny weather, drives both",
+        "Ice cream causes sunburn",
+        "Sunburn makes people buy ice cream"
+      ],
+      "answer": 0,
+      "explanation": "Correlation alone doesn't show causation; a confounder (hot, sunny days) can drive both.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "correlation"
+      ],
+      "source": {
+        "title": "Wikipedia: Correlation does not imply causation",
+        "url": "https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation"
+      }
+    },
+    {
+      "id": "math-correlation-range",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Which value is impossible for a correlation coefficient r?",
+      "choices": [
+        "1.3",
+        "−0.9",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "Pearson's r always lies between −1 and 1.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "correlation"
+      ],
+      "source": {
+        "title": "Wikipedia: Pearson correlation coefficient",
+        "url": "https://en.wikipedia.org/wiki/Pearson_correlation_coefficient"
+      }
+    },
+    {
+      "id": "math-regression-slope",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "A fitted line says price = 50,000 + 3,000 × rooms. What does 3,000 mean?",
+      "choices": [
+        "Each extra room is linked to €3,000 more, on average",
+        "A house with no rooms costs €3,000",
+        "3,000 houses were used"
+      ],
+      "answer": 0,
+      "explanation": "The slope is the change in the predicted value for a one-unit increase in x. The intercept (50,000) is the prediction at x = 0.",
+      "food": "pie",
+      "tags": [
+        "regression"
+      ],
+      "source": {
+        "title": "Wikipedia: Simple linear regression",
+        "url": "https://en.wikipedia.org/wiki/Simple_linear_regression"
+      }
+    },
+    {
+      "id": "math-r-squared",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "A regression has R² = 0.64. What does it say?",
+      "choices": [
+        "64% of the variation in y is explained by the model",
+        "The correlation is 0.64",
+        "64% of predictions are exact"
+      ],
+      "answer": 0,
+      "explanation": "R² is the share of variance in y explained by the model. For simple linear regression it equals r², so here r = ±0.8.",
+      "food": "pie",
+      "tags": [
+        "regression"
+      ],
+      "source": {
+        "title": "Wikipedia: Coefficient of determination",
+        "url": "https://en.wikipedia.org/wiki/Coefficient_of_determination"
+      }
+    },
+    {
+      "id": "math-simpsons-paradox",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 5,
+      "seconds": 10,
+      "prompt": "A drug looks better in every age group but worse overall. What could cause this?",
+      "choices": [
+        "Simpson's paradox: the groups are different sizes and mix differently",
+        "A calculation error, always",
+        "Too few age groups"
+      ],
+      "answer": 0,
+      "explanation": "When a confounder changes how groups combine, a trend in every subgroup can reverse in the total. Check the group sizes.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "paradoxes"
+      ],
+      "source": {
+        "title": "Wikipedia: Simpson's paradox",
+        "url": "https://en.wikipedia.org/wiki/Simpson%27s_paradox"
+      }
+    },
+    {
+      "id": "math-sampling-bias",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "A survey about working from home is posted only on a remote-jobs site. The main risk?",
+      "choices": [
+        "Selection bias: the sample isn't representative",
+        "The sample is too large",
+        "Answers will be anonymous"
+      ],
+      "answer": 0,
+      "explanation": "Who answers depends on where you ask. A biased sample can mislead however large it is.",
+      "food": "pie",
+      "tags": [
+        "statistics",
+        "sampling"
+      ],
+      "source": {
+        "title": "Wikipedia: Selection bias",
+        "url": "https://en.wikipedia.org/wiki/Selection_bias"
+      }
+    },
+    {
+      "id": "math-mod-negative-js",
+      "skill": "math",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "In JavaScript (and Java), what is -7 % 3?",
+      "choices": [
+        "-1",
+        "2",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "The % operator keeps the sign of the dividend, so -7 % 3 is -1. For a non-negative remainder use ((a % m) + m) % m.",
+      "food": "pie",
+      "tags": [
+        "modulo",
+        "javascript"
+      ],
+      "source": {
+        "title": "Wikipedia: Modulo",
+        "url": "https://en.wikipedia.org/wiki/Modulo"
+      }
+    },
+    {
+      "id": "math-safe-integer",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "Above which value do JavaScript numbers stop representing every integer exactly?",
+      "choices": [
+        "2^53 − 1 (Number.MAX_SAFE_INTEGER)",
+        "2^31 − 1",
+        "2^64 − 1"
+      ],
+      "answer": 0,
+      "explanation": "Numbers are 64-bit floats with a 53-bit significand. Past 2^53 − 1, use BigInt or keep values small with a modulus.",
+      "food": "pie",
+      "tags": [
+        "javascript",
+        "number-limits"
+      ],
+      "source": {
+        "title": "Wikipedia: Double-precision floating-point format",
+        "url": "https://en.wikipedia.org/wiki/Double-precision_floating-point_format"
+      }
+    },
+    {
+      "id": "math-xor-single",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "Every number appears twice except one. XOR all of them together. What do you get?",
+      "choices": [
+        "The number that appears once",
+        "0",
+        "The largest number"
+      ],
+      "answer": 0,
+      "explanation": "x ^ x = 0 and x ^ 0 = x, and XOR is order-independent, so the pairs cancel and the single value is left.",
+      "food": "pie",
+      "tags": [
+        "bit-tricks"
+      ],
+      "source": {
+        "title": "Wikipedia: Exclusive or",
+        "url": "https://en.wikipedia.org/wiki/Exclusive_or"
+      }
+    },
+    {
+      "id": "math-grid-paths",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "How many shortest paths go from one corner of a 3 × 3 grid of squares to the opposite corner, moving only right or down?",
+      "choices": [
+        "20",
+        "9",
+        "6"
+      ],
+      "answer": 0,
+      "explanation": "A path is 3 rights and 3 downs in some order: choose which 3 of the 6 moves go right, C(6, 3) = 20.",
+      "food": "pie",
+      "tags": [
+        "combinatorics"
+      ],
+      "source": {
+        "title": "Wikipedia: Lattice path",
+        "url": "https://en.wikipedia.org/wiki/Lattice_path"
+      }
+    },
+    {
+      "id": "math-log-binary-search",
+      "skill": "math",
+      "type": "estimate",
+      "difficulty": 3,
+      "seconds": 20,
+      "prompt": "Binary search over 1,000,000 sorted items takes at most about how many steps?",
+      "choices": [
+        "20",
+        "1,000",
+        "100"
+      ],
+      "answer": 0,
+      "explanation": "Each step halves the range, so it takes about log₂(1,000,000) ≈ 20 steps.",
+      "food": "pie",
+      "tags": [
+        "logarithms"
+      ],
+      "source": {
+        "title": "Wikipedia: Binary search",
+        "url": "https://en.wikipedia.org/wiki/Binary_search"
+      }
+    },
+    {
+      "id": "math-pigeonhole",
+      "skill": "math",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "How many people do you need to be sure two share a birth month?",
+      "choices": [
+        "13",
+        "12",
+        "24"
+      ],
+      "answer": 0,
+      "explanation": "Pigeonhole principle: with 12 months, 13 people force at least two into the same month.",
+      "food": "pie",
+      "tags": [
+        "combinatorics"
+      ],
+      "source": {
+        "title": "Wikipedia: Pigeonhole principle",
+        "url": "https://en.wikipedia.org/wiki/Pigeonhole_principle"
+      }
+    }
+  ]
+}

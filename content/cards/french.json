@@ -12,7 +12,7 @@
       "answer": 0,
       "explanation": "le matin = the morning. The evening is le soir; the market is le marché.",
       "food": "croissant",
-      "tags": ["vocab", "time"],
+      "tags": ["cefr:a2", "vocab", "time"],
       "source": { "title": "Wiktionary: matin", "url": "https://en.wiktionary.org/wiki/matin" }
     },
     {
@@ -27,7 +27,7 @@
       "answer": 0,
       "explanation": "merci beaucoup = thank you very much. You're welcome is de rien; excuse me is excusez-moi.",
       "food": "croissant",
-      "tags": ["vocab", "politeness"],
+      "tags": ["cefr:a2", "vocab", "politeness"],
       "source": { "title": "Wiktionary: merci beaucoup", "url": "https://en.wiktionary.org/wiki/merci_beaucoup" }
     },
     {
@@ -42,7 +42,7 @@
       "answer": 0,
       "explanation": "la boulangerie = the bakery, from le boulanger, the baker. The butcher's is la boucherie.",
       "food": "croissant",
-      "tags": ["vocab", "shops"],
+      "tags": ["cefr:a2", "vocab", "shops"],
       "source": { "title": "Wiktionary: boulangerie", "url": "https://en.wiktionary.org/wiki/boulangerie" }
     },
     {
@@ -57,7 +57,7 @@
       "answer": 0,
       "explanation": "French says I have hunger: avoir faim. Same pattern for cold: j'ai froid. Tired uses être: je suis fatigué.",
       "food": "croissant",
-      "tags": ["vocab", "avoir"],
+      "tags": ["cefr:a2", "vocab", "avoir"],
       "source": { "title": "Wiktionary: avoir faim", "url": "https://en.wiktionary.org/wiki/avoir_faim" }
     },
     {
@@ -72,8 +72,8 @@
       "answer": 0,
       "explanation": "Weather uses il fait: il fait beau, il fait froid. He is handsome would be il est beau.",
       "food": "croissant",
-      "tags": ["vocab", "weather"],
-      "source": { "title": "Wiktionary: il fait beau", "url": "https://en.wiktionary.org/wiki/il_fait_beau" }
+      "tags": ["cefr:a2", "vocab", "weather"],
+      "source": { "title": "Wiktionary: faire beau", "url": "https://en.wiktionary.org/wiki/faire_beau" }
     },
     {
       "id": "french-la-librairie",
@@ -87,7 +87,7 @@
       "answer": 0,
       "explanation": "une librairie sells books. A library, where you borrow them, is une bibliothèque.",
       "food": "croissant",
-      "tags": ["vocab", "false-friends"],
+      "tags": ["cefr:b1", "vocab", "false-friends"],
       "source": { "title": "Wiktionary: librairie", "url": "https://en.wiktionary.org/wiki/librairie" }
     },
     {
@@ -102,7 +102,7 @@
       "answer": 0,
       "explanation": "actuellement = currently, right now. Actually is en fait; eventually is finalement.",
       "food": "croissant",
-      "tags": ["vocab", "false-friends"],
+      "tags": ["cefr:b1", "vocab", "false-friends"],
       "source": { "title": "Wiktionary: actuellement", "url": "https://en.wiktionary.org/wiki/actuellement" }
     },
     {
@@ -117,7 +117,7 @@
       "answer": 0,
       "explanation": "attendre = to wait for, with no extra word for “for”. To attend a class is assister à.",
       "food": "croissant",
-      "tags": ["vocab", "false-friends", "verbs"],
+      "tags": ["cefr:b1", "vocab", "false-friends", "verbs"],
       "source": { "title": "Wiktionary: attendre", "url": "https://en.wiktionary.org/wiki/attendre" }
     }
   ]

@@ -1,0 +1,584 @@
+{
+  "cards": [
+    {
+      "id": "sql-live-never-ordered",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live: list the names of customers who have never placed an order.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT c.name\nFROM customers c\n",
+        "solution": "SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL",
+        "ordered": false
+      },
+      "explanation": "An anti-join: LEFT JOIN keeps every customer, and WHERE o.id IS NULL keeps only those with no matching order. NOT EXISTS works too.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "joins",
+        "anti-join"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Table expressions (joins)",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+      }
+    },
+    {
+      "id": "sql-live-never-sold",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live: which products have never been sold? Return their names.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT name FROM products\n",
+        "solution": "SELECT p.name FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id)",
+        "ordered": false
+      },
+      "explanation": "NOT EXISTS finds rows with no match. Prefer it to NOT IN, which returns nothing if the subquery yields a NULL.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "subqueries",
+        "anti-join"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Subquery expressions (EXISTS)",
+        "url": "https://www.postgresql.org/docs/current/functions-subquery.html"
+      }
+    },
+    {
+      "id": "sql-live-dept-avg",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live: departments whose average salary is above 100000. Return department and avg_salary.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT department, AVG(salary) AS avg_salary\nFROM employees\n",
+        "solution": "SELECT department, AVG(salary) AS avg_salary FROM employees GROUP BY department HAVING AVG(salary) > 100000",
+        "ordered": false
+      },
+      "explanation": "WHERE filters rows before grouping; HAVING filters groups after aggregation, so the average condition belongs in HAVING.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "aggregation",
+        "having"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Aggregate functions tutorial",
+        "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+      }
+    },
+    {
+      "id": "sql-live-second-salary",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 120,
+      "prompt": "Live: return the second-highest distinct salary as second_highest.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT MAX(salary) AS second_highest\nFROM employees\n",
+        "solution": "SELECT MAX(salary) AS second_highest FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)",
+        "ordered": false
+      },
+      "explanation": "Take the maximum below the maximum. DENSE_RANK() = 2 also works and extends to the Nth highest.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "subqueries",
+        "ranking"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Aggregate functions",
+        "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+      }
+    },
+    {
+      "id": "sql-live-manager-names",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live: every employee's name with their manager's name (manager). The boss has no manager: keep her, with NULL.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT e.name, m.name AS manager\nFROM employees e\n",
+        "solution": "SELECT e.name, m.name AS manager FROM employees e LEFT JOIN employees m ON m.id = e.manager_id",
+        "ordered": false
+      },
+      "explanation": "A self-join: the same table twice under two aliases. LEFT JOIN keeps the employee with no manager.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "joins",
+        "self-join"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Table expressions (joins)",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+      }
+    },
+    {
+      "id": "sql-live-revenue-category",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live: revenue (quantity * unit_price) per category name for delivered orders only, highest first. Columns: category, revenue.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT cat.name AS category, SUM(oi.quantity * oi.unit_price) AS revenue\nFROM order_items oi\n",
+        "solution": "SELECT cat.name AS category, SUM(oi.quantity * oi.unit_price) AS revenue FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id JOIN categories cat ON cat.id = p.category_id WHERE o.status = 'delivered' GROUP BY cat.name ORDER BY revenue DESC",
+        "ordered": true
+      },
+      "explanation": "Join items to orders (for status) and to products and categories (for the name), filter, group, then sort by the aggregate.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "joins",
+        "aggregation"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Aggregate functions tutorial",
+        "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+      }
+    },
+    {
+      "id": "sql-live-status-pivot",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live: per customer_id, count delivered orders (delivered) and cancelled orders (cancelled) in one row each.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT customer_id\nFROM orders\nGROUP BY customer_id\n",
+        "solution": "SELECT customer_id, SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered, SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled FROM orders GROUP BY customer_id",
+        "ordered": false
+      },
+      "explanation": "Conditional aggregation pivots rows into columns: SUM(CASE WHEN ... THEN 1 ELSE 0 END). Postgres also has COUNT(*) FILTER (WHERE ...).",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "aggregation",
+        "pivot"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Aggregate expressions (FILTER)",
+        "url": "https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES"
+      }
+    },
+    {
+      "id": "sql-live-cancel-rate",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 120,
+      "prompt": "Live: the share of orders that were cancelled, as a percentage rounded to 1 decimal place (cancel_pct).",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT ROUND(100 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*), 1) AS cancel_pct\nFROM orders\n",
+        "solution": "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*), 1) AS cancel_pct FROM orders",
+        "ordered": false
+      },
+      "explanation": "Integer divided by integer truncates in SQLite and Postgres. 100.0 makes it decimal arithmetic. The starter returns 6.0 instead of 6.7.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "integer-division",
+        "sqlite-vs-postgres"
+      ],
+      "source": {
+        "title": "SQLite: Datatypes (type affinity)",
+        "url": "https://www.sqlite.org/datatype3.html"
+      }
+    },
+    {
+      "id": "sql-live-first-order-march",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live: names of customers whose first-ever order was in March 2026.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT c.name\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\n",
+        "solution": "SELECT c.name FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name HAVING MIN(o.order_date) >= '2026-03-01' AND MIN(o.order_date) < '2026-04-01'",
+        "ordered": false
+      },
+      "explanation": "Find each customer's first order with MIN, then filter the group. Dates are ISO text in SQLite, so string comparison sorts them correctly.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "aggregation",
+        "dates",
+        "sqlite-vs-postgres"
+      ],
+      "source": {
+        "title": "SQLite: Date and time functions",
+        "url": "https://www.sqlite.org/lang_datefunc.html"
+      }
+    },
+    {
+      "id": "sql-live-top3-spenders",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live: the 3 customers who spent most on delivered orders: name and spent, biggest first.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT c.name, SUM(oi.quantity * oi.unit_price) AS spent\nFROM customers c\n",
+        "solution": "SELECT c.name, SUM(oi.quantity * oi.unit_price) AS spent FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id WHERE o.status = 'delivered' GROUP BY c.id, c.name ORDER BY spent DESC LIMIT 3",
+        "ordered": true
+      },
+      "explanation": "Group, sort by the total, then LIMIT 3. LIMIT is SQLite and Postgres; SQL Server uses TOP and standard SQL has FETCH FIRST 3 ROWS ONLY.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "aggregation",
+        "top-n",
+        "sqlite-vs-postgres"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: LIMIT and OFFSET",
+        "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+      }
+    },
+    {
+      "id": "sql-live-best-product-per-category",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 300,
+      "prompt": "Live: the best-selling product (most units) in each category: category, product, units. Keep ties.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "WITH units AS (\n  SELECT p.category_id, p.name, SUM(oi.quantity) AS units\n  FROM order_items oi JOIN products p ON p.id = oi.product_id\n  GROUP BY p.id\n)\nSELECT * FROM units\n",
+        "solution": "WITH units AS (SELECT p.category_id, p.name, SUM(oi.quantity) AS units FROM order_items oi JOIN products p ON p.id = oi.product_id GROUP BY p.id), ranked AS (SELECT category_id, name, units, RANK() OVER (PARTITION BY category_id ORDER BY units DESC) AS r FROM units) SELECT cat.name AS category, ranked.name AS product, units FROM ranked JOIN categories cat ON cat.id = ranked.category_id WHERE r = 1",
+        "ordered": false
+      },
+      "explanation": "Top N per group: rank inside each partition, then filter in an outer query. RANK keeps ties; ROW_NUMBER would pick one arbitrarily.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "window-functions",
+        "top-n-per-group"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Window functions",
+        "url": "https://www.postgresql.org/docs/current/functions-window.html"
+      }
+    },
+    {
+      "id": "sql-live-monthly-running",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 300,
+      "prompt": "Live: revenue per month (YYYY-MM) for orders not cancelled or returned, plus a running total. Columns: month, revenue, running_total, by month.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT substr(o.order_date, 1, 7) AS month, SUM(oi.quantity * oi.unit_price) AS revenue\nFROM orders o JOIN order_items oi ON oi.order_id = o.id\nWHERE o.status NOT IN ('cancelled', 'returned')\nGROUP BY month\nORDER BY month\n",
+        "solution": "SELECT month, revenue, SUM(revenue) OVER (ORDER BY month) AS running_total FROM (SELECT substr(o.order_date, 1, 7) AS month, SUM(oi.quantity * oi.unit_price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.id WHERE o.status NOT IN ('cancelled', 'returned') GROUP BY month) ORDER BY month",
+        "ordered": true
+      },
+      "explanation": "A window SUM over the monthly totals, ordered by month, gives the running total. In Postgres you'd use date_trunc or to_char for the month.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "window-functions",
+        "running-total",
+        "sqlite-vs-postgres"
+      ],
+      "source": {
+        "title": "SQLite: Window functions",
+        "url": "https://www.sqlite.org/windowfunctions.html"
+      }
+    },
+    {
+      "id": "sql-live-mom-growth",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 300,
+      "prompt": "Live: for each month (YYYY-MM) count orders, and the change from the month before (change; NULL for the first). By month.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT substr(order_date, 1, 7) AS month, COUNT(*) AS orders\nFROM orders\nGROUP BY month\nORDER BY month\n",
+        "solution": "SELECT month, orders, orders - LAG(orders) OVER (ORDER BY month) AS change FROM (SELECT substr(order_date, 1, 7) AS month, COUNT(*) AS orders FROM orders GROUP BY month) ORDER BY month",
+        "ordered": true
+      },
+      "explanation": "LAG(x) reads the previous row's value in the window order. The first row has no previous one, so the difference is NULL.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "window-functions",
+        "lag"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Window functions (lag)",
+        "url": "https://www.postgresql.org/docs/current/functions-window.html"
+      }
+    },
+    {
+      "id": "sql-live-dedupe-signups",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 300,
+      "prompt": "Live: signups has duplicate emails. Keep only each email's earliest signup: id, email, created_at.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT id, email, created_at\nFROM signups\n",
+        "solution": "SELECT id, email, created_at FROM (SELECT id, email, created_at, ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_at) AS rn FROM signups) WHERE rn = 1",
+        "ordered": false
+      },
+      "explanation": "De-duplication is top-1 per group: number rows per email by time with ROW_NUMBER and keep rn = 1.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "window-functions",
+        "dedupe"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Window functions (row_number)",
+        "url": "https://www.postgresql.org/docs/current/functions-window.html"
+      }
+    },
+    {
+      "id": "sql-live-login-streaks",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 5,
+      "seconds": 420,
+      "prompt": "Live: each customer's longest run of consecutive login days: customer_id, longest.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT customer_id, login_date,\n  julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) AS grp\nFROM logins\n",
+        "solution": "WITH g AS (SELECT customer_id, julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) AS grp FROM logins), runs AS (SELECT customer_id, grp, COUNT(*) AS len FROM g GROUP BY customer_id, grp) SELECT customer_id, MAX(len) AS longest FROM runs GROUP BY customer_id",
+        "ordered": false
+      },
+      "explanation": "Gaps and islands: day number minus row number is constant within a run of consecutive days. Group by it, count, take the max.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "window-functions",
+        "gaps-and-islands"
+      ],
+      "source": {
+        "title": "SQLite: Window functions",
+        "url": "https://www.sqlite.org/windowfunctions.html"
+      }
+    },
+    {
+      "id": "sql-live-org-levels",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 5,
+      "seconds": 300,
+      "prompt": "Live: every employee with their level in the org chart (the boss is level 1): name, level.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "WITH RECURSIVE chain(id, name, level) AS (\n  SELECT id, name, 1 FROM employees WHERE manager_id IS NULL\n  -- add the recursive step here\n)\nSELECT name, level FROM chain\n",
+        "solution": "WITH RECURSIVE chain(id, name, level) AS (SELECT id, name, 1 FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.id, e.name, c.level + 1 FROM employees e JOIN chain c ON e.manager_id = c.id) SELECT name, level FROM chain",
+        "ordered": false
+      },
+      "explanation": "A recursive CTE starts from the anchor row (the boss) and repeatedly joins children to rows found so far, adding 1 to the level.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "cte",
+        "recursive"
+      ],
+      "source": {
+        "title": "SQLite: The WITH clause (recursive CTEs)",
+        "url": "https://www.sqlite.org/lang_with.html"
+      }
+    },
+    {
+      "id": "sql-live-constantinople",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 1,
+      "seconds": 90,
+      "prompt": "Live: name and start_year of every council held in Constantinople, earliest first.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT name, start_year\nFROM councils\n",
+        "solution": "SELECT c.name, c.start_year FROM councils c JOIN places p ON p.id = c.place_id WHERE p.name = 'Constantinople' ORDER BY c.start_year",
+        "ordered": true
+      },
+      "explanation": "The place lives in its own table, so join on place_id and filter by name. Four of the 21 councils met there.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "joins",
+        "history"
+      ],
+      "source": {
+        "title": "Wikipedia: Catholic ecumenical councils",
+        "url": "https://en.wikipedia.org/wiki/Catholic_ecumenical_councils"
+      }
+    },
+    {
+      "id": "sql-live-councils-per-country",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live: how many councils met in each modern country? Columns country, councils, most first, then country A to Z.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT p.country, COUNT(*) AS councils\nFROM councils c JOIN places p ON p.id = c.place_id\n",
+        "solution": "SELECT p.country, COUNT(*) AS councils FROM councils c JOIN places p ON p.id = c.place_id GROUP BY p.country ORDER BY councils DESC, p.country",
+        "ordered": true
+      },
+      "explanation": "Group by the joined column, count, and sort by the count with a tie-breaker so the order is fully defined.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "aggregation",
+        "history"
+      ],
+      "source": {
+        "title": "Wikipedia: Catholic ecumenical councils",
+        "url": "https://en.wikipedia.org/wiki/Catholic_ecumenical_councils"
+      }
+    },
+    {
+      "id": "sql-live-long-councils",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Live: councils that ran across more than one calendar year: name and years (end_year - start_year), longest first, then by name.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT name, end_year - start_year AS years\nFROM councils\n",
+        "solution": "SELECT name, end_year - start_year AS years FROM councils WHERE end_year > start_year ORDER BY years DESC, name",
+        "ordered": true
+      },
+      "explanation": "Compute the difference in the SELECT and repeat the condition in WHERE (column aliases can't be used in WHERE in standard SQL).",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "expressions",
+        "history"
+      ],
+      "source": {
+        "title": "Wikipedia: Council of Trent",
+        "url": "https://en.wikipedia.org/wiki/Council_of_Trent"
+      }
+    },
+    {
+      "id": "sql-live-texts-where",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live: each text's title, year, the council's name (council) and the modern place name (place), oldest first, then by title.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT t.title, t.year\nFROM texts t\n",
+        "solution": "SELECT t.title, t.year, c.name AS council, p.modern_name AS place FROM texts t JOIN councils c ON c.id = t.council_id JOIN places p ON p.id = c.place_id ORDER BY t.year, t.title",
+        "ordered": true
+      },
+      "explanation": "Chain two joins: texts to councils, councils to places. Sorting by year then title makes ties deterministic.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "joins",
+        "history"
+      ],
+      "source": {
+        "title": "Wikipedia: Second Vatican Council",
+        "url": "https://en.wikipedia.org/wiki/Second_Vatican_Council"
+      }
+    },
+    {
+      "id": "sql-live-translations-century",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live: number of Bible translations per century (the 1500s are century 16). Columns century, translations, by century.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT year / 100 AS century, COUNT(*) AS translations\nFROM translations\nGROUP BY century\nORDER BY century\n",
+        "solution": "SELECT (year - 1) / 100 + 1 AS century, COUNT(*) AS translations FROM translations GROUP BY century ORDER BY century",
+        "ordered": true
+      },
+      "explanation": "Centuries start at year 1: 1501-1600 is the 16th. (year - 1) / 100 + 1 uses integer division to land each year in the right one.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "integer-division",
+        "history"
+      ],
+      "source": {
+        "title": "Wikipedia: Bible translations into English",
+        "url": "https://en.wikipedia.org/wiki/Bible_translations_into_English"
+      }
+    },
+    {
+      "id": "sql-live-earliest-per-language",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Live: the earliest translation in each language: language, name, year.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT language, name, year\nFROM translations\n",
+        "solution": "SELECT language, name, year FROM (SELECT language, name, year, ROW_NUMBER() OVER (PARTITION BY language ORDER BY year) AS rn FROM translations) WHERE rn = 1",
+        "ordered": false
+      },
+      "explanation": "Selecting a bare column next to MIN works in SQLite by a quirk but fails in Postgres. A window function picks the whole row portably.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "window-functions",
+        "sqlite-vs-postgres",
+        "history"
+      ],
+      "source": {
+        "title": "SQLite: SELECT (bare columns in aggregate queries)",
+        "url": "https://www.sqlite.org/lang_select.html"
+      }
+    },
+    {
+      "id": "sql-live-council-gaps",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 300,
+      "prompt": "Live: the 3 biggest gaps between one council's start and the next: council, next_council, gap_years, biggest first.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT name AS council,\n  LEAD(name) OVER (ORDER BY start_year) AS next_council\nFROM councils\n",
+        "solution": "SELECT council, next_council, gap_years FROM (SELECT name AS council, LEAD(name) OVER (ORDER BY start_year) AS next_council, LEAD(start_year) OVER (ORDER BY start_year) - start_year AS gap_years FROM councils) WHERE next_council IS NOT NULL ORDER BY gap_years DESC LIMIT 3",
+        "ordered": true
+      },
+      "explanation": "LEAD reads the next row in start-year order. Compute the gap in an inner query, then sort and limit outside it.",
+      "food": "cracker",
+      "tags": [
+        "live",
+        "window-functions",
+        "lead",
+        "history"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Window functions (lead)",
+        "url": "https://www.postgresql.org/docs/current/functions-window.html"
+      }
+    }
+  ]
+}

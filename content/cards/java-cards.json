@@ -1,0 +1,882 @@
+{
+  "cards": [
+    {
+      "id": "java-bug-string-eq",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 1,
+      "seconds": 30,
+      "prompt": "An AI wrote this login check. It fails for input typed by users. Why?",
+      "code": {
+        "language": "java",
+        "text": "String role = readRoleFromRequest();\nif (role == \"admin\") {\n    grantAccess();\n}"
+      },
+      "choices": [
+        "== compares references; use \"admin\".equals(role)",
+        "Strings must be compared with compareTo only",
+        "role should be declared final"
+      ],
+      "answer": 0,
+      "explanation": "== checks whether two references point to the same object. Strings from input are new objects, so compare contents with equals.",
+      "food": "coffee",
+      "tags": [
+        "strings",
+        "gotchas"
+      ],
+      "source": {
+        "title": "Java API: String.equals",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#equals(java.lang.Object)"
+      }
+    },
+    {
+      "id": "java-bug-null-equals",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "This throws NullPointerException when status is missing. Smallest fix?",
+      "code": {
+        "language": "java",
+        "text": "String status = order.getStatus(); // may be null\nif (status.equals(\"DONE\")) {\n    archive(order);\n}"
+      },
+      "choices": [
+        "Write \"DONE\".equals(status)",
+        "Wrap it in try/catch",
+        "Use status == \"DONE\""
+      ],
+      "answer": 0,
+      "explanation": "Calling a method on null throws. Putting the literal first (\"DONE\".equals(status)) simply returns false for null.",
+      "food": "coffee",
+      "tags": [
+        "strings",
+        "null"
+      ],
+      "source": {
+        "title": "Java API: String.equals",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#equals(java.lang.Object)"
+      }
+    },
+    {
+      "id": "java-bug-cme",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Removing items inside this loop throws ConcurrentModificationException. Fix?",
+      "code": {
+        "language": "java",
+        "text": "List<Integer> nums = new ArrayList<>(List.of(3, -1, 4, -5));\nfor (Integer n : nums) {\n    if (n < 0) nums.remove(n);\n}"
+      },
+      "choices": [
+        "Use list.removeIf(n -> n < 0) or an Iterator's remove()",
+        "Use a for-each over a copy of nothing",
+        "Mark the list volatile"
+      ],
+      "answer": 0,
+      "explanation": "Changing an ArrayList structurally during for-each makes its fail-fast iterator throw. removeIf or Iterator.remove are safe.",
+      "food": "coffee",
+      "tags": [
+        "collections"
+      ],
+      "source": {
+        "title": "Java API: ArrayList (fail-fast iterators)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html"
+      }
+    },
+    {
+      "id": "java-bug-mid-overflow",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "This binary search breaks on arrays with over a billion elements. Which line, and why?",
+      "code": {
+        "language": "java",
+        "text": "int low = 0, high = a.length - 1;\nwhile (low <= high) {\n    int mid = (low + high) / 2;\n    if (a[mid] == key) return mid;\n    if (a[mid] < key) low = mid + 1; else high = mid - 1;\n}\nreturn -1;"
+      },
+      "choices": [
+        "mid: low + high can overflow int; use low + (high - low) / 2",
+        "while: should be low < high",
+        "return: should return mid + 1"
+      ],
+      "answer": 0,
+      "explanation": "For large indexes low + high exceeds Integer.MAX_VALUE and wraps negative. low + (high - low) / 2 stays in range.",
+      "food": "coffee",
+      "tags": [
+        "overflow",
+        "binary-search"
+      ],
+      "source": {
+        "title": "JLS 4.2.2: Integer operations (overflow)",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2.2"
+      }
+    },
+    {
+      "id": "java-bug-off-by-one",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 1,
+      "seconds": 30,
+      "prompt": "This throws ArrayIndexOutOfBoundsException. Why?",
+      "code": {
+        "language": "java",
+        "text": "int sum = 0;\nfor (int i = 0; i <= scores.length; i++) {\n    sum += scores[i];\n}"
+      },
+      "choices": [
+        "i <= scores.length runs one past the last index",
+        "sum must be a long",
+        "scores.length needs parentheses"
+      ],
+      "answer": 0,
+      "explanation": "Indexes run from 0 to length - 1, so the condition must be i < scores.length.",
+      "food": "coffee",
+      "tags": [
+        "arrays",
+        "off-by-one"
+      ],
+      "source": {
+        "title": "JLS 10.4: Array access",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.4"
+      }
+    },
+    {
+      "id": "java-bug-switch-fallthrough",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "For \"small\" this prints three lines instead of one. Why?",
+      "code": {
+        "language": "java",
+        "text": "switch (size) {\n    case \"small\":  System.out.println(\"S\");\n    case \"medium\": System.out.println(\"M\");\n    case \"large\":  System.out.println(\"L\");\n}"
+      },
+      "choices": [
+        "Missing break statements: old-style cases fall through",
+        "switch can't take Strings",
+        "default must come first"
+      ],
+      "answer": 0,
+      "explanation": "Without break, execution falls into the following cases. Add breaks or use arrow cases (case \"small\" -> ...), which don't fall through.",
+      "food": "coffee",
+      "tags": [
+        "switch"
+      ],
+      "source": {
+        "title": "Java Tutorial: The switch statement",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/switch.html"
+      }
+    },
+    {
+      "id": "java-bug-equals-hashcode",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Point overrides equals but not hashCode. What goes wrong?",
+      "code": {
+        "language": "java",
+        "text": "class Point {\n    int x, y;\n    @Override public boolean equals(Object o) {\n        return o instanceof Point p && p.x == x && p.y == y;\n    }\n}\nSet<Point> s = new HashSet<>();\ns.add(new Point(1, 2)); s.add(new Point(1, 2));"
+      },
+      "choices": [
+        "Equal points can both end up in a HashSet",
+        "equals stops working",
+        "The class won't compile"
+      ],
+      "answer": 0,
+      "explanation": "Equal objects must have equal hash codes. Without hashCode, equal points usually land in different buckets, so sets and maps treat them as distinct.",
+      "food": "coffee",
+      "tags": [
+        "equals-hashcode",
+        "collections"
+      ],
+      "source": {
+        "title": "Java API: Object.hashCode",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()"
+      }
+    },
+    {
+      "id": "java-bug-bigdecimal-double",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Money maths with BigDecimal gives 0.1000000000000000055511151231257827… Why?",
+      "code": {
+        "language": "java",
+        "text": "BigDecimal price = new BigDecimal(0.1);\nSystem.out.println(price);"
+      },
+      "choices": [
+        "new BigDecimal(0.1) captures the double's binary error; use new BigDecimal(\"0.1\")",
+        "BigDecimal can't store decimals",
+        "You must call setScale first"
+      ],
+      "answer": 0,
+      "explanation": "The double 0.1 is not exactly 0.1, and the constructor keeps every digit of it. Use the String constructor or BigDecimal.valueOf.",
+      "food": "coffee",
+      "tags": [
+        "bigdecimal",
+        "floating-point"
+      ],
+      "source": {
+        "title": "Java API: BigDecimal(double)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html#%3Cinit%3E(double)"
+      }
+    },
+    {
+      "id": "java-bug-resource-leak",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Code review: this leaks file handles when readLine throws. Best fix?",
+      "code": {
+        "language": "java",
+        "text": "BufferedReader reader = new BufferedReader(new FileReader(path));\nString first = reader.readLine();\nreader.close();\nreturn first;"
+      },
+      "choices": [
+        "try-with-resources: try (BufferedReader r = ...) { ... }",
+        "Call System.gc() afterwards",
+        "Make reader a static field"
+      ],
+      "answer": 0,
+      "explanation": "try-with-resources closes the reader automatically, even when an exception is thrown.",
+      "food": "coffee",
+      "tags": [
+        "exceptions",
+        "resources"
+      ],
+      "source": {
+        "title": "Java Tutorial: The try-with-resources statement",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html"
+      }
+    },
+    {
+      "id": "java-bug-int-percent",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "This always prints 0% unless every task is done. Why?",
+      "code": {
+        "language": "java",
+        "text": "int done = 3, total = 4;\nint pct = (done / total) * 100;\nSystem.out.println(pct + \"%\");"
+      },
+      "choices": [
+        "done / total is integer division; compute 100.0 * done / total",
+        "% needs escaping",
+        "total should be final"
+      ],
+      "answer": 0,
+      "explanation": "Dividing two ints truncates toward zero, so 3 / 4 is 0 before the multiplication. Make one operand a double first.",
+      "food": "coffee",
+      "tags": [
+        "integer-division"
+      ],
+      "source": {
+        "title": "JLS 15.17.2: Division operator /",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.2"
+      }
+    },
+    {
+      "id": "java-bug-counter-race",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Four threads each call hit() 1,000 times, but count ends below 4,000. Why?",
+      "code": {
+        "language": "java",
+        "text": "class Counter {\n    private int count = 0;\n    void hit() { count++; }\n}"
+      },
+      "choices": [
+        "count++ is read-modify-write, not atomic; use AtomicInteger or synchronized",
+        "Threads can't share fields",
+        "int is too small"
+      ],
+      "answer": 0,
+      "explanation": "Two threads can read the same value and both write value + 1. AtomicInteger.incrementAndGet or a lock makes the update atomic.",
+      "food": "coffee",
+      "tags": [
+        "concurrency"
+      ],
+      "source": {
+        "title": "Java API: AtomicInteger",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      }
+    },
+    {
+      "id": "java-bug-aslist-add",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "This throws UnsupportedOperationException. Why?",
+      "code": {
+        "language": "java",
+        "text": "List<String> names = Arrays.asList(\"Ada\", \"Ben\");\nnames.add(\"Chloé\");"
+      },
+      "choices": [
+        "Arrays.asList returns a fixed-size list",
+        "Lists of String can't grow",
+        "add needs an index"
+      ],
+      "answer": 0,
+      "explanation": "Arrays.asList wraps the array, so its size is fixed. Copy it into new ArrayList<>(Arrays.asList(...)) to add items.",
+      "food": "coffee",
+      "tags": [
+        "collections"
+      ],
+      "source": {
+        "title": "Java API: Arrays.asList",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html#asList(T...)"
+      }
+    },
+    {
+      "id": "java-bug-swallowed",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "An AI wrote this parser. What's the real problem?",
+      "code": {
+        "language": "java",
+        "text": "int parseAge(String s) {\n    try {\n        return Integer.parseInt(s);\n    } catch (Exception e) {\n        return 0;\n    }\n}"
+      },
+      "choices": [
+        "The exception is swallowed, so bad input silently becomes 0",
+        "parseInt can't throw",
+        "catch must name Throwable"
+      ],
+      "answer": 0,
+      "explanation": "Catching and ignoring the exception hides the failure. Let it propagate, or handle it deliberately and log it.",
+      "food": "coffee",
+      "tags": [
+        "exceptions"
+      ],
+      "source": {
+        "title": "Java Tutorial: Catching and handling exceptions",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/handling.html"
+      }
+    },
+    {
+      "id": "java-fill-max",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 1,
+      "seconds": 30,
+      "prompt": "Fill in the blank so max returns the larger of a and b.",
+      "code": {
+        "language": "java",
+        "text": "static int max(int a, int b) {\n    return a > b ? a : ____;\n}"
+      },
+      "accept": [
+        "b"
+      ],
+      "explanation": "The conditional operator picks a when a > b, otherwise b. Math.max(a, b) does the same.",
+      "food": "coffee",
+      "tags": [
+        "methods"
+      ],
+      "source": {
+        "title": "JLS 15.25: Conditional operator",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.25"
+      }
+    },
+    {
+      "id": "java-fill-even",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 1,
+      "seconds": 30,
+      "prompt": "Fill in the blank so isEven works for every int, negatives included.",
+      "code": {
+        "language": "java",
+        "text": "static boolean isEven(int n) {\n    return n % 2 == ____;\n}"
+      },
+      "accept": [
+        "0"
+      ],
+      "explanation": "n % 2 is 0 for even numbers. Testing == 1 for odd fails on negatives, where the remainder is -1.",
+      "food": "coffee",
+      "tags": [
+        "modulo"
+      ],
+      "source": {
+        "title": "JLS 15.17.3: Remainder operator %",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.3"
+      }
+    },
+    {
+      "id": "java-fill-array-length",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 1,
+      "seconds": 30,
+      "prompt": "Arrays and Strings measure size differently. Fill in the blank.",
+      "code": {
+        "language": "java",
+        "text": "int sum = 0;\nfor (int i = 0; i < nums.____; i++) {\n    sum += nums[i];\n}"
+      },
+      "accept": [
+        "length"
+      ],
+      "explanation": "Arrays have a length field (no parentheses); Strings have a length() method; collections have size().",
+      "food": "coffee",
+      "tags": [
+        "arrays"
+      ],
+      "source": {
+        "title": "JLS 10.7: Array members",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.7"
+      }
+    },
+    {
+      "id": "java-fill-reverse",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Fill in the method name to reverse a String.",
+      "code": {
+        "language": "java",
+        "text": "static String reversed(String s) {\n    return new StringBuilder(s).____().toString();\n}"
+      },
+      "accept": [
+        "reverse"
+      ],
+      "explanation": "StringBuilder.reverse() reverses the characters in place and returns the builder; toString() turns it back into a String.",
+      "food": "coffee",
+      "tags": [
+        "strings"
+      ],
+      "source": {
+        "title": "Java API: StringBuilder.reverse",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html#reverse()"
+      }
+    },
+    {
+      "id": "java-fill-last",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 1,
+      "seconds": 30,
+      "prompt": "Fill in the blank to get the last element of a List.",
+      "code": {
+        "language": "java",
+        "text": "String last = names.get(names.____() - 1);"
+      },
+      "accept": [
+        "size"
+      ],
+      "explanation": "Lists use size(); the last index is size() - 1.",
+      "food": "coffee",
+      "tags": [
+        "collections"
+      ],
+      "source": {
+        "title": "Java API: List.size",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#size()"
+      }
+    },
+    {
+      "id": "java-fill-parse-int",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 1,
+      "seconds": 30,
+      "prompt": "Fill in the method that turns \"42\" into the int 42.",
+      "code": {
+        "language": "java",
+        "text": "int n = Integer.____(\"42\");"
+      },
+      "accept": [
+        "parseInt"
+      ],
+      "explanation": "Integer.parseInt parses a decimal string into an int and throws NumberFormatException on bad input. Integer.valueOf returns an Integer.",
+      "food": "coffee",
+      "tags": [
+        "strings"
+      ],
+      "source": {
+        "title": "Java API: Integer.parseInt",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#parseInt(java.lang.String)"
+      }
+    },
+    {
+      "id": "java-fill-get-or-default",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Word counting: fill in the Map method that returns 0 for a word not seen yet.",
+      "code": {
+        "language": "java",
+        "text": "Map<String, Integer> counts = new HashMap<>();\nfor (String w : words) {\n    counts.put(w, counts.____(w, 0) + 1);\n}"
+      },
+      "accept": [
+        "getOrDefault"
+      ],
+      "explanation": "getOrDefault returns the value or the default when the key is missing. counts.merge(w, 1, Integer::sum) is another idiom.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "maps"
+      ],
+      "source": {
+        "title": "Java API: Map.getOrDefault",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#getOrDefault(java.lang.Object,V)"
+      }
+    },
+    {
+      "id": "java-fill-factorial-base",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Fill in the base case so factorial(0) and factorial(1) both work.",
+      "code": {
+        "language": "java",
+        "text": "static long factorial(int n) {\n    if (n <= 1) return ____;\n    return n * factorial(n - 1);\n}"
+      },
+      "accept": [
+        "1",
+        "1L"
+      ],
+      "explanation": "Recursion needs a base case that stops it: 0! = 1! = 1. Without it the calls never end and the stack overflows.",
+      "food": "coffee",
+      "tags": [
+        "recursion"
+      ],
+      "source": {
+        "title": "Java Tutorial: Defining methods",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html"
+      }
+    },
+    {
+      "id": "java-fill-contains-key",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Fill in the Map method that checks whether a key is present.",
+      "code": {
+        "language": "java",
+        "text": "if (cache.____(userId)) {\n    return cache.get(userId);\n}"
+      },
+      "accept": [
+        "containsKey"
+      ],
+      "explanation": "containsKey tests for a key. Checking get(key) != null misses keys that map to null.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "maps"
+      ],
+      "source": {
+        "title": "Java API: Map.containsKey",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#containsKey(java.lang.Object)"
+      }
+    },
+    {
+      "id": "java-fill-swap",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Fill in the blank to finish swapping a[i] and a[j].",
+      "code": {
+        "language": "java",
+        "text": "int tmp = a[i];\na[i] = a[j];\na[j] = ____;"
+      },
+      "accept": [
+        "tmp"
+      ],
+      "explanation": "A swap needs a temporary: save a[i], copy a[j] into it, then put the saved value into a[j].",
+      "food": "coffee",
+      "tags": [
+        "arrays"
+      ],
+      "source": {
+        "title": "JLS 10.4: Array access",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.4"
+      }
+    },
+    {
+      "id": "java-print-char-plus-int",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "System.out.println('a' + 1);"
+      },
+      "choices": [
+        "98",
+        "a1",
+        "b"
+      ],
+      "answer": 0,
+      "explanation": "A char is a number in arithmetic: 'a' is 97, so 'a' + 1 is the int 98. (char) ('a' + 1) would print b.",
+      "food": "coffee",
+      "tags": [
+        "types",
+        "gotchas"
+      ],
+      "source": {
+        "title": "JLS 5.6: Numeric contexts",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.6"
+      }
+    },
+    {
+      "id": "java-print-double-sum",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "System.out.println(0.1 + 0.2 == 0.3);"
+      },
+      "choices": [
+        "false",
+        "true",
+        "It doesn't compile"
+      ],
+      "answer": 0,
+      "explanation": "0.1 and 0.2 have no exact binary form, so their sum is 0.30000000000000004. Compare doubles with a tolerance, or use BigDecimal.",
+      "food": "coffee",
+      "tags": [
+        "floating-point",
+        "gotchas"
+      ],
+      "source": {
+        "title": "JLS 4.2.3: Floating-point types",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2.3"
+      }
+    },
+    {
+      "id": "java-print-null-concat",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "String s = null;\nSystem.out.println(s + \"!\");"
+      },
+      "choices": [
+        "null!",
+        "!",
+        "NullPointerException"
+      ],
+      "answer": 0,
+      "explanation": "String concatenation converts a null reference to the text \"null\". Calling a method on s would throw instead.",
+      "food": "coffee",
+      "tags": [
+        "strings",
+        "null"
+      ],
+      "source": {
+        "title": "JLS 5.1.11: String conversion",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.11"
+      }
+    },
+    {
+      "id": "java-print-list-remove-index",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "List<Integer> list = new ArrayList<>(List.of(1, 2, 3));\nlist.remove(1);\nSystem.out.println(list);"
+      },
+      "choices": [
+        "[1, 3]",
+        "[2, 3]",
+        "[1, 2, 3]"
+      ],
+      "answer": 0,
+      "explanation": "remove(int) removes by index, so index 1 (the value 2) goes. To remove the value 1, call remove(Integer.valueOf(1)).",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "gotchas"
+      ],
+      "source": {
+        "title": "Java API: List.remove(int)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#remove(int)"
+      }
+    },
+    {
+      "id": "java-print-int-overflow",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "System.out.println(Integer.MAX_VALUE + 1);"
+      },
+      "choices": [
+        "-2147483648",
+        "2147483648",
+        "An ArithmeticException"
+      ],
+      "answer": 0,
+      "explanation": "int arithmetic wraps around silently. Math.addExact throws on overflow instead; long gives more room.",
+      "food": "coffee",
+      "tags": [
+        "overflow"
+      ],
+      "source": {
+        "title": "JLS 15.18.2: Additive operators",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.18.2"
+      }
+    },
+    {
+      "id": "java-print-finally-return",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "static int f() {\n    try { return 1; }\n    finally { return 2; }\n}\n// ...\nSystem.out.println(f());"
+      },
+      "choices": [
+        "2",
+        "1",
+        "It doesn't compile"
+      ],
+      "answer": 0,
+      "explanation": "A return in finally replaces the try block's return value. That is why returning from finally is considered bad practice.",
+      "food": "coffee",
+      "tags": [
+        "exceptions",
+        "gotchas"
+      ],
+      "source": {
+        "title": "JLS 14.20.2: try-finally",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.2"
+      }
+    },
+    {
+      "id": "java-print-substring",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "System.out.println(\"hello\".substring(1, 3));"
+      },
+      "choices": [
+        "el",
+        "ell",
+        "hel"
+      ],
+      "answer": 0,
+      "explanation": "substring(begin, end) includes begin and excludes end: indexes 1 and 2, so \"el\".",
+      "food": "coffee",
+      "tags": [
+        "strings"
+      ],
+      "source": {
+        "title": "Java API: String.substring",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#substring(int,int)"
+      }
+    },
+    {
+      "id": "java-print-math-round",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "System.out.println(Math.round(-2.5));"
+      },
+      "choices": [
+        "-2",
+        "-3",
+        "-2.5"
+      ],
+      "answer": 0,
+      "explanation": "Math.round rounds half up, toward positive infinity: it is floor(x + 0.5), so -2.5 becomes -2.",
+      "food": "coffee",
+      "tags": [
+        "math",
+        "gotchas"
+      ],
+      "source": {
+        "title": "Java API: Math.round",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#round(double)"
+      }
+    },
+    {
+      "id": "java-print-short-circuit",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "String s = null;\nif (s != null && s.length() > 3) System.out.println(\"long\");\nelse System.out.println(\"short\");"
+      },
+      "choices": [
+        "short",
+        "long",
+        "NullPointerException"
+      ],
+      "answer": 0,
+      "explanation": "&& stops as soon as the left side is false, so s.length() is never called. & would evaluate both sides and throw.",
+      "food": "coffee",
+      "tags": [
+        "operators"
+      ],
+      "source": {
+        "title": "JLS 15.23: Conditional-And operator &&",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.23"
+      }
+    },
+    {
+      "id": "java-print-string-pool",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "String a = \"pip\";\nString b = \"pip\";\nSystem.out.println(a == b);"
+      },
+      "choices": [
+        "true",
+        "false",
+        "It depends on the OS"
+      ],
+      "answer": 0,
+      "explanation": "Identical string literals refer to the same interned String, so == is true here. new String(\"pip\") would make a different object.",
+      "food": "coffee",
+      "tags": [
+        "strings",
+        "gotchas"
+      ],
+      "source": {
+        "title": "JLS 3.10.5: String literals",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.5"
+      }
+    }
+  ]
+}

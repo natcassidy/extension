@@ -1,0 +1,791 @@
+{
+  "cards": [
+    {
+      "id": "aws-s3-standard-ia",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Backups are read about once a month but must come back in milliseconds. Cheapest fitting class?",
+      "choices": [
+        "S3 Standard-Infrequent Access",
+        "S3 Glacier Deep Archive",
+        "S3 Standard"
+      ],
+      "answer": 0,
+      "explanation": "Standard-IA costs less to store than Standard, keeps millisecond access, and charges a retrieval fee, which suits monthly reads.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "storage-classes",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Amazon S3 storage classes",
+        "url": "https://aws.amazon.com/s3/storage-classes/"
+      }
+    },
+    {
+      "id": "aws-s3-one-zone-ia",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Re-creatable thumbnails are rarely read; losing them in an AZ outage is acceptable. Cheapest millisecond-access class?",
+      "choices": [
+        "S3 One Zone-Infrequent Access",
+        "S3 Standard-IA",
+        "S3 Intelligent-Tiering"
+      ],
+      "answer": 0,
+      "explanation": "One Zone-IA stores data in a single AZ for about 20% less than Standard-IA. Fine for data you can recreate.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "storage-classes"
+      ],
+      "source": {
+        "title": "Amazon S3 storage classes",
+        "url": "https://aws.amazon.com/s3/storage-classes/"
+      }
+    },
+    {
+      "id": "aws-s3-intelligent-tiering",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Access patterns are unknown and change over time. Which class moves objects between tiers automatically?",
+      "choices": [
+        "S3 Intelligent-Tiering",
+        "S3 Standard-IA",
+        "S3 Glacier Flexible Retrieval"
+      ],
+      "answer": 0,
+      "explanation": "Intelligent-Tiering monitors access and moves objects between tiers for a small monitoring fee, with no retrieval fees.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "storage-classes"
+      ],
+      "source": {
+        "title": "Amazon S3 storage classes",
+        "url": "https://aws.amazon.com/s3/storage-classes/"
+      }
+    },
+    {
+      "id": "aws-s3-glacier-instant",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Medical images are accessed once a quarter but need millisecond retrieval when they are. Cheapest fit?",
+      "choices": [
+        "S3 Glacier Instant Retrieval",
+        "S3 Glacier Flexible Retrieval",
+        "S3 Glacier Deep Archive"
+      ],
+      "answer": 0,
+      "explanation": "Glacier Instant Retrieval is for long-lived data accessed about once a quarter with millisecond retrieval. Flexible and Deep Archive take minutes to hours.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "storage-classes",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Amazon S3 storage classes",
+        "url": "https://aws.amazon.com/s3/storage-classes/"
+      }
+    },
+    {
+      "id": "aws-s3-ia-minimum",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "Temporary files live for 3 days. Why is Standard-IA a poor choice for them?",
+      "choices": [
+        "It bills a minimum storage duration of 30 days",
+        "It can't store small files",
+        "It is slower to write"
+      ],
+      "answer": 0,
+      "explanation": "Standard-IA and One Zone-IA have a 30-day minimum storage charge (Glacier classes have longer minimums), so short-lived objects cost more there.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "storage-classes"
+      ],
+      "source": {
+        "title": "Amazon S3 storage classes",
+        "url": "https://aws.amazon.com/s3/storage-classes/"
+      }
+    },
+    {
+      "id": "aws-s3-requester-pays",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "You share a large public research dataset and want downloaders, not you, to pay for transfer.",
+      "choices": [
+        "Enable Requester Pays on the bucket",
+        "Use S3 Transfer Acceleration",
+        "Move the data to Glacier"
+      ],
+      "answer": 0,
+      "explanation": "With Requester Pays, the requester pays for requests and data transfer, while the bucket owner pays for storage.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "cost"
+      ],
+      "source": {
+        "title": "S3 User Guide: Using Requester Pays buckets",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html"
+      }
+    },
+    {
+      "id": "aws-s3-lifecycle-expire",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Log files should be deleted automatically 90 days after they are written.",
+      "choices": [
+        "A lifecycle expiration rule",
+        "A Lambda function run daily",
+        "S3 Object Lock"
+      ],
+      "answer": 0,
+      "explanation": "Lifecycle rules can expire (delete) objects after a set number of days, with no code to run.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "lifecycle"
+      ],
+      "source": {
+        "title": "S3 User Guide: Managing the lifecycle of objects",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+      }
+    },
+    {
+      "id": "aws-s3-noncurrent-versions",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "Versioning is on and storage costs keep climbing though the live data is small. What helps?",
+      "choices": [
+        "A lifecycle rule to expire noncurrent versions",
+        "Turning off versioning deletes old versions",
+        "S3 Select"
+      ],
+      "answer": 0,
+      "explanation": "Old versions stay billable. A NoncurrentVersionExpiration lifecycle rule removes them after a chosen number of days. Suspending versioning keeps existing versions.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "lifecycle",
+        "versioning"
+      ],
+      "source": {
+        "title": "S3 User Guide: Managing the lifecycle of objects",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+      }
+    },
+    {
+      "id": "aws-ebs-gp2-to-gp3",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Why migrate EBS volumes from gp2 to gp3?",
+      "choices": [
+        "gp3 is cheaper per GB and lets you set IOPS and throughput separately from size",
+        "gp3 is HDD and therefore cheaper",
+        "gp2 volumes can't be snapshotted"
+      ],
+      "answer": 0,
+      "explanation": "gp3 costs less per GB than gp2 and includes baseline IOPS and throughput, with more available independent of volume size.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "ebs",
+        "cost"
+      ],
+      "source": {
+        "title": "Amazon EBS User Guide: General Purpose SSD volumes",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+      }
+    },
+    {
+      "id": "aws-savings-plans-compute",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 3,
+      "seconds": 15,
+      "prompt": "Commit to a steady spend for 1 year, keeping freedom to switch between EC2 families, Regions, Fargate and Lambda.",
+      "choices": [
+        "Compute Savings Plans",
+        "EC2 Instance Savings Plans",
+        "Standard Reserved Instances"
+      ],
+      "answer": 0,
+      "explanation": "Compute Savings Plans apply across instance families, sizes, Regions, OS, Fargate and Lambda. EC2 Instance Savings Plans lock you to a family in a Region.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "savings-plans",
+        "pricing",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Savings Plans User Guide: What are Savings Plans?",
+        "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
+      }
+    },
+    {
+      "id": "aws-reserved-instances-steady",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "A database server runs 24/7 at the same size for the next three years. Cheapest purchasing option?",
+      "choices": [
+        "A 3-year Reserved Instance or Savings Plan",
+        "On-Demand",
+        "Spot Instances"
+      ],
+      "answer": 0,
+      "explanation": "Steady, predictable usage gets the biggest discounts from 1- or 3-year commitments. Spot can be interrupted, so it doesn't suit a database.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "pricing",
+        "rds"
+      ],
+      "source": {
+        "title": "EC2 User Guide: Reserved Instances",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html"
+      }
+    },
+    {
+      "id": "aws-spot-interruption",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "What can happen to a Spot Instance at any time?",
+      "choices": [
+        "AWS can reclaim it with a two-minute warning",
+        "Its price rises above On-Demand",
+        "It moves to another Region"
+      ],
+      "answer": 0,
+      "explanation": "Spot Instances use spare capacity at a steep discount and can be interrupted with a two-minute notice when AWS needs the capacity back.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "ec2",
+        "spot",
+        "pricing"
+      ],
+      "source": {
+        "title": "EC2 User Guide: Spot Instance interruptions",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html"
+      }
+    },
+    {
+      "id": "aws-dedicated-host-licensing",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "Software licensed per physical core or socket must move to EC2 (bring your own license).",
+      "choices": [
+        "Dedicated Hosts",
+        "Dedicated Instances",
+        "Spot Instances"
+      ],
+      "answer": 0,
+      "explanation": "Dedicated Hosts give visibility of sockets and physical cores for per-core or per-socket licences. Dedicated Instances don't expose the host.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "ec2",
+        "pricing",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "EC2 User Guide: Amazon EC2 Dedicated Hosts",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html"
+      }
+    },
+    {
+      "id": "aws-compute-optimizer",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Find over-provisioned EC2 instances and get right-sizing recommendations from real usage.",
+      "choices": [
+        "AWS Compute Optimizer",
+        "AWS Budgets",
+        "AWS CloudTrail"
+      ],
+      "answer": 0,
+      "explanation": "Compute Optimizer analyses utilisation metrics and recommends better-sized EC2 instances, Auto Scaling groups, EBS volumes and Lambda functions.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "compute-optimizer",
+        "right-sizing"
+      ],
+      "source": {
+        "title": "Compute Optimizer User Guide: What is AWS Compute Optimizer?",
+        "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
+      }
+    },
+    {
+      "id": "aws-ec2-hibernate",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "A dev instance takes 10 minutes to warm its in-memory caches after a stop. What keeps RAM contents across stops?",
+      "choices": [
+        "Hibernation",
+        "A bigger instance",
+        "An Elastic IP"
+      ],
+      "answer": 0,
+      "explanation": "Hibernation saves RAM to the encrypted EBS root volume and restores it on start, so apps resume where they left off. You don't pay for instance hours while hibernated.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "ec2",
+        "cost"
+      ],
+      "source": {
+        "title": "EC2 User Guide: Hibernate your Amazon EC2 instance",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html"
+      }
+    },
+    {
+      "id": "aws-lambda-vs-ec2-cost",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "A small job runs for 2 seconds a few hundred times a day. Most cost-effective compute?",
+      "choices": [
+        "AWS Lambda",
+        "An EC2 instance running all day",
+        "A Dedicated Host"
+      ],
+      "answer": 0,
+      "explanation": "Lambda bills per request and per millisecond of compute, so short, infrequent jobs cost very little compared with an always-on instance.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "lambda",
+        "cost"
+      ],
+      "source": {
+        "title": "AWS Lambda pricing",
+        "url": "https://aws.amazon.com/lambda/pricing/"
+      }
+    },
+    {
+      "id": "aws-fargate-spot",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "Fault-tolerant container tasks on ECS could run cheaper. Which capacity option?",
+      "choices": [
+        "Fargate Spot",
+        "Fargate with a larger task size",
+        "EC2 Dedicated Instances"
+      ],
+      "answer": 0,
+      "explanation": "Fargate Spot runs interruption-tolerant ECS tasks on spare capacity at a discount from Fargate prices.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "fargate",
+        "spot",
+        "cost"
+      ],
+      "source": {
+        "title": "Amazon ECS Developer Guide: Fargate capacity providers",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-capacity-providers.html"
+      }
+    },
+    {
+      "id": "aws-nat-per-az",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "In a test VPC cost matters more than AZ resilience. What NAT design is cheapest?",
+      "choices": [
+        "One shared NAT gateway",
+        "One NAT gateway in every AZ",
+        "A NAT gateway per subnet"
+      ],
+      "answer": 0,
+      "explanation": "Each NAT gateway has an hourly charge. One shared gateway is cheapest but is a single-AZ dependency; production usually wants one per AZ.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "nat-gateway",
+        "cost",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "VPC User Guide: NAT gateways",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+      }
+    },
+    {
+      "id": "aws-endpoint-saves-nat",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Private instances pull terabytes from S3 each month through a NAT gateway, and the bill is high. Fix?",
+      "choices": [
+        "A gateway VPC endpoint for S3",
+        "A bigger NAT gateway",
+        "Move the instances to a public subnet"
+      ],
+      "answer": 0,
+      "explanation": "NAT gateways charge per GB processed. A gateway endpoint for S3 carries that traffic with no data processing charge.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "vpc",
+        "endpoints",
+        "cost"
+      ],
+      "source": {
+        "title": "AWS PrivateLink Guide: Gateway endpoints",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+      }
+    },
+    {
+      "id": "aws-data-transfer-in",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "seconds": 10,
+      "prompt": "Which data transfer is generally free?",
+      "choices": [
+        "Data in from the internet to AWS",
+        "Data out from EC2 to the internet",
+        "Data between Regions"
+      ],
+      "answer": 0,
+      "explanation": "Inbound data transfer from the internet is free. Data out to the internet and between Regions is charged per GB.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "data-transfer",
+        "cost"
+      ],
+      "source": {
+        "title": "Amazon EC2 On-Demand Pricing: Data transfer",
+        "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
+      }
+    },
+    {
+      "id": "aws-cross-az-cost",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 4,
+      "seconds": 10,
+      "prompt": "Two chatty services talk constantly across Availability Zones. What does that add?",
+      "choices": [
+        "Data transfer charges in each direction between AZs",
+        "Nothing; traffic inside a Region is free",
+        "A per-connection fee"
+      ],
+      "answer": 0,
+      "explanation": "Data moving between AZs in a Region is billed per GB in each direction, so very chatty cross-AZ traffic adds up.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "data-transfer",
+        "cost"
+      ],
+      "source": {
+        "title": "Amazon EC2 On-Demand Pricing: Data transfer",
+        "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
+      }
+    },
+    {
+      "id": "aws-cloudfront-egress",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "A popular site serves the same images millions of times from EC2. How do you cut data-transfer cost?",
+      "choices": [
+        "Serve them through CloudFront",
+        "Add more EC2 instances",
+        "Use bigger EBS volumes"
+      ],
+      "answer": 0,
+      "explanation": "CloudFront caches content at the edge, so the origin serves far less traffic, and data transfer from origins to CloudFront is free.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "cloudfront",
+        "cost"
+      ],
+      "source": {
+        "title": "Amazon CloudFront pricing",
+        "url": "https://aws.amazon.com/cloudfront/pricing/"
+      }
+    },
+    {
+      "id": "aws-budgets-alert",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Email the team when forecast monthly spend will exceed $500.",
+      "choices": [
+        "AWS Budgets",
+        "AWS Cost Explorer",
+        "AWS Cost and Usage Report"
+      ],
+      "answer": 0,
+      "explanation": "Budgets sends alerts on actual or forecast cost and usage thresholds. Cost Explorer is for exploring spend; the CUR is the detailed raw data.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "budgets",
+        "cost-tools",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "AWS Budgets: Managing your costs with AWS Budgets",
+        "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+      }
+    },
+    {
+      "id": "aws-cost-explorer",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Chart the last six months of spend by service and spot the trend.",
+      "choices": [
+        "AWS Cost Explorer",
+        "AWS Budgets",
+        "AWS Config"
+      ],
+      "answer": 0,
+      "explanation": "Cost Explorer visualises cost and usage over time with filters and grouping, and offers forecasts and RI or Savings Plans recommendations.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "cost-explorer",
+        "cost-tools",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Cost Explorer: Analyzing your costs with AWS Cost Explorer",
+        "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html"
+      }
+    },
+    {
+      "id": "aws-cost-allocation-tags",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Finance wants costs split by team. Each resource has a \"team\" tag. What must you also do?",
+      "choices": [
+        "Activate \"team\" as a cost allocation tag",
+        "Create a separate VPC per team",
+        "Turn on CloudTrail"
+      ],
+      "answer": 0,
+      "explanation": "User-defined tags only appear in billing reports once activated as cost allocation tags in the Billing console.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "tags",
+        "cost-tools"
+      ],
+      "source": {
+        "title": "Billing User Guide: Using cost allocation tags",
+        "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html"
+      }
+    },
+    {
+      "id": "aws-consolidated-billing",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "What does consolidated billing in AWS Organizations give you, besides one bill?",
+      "choices": [
+        "Usage pooled across accounts for volume discounts and shared RIs or Savings Plans",
+        "Free data transfer between accounts",
+        "A cheaper Support plan automatically"
+      ],
+      "answer": 0,
+      "explanation": "Consolidated billing combines usage from all accounts, so tiered pricing and Reserved Instance or Savings Plans discounts can apply across them.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "organizations",
+        "billing"
+      ],
+      "source": {
+        "title": "Billing User Guide: Consolidated billing for AWS Organizations",
+        "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html"
+      }
+    },
+    {
+      "id": "aws-dms-sct",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Migrate an Oracle database to Aurora PostgreSQL to cut licence costs. Which pair of tools?",
+      "choices": [
+        "AWS SCT for the schema, AWS DMS for the data",
+        "AWS DataSync and S3",
+        "AWS Snowball and Glue"
+      ],
+      "answer": 0,
+      "explanation": "For heterogeneous migrations the Schema Conversion Tool converts schema and code, and DMS migrates and replicates the data.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "dms",
+        "migration"
+      ],
+      "source": {
+        "title": "AWS DMS User Guide: What is AWS Database Migration Service?",
+        "url": "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html"
+      }
+    },
+    {
+      "id": "aws-tape-gateway",
+      "skill": "aws",
+      "type": "lookalike",
+      "difficulty": 4,
+      "seconds": 15,
+      "prompt": "Replace physical backup tapes while keeping the existing backup software unchanged.",
+      "choices": [
+        "Tape Gateway (Storage Gateway)",
+        "S3 File Gateway",
+        "AWS Backup only"
+      ],
+      "answer": 0,
+      "explanation": "Tape Gateway presents a virtual tape library to backup software and stores virtual tapes in S3 and Glacier classes.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "storage-gateway",
+        "backup",
+        "lookalikes"
+      ],
+      "source": {
+        "title": "Storage Gateway User Guide: What is Tape Gateway?",
+        "url": "https://docs.aws.amazon.com/storagegateway/latest/tgw/WhatIsStorageGateway.html"
+      }
+    },
+    {
+      "id": "aws-dynamodb-provisioned-cost",
+      "skill": "aws",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "A DynamoDB table has steady, predictable traffic all day. Which capacity mode is usually cheaper?",
+      "choices": [
+        "Provisioned capacity with auto scaling",
+        "On-demand capacity",
+        "Global tables"
+      ],
+      "answer": 0,
+      "explanation": "Provisioned capacity priced per hour is typically cheaper than on-demand for steady, predictable workloads; auto scaling handles gentle changes.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "dynamodb",
+        "cost"
+      ],
+      "source": {
+        "title": "DynamoDB Developer Guide: Read/write capacity mode",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html"
+      }
+    },
+    {
+      "id": "aws-graviton",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "What do AWS Graviton (Arm-based) instances typically offer?",
+      "choices": [
+        "Better price performance than comparable x86 instances",
+        "Windows-only workloads",
+        "Free data transfer"
+      ],
+      "answer": 0,
+      "explanation": "AWS says Graviton-based instances give better price performance for many workloads, if the software runs on Arm.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "ec2",
+        "cost"
+      ],
+      "source": {
+        "title": "AWS Graviton Processor",
+        "url": "https://aws.amazon.com/ec2/graviton/"
+      }
+    },
+    {
+      "id": "aws-rds-stop-dev",
+      "skill": "aws",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 10,
+      "prompt": "A dev RDS instance is only used in office hours. What cuts its cost?",
+      "choices": [
+        "Stop it out of hours (it restarts by itself after 7 days)",
+        "Add a read replica",
+        "Switch on Multi-AZ"
+      ],
+      "answer": 0,
+      "explanation": "A stopped RDS instance isn't billed for instance hours, only storage. RDS starts it again automatically after seven days.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "rds",
+        "cost"
+      ],
+      "source": {
+        "title": "RDS User Guide: Stopping an Amazon RDS DB instance temporarily",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
+      }
+    }
+  ]
+}

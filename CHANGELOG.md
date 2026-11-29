@@ -1,5 +1,86 @@
 # Changelog
 
+## 0.3.0: Stage 3, learning tracks and code challenges (Nov 29, 2026)
+
+What's new when you open a tab:
+
+- **372 cards** (from 48): AWS 170, maths 57, SQL 52, French 51, Java 42.
+  Every card cites a source, and every source link was checked.
+- **AWS exam bank.** 170 cards across the four SAA-C03 exam domains, weighted
+  like the exam (secure 30%, resilient 26%, high-performing 24%,
+  cost-optimised 20%). Three kinds: scenarios ("a company needs…"),
+  lookalikes (two services that solve nearby problems) and quick concept
+  cards. Each one links the AWS documentation page it is based on.
+- **Live SQL.** Write real queries against two small datasets: a shop
+  (customers, orders, logins, employees…) for interview patterns, and a
+  religious-history set (the 21 councils, where they met, the documents they
+  produced, Bible translations). Run & Check compares your result with the
+  expected one and tells you what differs ("Expected 1 row, got 12", "the
+  right rows, in the wrong order"), showing both tables. 23 challenges:
+  joins, anti-joins, HAVING, pivots, top-N per group, running totals, LAG,
+  de-duplication, gaps and islands, recursive CTEs. Cards point out where
+  SQLite differs from PostgreSQL.
+- **Live code (JavaScript).** 12 LeetCode-style maths functions (GCD, primes
+  and a sieve, fast modular power, n choose k, bit tricks, percentiles) with
+  visible test cases: each shows the call, the expected value and what your
+  code returned. Code runs offline in a sandbox and is stopped after 2
+  seconds, so an endless loop can't freeze anything.
+- **Java by hand.** Spot the bug in AI-written code, fill in the missing
+  piece of a method (typed), and "what does this print?" gotchas.
+- **Maths for data.** A refresher from means and medians through
+  percentiles, the normal curve, probability and Bayes, to A/B testing,
+  p-values, correlation and regression.
+- **French reactivation.** Your first French cards double as a quiet
+  placement (A2, B1, B2), then Pip aims at the lowest level that isn't solid
+  yet. New card kinds: typed conjugation (a missing accent still counts, with
+  a note), listening (the words stay hidden until you answer) and tiny
+  dialogues.
+- **Research quests.** The new RESEARCH screen is where you add the video
+  you're working on and your research questions. After a right answer Pip
+  sometimes offers a quest: find a source, answer a question from it, or log
+  a quote. Everything lands in a research inbox, with a progress bar per
+  video. Quests feed Pip ink drops, so the Inky and Monocle traits can now be
+  earned. Pip never adds facts of its own.
+- **Spaced repetition.** Pip now remembers every card in Leitner boxes: a
+  right answer moves it up (due again in 1, 3, 7, 14, 30, then 60 days), a
+  miss brings it back next session. Due and missed cards come first, then
+  new ones, and topics you've been missing get a boost. The warm-up ramp and
+  the priority dial still decide difficulty and skill.
+- **Card sizes.** 10-second cards any time; 1-minute cards right after a
+  win; 3-to-10-minute challenges are offered after a win ("TRY IT" or "NOT
+  NOW, A QUICK ONE"), never forced, never first.
+- **Exam focus.** The new EXAM screen shows readiness and recent accuracy
+  per AWS exam domain, your weak spots, what's due for review, and your
+  French level. "Drill weak spots" lines those cards up next. No exam date,
+  no countdown.
+
+Behind the scenes:
+
+- The SQL engine (SQLite 3.54 via sql.js, about 340 kB compressed) loads only
+  when a live SQL card is offered, in a worker with a 4-second limit per
+  query. The extension's security policy now allows WebAssembly and nothing
+  else; JavaScript challenges run in a separate sandboxed page with no
+  network access.
+- Research notes for this stage: `docs/research/stage-3.md` (the exam guide,
+  SQL interview patterns, LeetCode maths, French reactivation, spaced
+  repetition, runner design).
+- New checks: every live SQL card's solution runs against its dataset, every
+  live code card's solution passes its tests and its starter doesn't,
+  `npm run check-links` fetches every source link, and the end-to-end test
+  now runs a live SQL card, a live code card (including an endless loop) and
+  a typed card in real Chromium.
+- Open `newtab.html#card=<card-id>` to preview any card.
+
+Known limits:
+
+- The cards were checked by the validator, the link checker, the runner
+  tests and a re-read, not yet by a person. Spot-check any card that looks
+  off; the source link is under every answer.
+- Java code isn't executed yet (that's a Stage 5 stretch goal); the typed
+  Java cards check the missing piece against accepted answers.
+- The exam's multiple-response questions ("choose two") wait for the Stage 4
+  weekly boss.
+
 ## 0.2.0: Stage 2, Pip comes alive (Nov 29, 2026)
 
 What's new when you open a tab:

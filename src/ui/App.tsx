@@ -1,20 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import type { Card, Stage } from '../content/schema.ts';
-import { STAGES } from '../content/constants.ts';
-import { cards, lines, rules, traitById, traits } from '../content/data.ts';
+import { KIND_OF_TYPE, STAGES } from '../content/constants.ts';
+import { cardById, cards, lines, rules, traitById, traits } from '../content/data.ts';
 import type { PipEvent, PipEventInput } from '../engine/events.ts';
+import { questCards, researchState } from '../engine/research.ts';
+import { cardSize, scheduleContext } from '../engine/schedule.ts';
 import { pickLine, situationFor, type Moment, type Spoken } from '../engine/lines.ts';
 import { chooseShown, computePip, pendingReveals, stageIndex, traitLook, type PipState, type Reveal } from '../engine/pip.ts';
 import { pickNextCard } from '../engine/picker.ts';
 import { shuffled, type Rng } from '../engine/rng.ts';
-import { computeStats, sessionState, xpForEvent } from '../engine/stats.ts';
+import { computeStats, sessionState as baseSessionState, xpForEvent } from '../engine/stats.ts';
 import type { BirdStage } from '../sprites/bird.ts';
 import type { ShownTrait } from '../sprites/compose.ts';
 import { appendEvent } from '../storage/eventLog.ts';
 import { saveSettings, type Settings } from '../storage/settings.ts';
 import { BottomRow } from './BottomRow.tsx';
-import { CardPanel, type Answer } from './CardPanel.tsx';
+import { CardPanel, type Answer, type Outcome } from './CardPanel.tsx';
+import type { ExamPanelProps } from './ExamPanel.tsx';
+import { OfferPanel } from './OfferPanel.tsx';
+import type { QuestLog } from './QuestForm.tsx';
+import type { ResearchProps } from './Research.tsx';
 import { pixelBurst, sounds } from './fx.ts';
 import { Header } from './Header.tsx';
 import type { JournalProps } from './Journal.tsx';
@@ -32,9 +38,15 @@ interface Shown {
   card: Card;
   order: number[];
   shownAt: number;
+  /** Long cards start as an offer; this is true once the user takes it (or for any other card). */
+  accepted: boolean;
 }
 
 const config = { rules, traits };
+
+/** Long cards and research quests reset the "since last long card" count. */
+const isLong = (id: string) => id.startsWith('research-') || (cardById.has(id) && cardSize(cardById.get(id)!, rules) === 'long');
+const sessionState = (events: readonly PipEvent[], now: number) => baseSessionState(events, now, rules, isLong);
 const JINGLE_NOTES = { common: 3, uncommon: 4, rare: 5, epic: 6, legendary: 6 } as const;
 
 /** The stage the user has seen: the highest one whose reveal has been shown. */
@@ -70,34 +82,73 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
   const [growth, setGrowth] = useState<Growth | null>(null);
   const [revealLine, setRevealLine] = useState<Spoken | null>(null);
   const [Journal, setJournal] = useState<ComponentType<JournalProps> | null>(null);
-  const [journalOpen, setJournalOpen] = useState(false);
+  const [Exam, setExam] = useState<ComponentType<ExamPanelProps> | null>(null);
+  const [Research, setResearch] = useState<ComponentType<ResearchProps> | null>(null);
+  const [dialog, setDialog] = useState<'journal' | 'exam' | 'research' | null>(null);
   const recentLines = useRef<string[]>([]);
   const keyCounter = useRef(0);
   const nextKey = () => ++keyCounter.current;
 
+  const [drill, setDrill] = useState<string[]>([]);
+
   const deal = useCallback(
-    (log: readonly PipEvent[], exclude?: ReadonlySet<string>): Shown | null => {
+    (log: readonly PipEvent[], exclude?: ReadonlySet<string>, queue: readonly string[] = drill): Shown | null => {
       const t = now();
+      const make = (card: Card, accepted: boolean): Shown => ({
+        card,
+        order: card.choices ? shuffled(card.choices.map((_, i) => i), rng) : [],
+        shownAt: t,
+        accepted,
+      });
+      // A weak-spot drill from the Exam focus panel comes first.
+      const queued = queue.map((id) => cardById.get(id)).find((c) => c && !exclude?.has(c.id));
+      if (queued) {
+        const rest = queue.filter((id) => id !== queued.id);
+        if (rest.length > 0 || drill.length > 0) setDrill(rest);
+        return make(queued, true);
+      }
+      const deck = [...cards, ...questCards(researchState(log, rules), rules)];
       const card = pickNextCard({
-        cards,
-        session: sessionState(log, t, rules),
+        cards: deck,
+        session: sessionState(log, t),
         priority: settings.priority,
         rules,
         rng,
         exclude,
+        schedule: scheduleContext(log, cards, t, rules),
       });
       if (!card) return null;
-      return { card, order: shuffled(card.choices.map((_, i) => i), rng), shownAt: t };
+      return make(card, cardSize(card, rules) !== 'long');
     },
-    [settings.priority, rng, now],
+    [settings.priority, rng, now, drill],
   );
 
   // The first card is dealt synchronously, so it is face up on first paint.
-  const [shown, setShown] = useState<Shown | null>(() => deal(initialEvents));
+  // newtab.html#card=<id> opens with that card: handy for previewing a card and for the e2e test.
+  const hashCard = () => {
+    const id = typeof location !== 'undefined' ? /^#card=([a-z0-9-]+)$/.exec(location.hash)?.[1] : undefined;
+    return id && cardById.has(id) ? id : null;
+  };
+  const [shown, setShown] = useState<Shown | null>(() => {
+    const id = hashCard();
+    return id ? deal(initialEvents, undefined, [id]) : deal(initialEvents);
+  });
+  const hashDeal = useRef(() => {});
+  hashDeal.current = () => {
+    const id = hashCard();
+    if (!id || revealing) return;
+    setAnswer(null);
+    setShown(deal(events, undefined, [id]));
+  };
+  useEffect(() => {
+    const on = () => hashDeal.current();
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  }, []);
 
   const t = now();
   const stats = useMemo(() => computeStats(events, t, rules), [events, t]);
-  const session = useMemo(() => sessionState(events, t, rules), [events, t]);
+  const session = useMemo(() => sessionState(events, t), [events, t]);
   const pip = useMemo(() => computePip(events, t, config), [events, t]);
   const stage = revealing?.kind === 'stage' ? revealing.stage : revealedStage(pip, events);
   const pending = useMemo(() => pendingReveals(pip, events), [pip, events]);
@@ -128,25 +179,15 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
     [events, now],
   );
 
-  const choose = useCallback(
-    (choice: number, from: HTMLElement | null) => {
-      if (!shown || answer) return;
+  /** Feedback first (same frame), saving second. Shared by every kind of card. */
+  const finish = useCallback(
+    (input: PipEventInput, correct: boolean, from: HTMLElement | null, extra: Partial<Answer> = {}) => {
+      if (!shown) return;
       const { card } = shown;
-      const correct = choice === card.answer;
       const at = now();
-      const input: PipEventInput = {
-        type: 'card_answered',
-        cardId: card.id,
-        skill: card.skill,
-        difficulty: card.difficulty,
-        correct,
-        choice,
-        ms: Math.max(0, at - shown.shownAt),
-      };
-      const xp = xpForEvent({ ...input, v: 1, ts: 0 }, rules);
+      const xp = xpForEvent({ ...input, v: 1, ts: 0 } as PipEvent, rules);
       const wasAsleep = pip.mood === 'asleep' && stage !== 'egg';
-      // Feedback first (same frame), saving second.
-      setAnswer({ choice, correct, xp });
+      setAnswer({ choice: -1, correct, xp, ...extra });
       setWobbleKey((k) => k + 1);
       const r = from?.getBoundingClientRect();
       const point = { x: r ? r.left + r.width / 2 : innerWidth / 2, y: r ? r.top + r.height / 2 : innerHeight / 2 };
@@ -161,8 +202,61 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
       const after = computePip(log, at, config);
       setSpeech(say(moment, after, revealedStage(after, log), at));
     },
-    [shown, answer, settings.sound, record, now, pip.mood, stage, say],
+    [shown, settings.sound, record, now, pip.mood, stage, say],
   );
+
+  const answeredInput = (card: Card, correct: boolean, choice: number, extra: { attempts?: number; revealed?: boolean } = {}): PipEventInput => ({
+    type: 'card_answered',
+    cardId: card.id,
+    skill: card.skill,
+    difficulty: card.difficulty,
+    correct,
+    choice,
+    ms: Math.max(0, now() - (shown?.shownAt ?? now())),
+    ...(extra.attempts !== undefined ? { attempts: extra.attempts } : {}),
+    ...(extra.revealed ? { revealed: true } : {}),
+  });
+
+  const choose = useCallback(
+    (choice: number, from: HTMLElement | null) => {
+      if (!shown || answer || KIND_OF_TYPE[shown.card.type] !== 'choice') return;
+      const correct = choice === shown.card.answer;
+      finish(answeredInput(shown.card, correct, choice), correct, from, { choice });
+    },
+    [shown, answer, finish],
+  );
+
+  const outcome = useCallback(
+    (o: Outcome, from: HTMLElement | null) => {
+      if (!shown || answer) return;
+      finish(answeredInput(shown.card, o.correct, -1, o), o.correct, from, {
+        typed: o.typed,
+        accentNote: o.accentNote,
+        revealed: o.revealed,
+      });
+    },
+    [shown, answer, finish],
+  );
+
+  const logQuest = useCallback(
+    (q: QuestLog, from: HTMLElement | null) => {
+      if (!shown?.card.quest || answer) return;
+      const { videoId, questionId, kind } = shown.card.quest;
+      finish({ type: 'research_logged', videoId, questionId, kind, text: q.text, title: q.title, url: q.url }, true, from);
+    },
+    [shown, answer, finish],
+  );
+
+  const acceptOffer = useCallback(() => {
+    setShown((s) => (s ? { ...s, accepted: true, shownAt: now() } : s));
+  }, [now]);
+
+  const declineOffer = useCallback(() => {
+    if (!shown) return;
+    const { card } = shown;
+    const log = record({ type: 'offer_declined', cardId: card.id, skill: card.skill });
+    setShown(deal(log, new Set([card.id])));
+  }, [shown, record, deal]);
 
   const startReveal = useCallback(
     (reveal: Reveal, from: Stage) => {
@@ -231,28 +325,50 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
     void saveSettings(updated);
   }, [settings]);
 
-  // The journal is loaded on demand, after first paint.
+  // Dialogs are loaded on demand, after first paint.
   const openJournal = useCallback(() => {
-    if (Journal) {
-      setJournalOpen(true);
-      return;
-    }
+    if (Journal) return setDialog('journal');
     void import('./Journal.tsx').then((m) => {
       setJournal(() => m.Journal);
-      setJournalOpen(true);
+      setDialog('journal');
     });
   }, [Journal]);
+  const openExam = useCallback(() => {
+    if (Exam) return setDialog('exam');
+    void import('./ExamPanel.tsx').then((m) => {
+      setExam(() => m.ExamPanel);
+      setDialog('exam');
+    });
+  }, [Exam]);
+  const openResearch = useCallback(() => {
+    if (Research) return setDialog('research');
+    void import('./Research.tsx').then((m) => {
+      setResearch(() => m.Research);
+      setDialog('research');
+    });
+  }, [Research]);
+
+  const startDrill = useCallback(
+    (ids: string[]) => {
+      setDialog(null);
+      if (ids.length === 0) return;
+      setDrill(ids);
+      // Swap the current card for the first drill card unless it's mid-answer.
+      if (!answer && !revealing) setShown(deal(events, undefined, ids));
+    },
+    [answer, revealing, deal, events],
+  );
 
   // Keyboard first: 1–4 answer, Enter continues, Escape skips.
-  const keys = useRef({ choose, next, skip, shown, answer, revealing, continueReveal, journalOpen });
-  keys.current = { choose, next, skip, shown, answer, revealing, continueReveal, journalOpen };
+  const keys = useRef({ choose, next, skip, shown, answer, revealing, continueReveal, dialog, acceptOffer, declineOffer });
+  keys.current = { choose, next, skip, shown, answer, revealing, continueReveal, dialog, acceptOffer, declineOffer };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
       const k = keys.current;
-      if (k.journalOpen) return; // the dialog handles its own keys
+      if (k.dialog) return; // the dialog handles its own keys
       if (k.revealing) {
         if (e.key === 'Enter' || e.key === 'Escape') {
           if (e.key === 'Enter' && (el?.tagName === 'BUTTON' || el?.tagName === 'A')) return;
@@ -262,7 +378,17 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
         return;
       }
       if (!k.shown) return;
-      if (/^[1-4]$/.test(e.key) && !k.answer) {
+      if (!k.shown.accepted) {
+        if (e.key === 'Enter' && el?.tagName !== 'BUTTON') {
+          e.preventDefault();
+          k.acceptOffer();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          k.declineOffer();
+        }
+        return;
+      }
+      if (/^[1-4]$/.test(e.key) && !k.answer && k.shown.order.length > 0) {
         const pos = Number(e.key) - 1;
         const original = k.shown.order[pos];
         if (original === undefined) return;
@@ -300,6 +426,8 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
           sound={settings.sound}
           onToggleSound={toggleSound}
           onOpenJournal={openJournal}
+          onOpenExam={openExam}
+          onOpenResearch={openResearch}
         />
         <main class="main">
           <Scene
@@ -325,6 +453,8 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
               more={Math.max(0, pending.length - (pending.some((p) => sameReveal(p, revealing)) ? 1 : 0))}
               onContinue={continueReveal}
             />
+          ) : shown && !shown.accepted ? (
+            <OfferPanel card={shown.card} onAccept={acceptOffer} onDecline={declineOffer} />
           ) : shown ? (
             <CardPanel
               card={shown.card}
@@ -332,6 +462,8 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
               answer={answer}
               combo={session.combo}
               onChoose={choose}
+              onOutcome={outcome}
+              onLog={logQuest}
               onNext={next}
               onSkip={skip}
             />
@@ -351,8 +483,10 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
           combo={session.combo}
         />
       </div>
-      {Journal && journalOpen && (
-        <Journal state={pip} stage={stage} events={events} onClose={() => setJournalOpen(false)} />
+      {Journal && dialog === 'journal' && <Journal state={pip} stage={stage} events={events} onClose={() => setDialog(null)} />}
+      {Exam && dialog === 'exam' && <Exam events={events} now={t} onDrill={startDrill} onClose={() => setDialog(null)} />}
+      {Research && dialog === 'research' && (
+        <Research events={events} rng={rng} now={now} onRecord={record} onClose={() => setDialog(null)} />
       )}
     </div>
   );

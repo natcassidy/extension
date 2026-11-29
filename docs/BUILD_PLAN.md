@@ -27,8 +27,8 @@ _Nov 28, 2026 · Nathaniel Cassidy_
 
 _Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 2026._
 
-- **Done:** Stage 1 (v0.1.0, merged). Stage 2 deliverables and research (v0.2.0), see [`CHANGELOG.md`](../CHANGELOG.md) and [`docs/research/stage-2.md`](research/stage-2.md).
-- **Next:** Stage 3. Start with `docs/research/stage-3.md` answering the Stage 3 research questions (re-check the AWS SAA exam guide first), then the deliverables in order. Check the starred WebAssembly CSP fact from Stage 1 before the SQL runner.
+- **Done:** Stage 1 (v0.1.0) and Stage 2 (v0.2.0), merged. Stage 3 deliverables and research (v0.3.0), see [`CHANGELOG.md`](../CHANGELOG.md) and [`docs/research/stage-3.md`](research/stage-3.md).
+- **Next:** Stage 4. Start with `docs/research/stage-4.md` answering the Stage 4 research questions, then the deliverables in order. The balancing pass should include research quests (ink drops) in the simulator now that they exist.
 - **Sign-off doesn't block.** The user has said not to wait for the "Stage N accepted by the user" box before starting the next stage. Never tick that box yourself.
 
 **Decisions the user has made (from the open questions at the end of this plan):**
@@ -36,26 +36,30 @@ _Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 
 - **The name stays "Pip".** The Stage 2 deliverable "Naming flow at hatch" became a hatch moment where Pip introduces itself; there is no name prompt.
 - **The toll covers Reddit only** (Stage 4). Keep the site list in settings so it can change later.
 - **Personal use only; no Chrome Web Store.** Skip the Stage 5 Web Store preparation item; keep privacy and permissions minimal anyway.
-- **Video topic:** a sect of Catholicism that broke away in the 1900s and had a blind pope. The user has not given the research questions yet. Follow the content rules: research quests use the user's own topic and questions, never invent facts about religious traditions, and point to sources the user checks.
+- **Video topic:** a sect of Catholicism that broke away in the 1900s and had a blind pope. The user has not given the research questions yet. They go in the new RESEARCH screen, which turns them into quests. Follow the content rules: research quests use the user's own topic and questions, never invent facts about religious traditions, and point to sources the user checks.
 
-**Handy for Stage 3:**
+**Handy for Stage 4:**
 
-- Research quests will feed ink drops, which unlock the Inky and Monocle traits (already in `content/traits.json` with art).
-- `npm run simulate` and `tests/simulate.test.ts` check the growth curve. Keep them green when adding card types or changing rules.
-- New card types need a label in `src/ui/CardPanel.tsx` (`TYPE_LABEL`) and an entry in `CARD_TYPES` (`src/content/constants.ts`).
+- `npm run simulate` and `tests/simulate.test.ts` check the growth curve. Keep them green when adding card types or changing rules. The simulator still leaves research out (`skills` option); add quests to the profiles in the balancing pass.
+- New card types need a label in `src/ui/CardPanel.tsx` (`TYPE_LABEL`), an entry in `CARD_TYPES` and `KIND_OF_TYPE` (`src/content/constants.ts`).
+- Card sizes, spaced repetition intervals, weak-spot thresholds and French levels are in `content/rules.json`. The AWS exam outline is `content/exam.json` (guide v1.1, Oct 29, 2026; re-check before the Stage 4 AWS boss).
+- `npm run check-links` fetches every card source (on Node 22 behind the proxy: `NODE_USE_ENV_PROXY=1`). Open `newtab.html#card=<id>` to preview a card.
+- Network: a personal cloud environment called "extension" (created in Stage 3) allows the documentation sites the cards cite (AWS, Chrome, SQLite, PostgreSQL, Oracle Java, Wikipedia, Wiktionary, Le Conjugueur).
 
-**Stage 2 departures, written up in the research note for the user to confirm:**
+**Stage 3 departures and choices, written up in the research note for the user to confirm:**
 
-- Trait art attaches to per-stage anchor points instead of full-frame layers (less art per stage and per future species).
-- Hatchlings chirp; full sentences start at Fledgling. Traits wait for Fledgling, and food eaten earlier still counts.
-- The app logs `trait_unlocked` and `stage_reached` when a reveal has been shown, so no reveal is lost and "earned is forever" survives rebalancing.
-- Slot choices for the 12 traits (the plan names looks, not slots).
+- Spaced repetition is Leitner boxes (intervals 0, 1, 3, 7, 14, 30, 60 days) computed from the event log, not SM-2: there are no self-grades, and boxes are easy to explain and test.
+- The French placement is folded into the first six French cards (two per level), not a separate screen (pillar 1). The research found productive skills and less frequent words fade first, not listening as the plan guessed; the track starts with recognition, then typed production.
+- 1-minute cards come straight after a win; 3-to-10-minute cards (live code, research quests) are *offered* after a win with a one-key "not now".
+- Java "fill in a method" cards are typed blanks checked against accepted answers (no execution until the Stage 5 stretch).
+- The exam's multiple-response format is left for the Stage 4 AWS boss; Stage 3 cards have one right answer each.
+- The religious-history dataset sticks to well-documented general facts (the 21 councils, their places and documents, major Bible translations), not the user's video topic.
 
 **Known loose ends:**
 
+- "Reviewed" for the 372 cards means: schema-valid, every source link answered 200, every live solution runs and passes, and an agent re-read them. No person has reviewed them yet; a spot-check by the user is worth doing, AWS first.
 - Balance flags for the Stage 4 pass (plan numbers, not changed): a light user (3 cards a day) waits about six weeks for a first trait, and a steady user has a gap of about four weeks after the last tier 2 trait. Details in the Stage 2 research note.
-- Research traits can't be earned until Stage 3 adds research quests.
-- Starred (★) Chrome facts in the Stage 1 research note were written without access to developer.chrome.com. Check the WebAssembly CSP one before Stage 3's SQL runner.
+- Card content now ships in the first-paint bundle (about 67 kB gzipped of JavaScript shared by the new tab and settings). First paint measured 68 ms median in the e2e test, well inside the 150 ms budget, but it will grow with more cards; consider lazy-loading card files by skill if it nears the budget.
 - Saving an event is asynchronous. Closing the tab within a few milliseconds of answering could still lose that one event (the transaction now commits immediately, which makes this rare).
 
 ---
@@ -422,18 +426,18 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 
 **Deliverables**
 
-- [ ] **SQL runner:** SQLite in WebAssembly, lazy-loaded; challenge cards with a seed dataset, an editor, a results table and checks that compare against the expected result
-- [ ] **SQL datasets:** an e-commerce set for interview problems, plus a small religious-history dataset (texts, translations, councils, places) so SQL practice turns up video ideas
-- [ ] **JavaScript runner:** sandboxed worker with a time limit for LeetCode-style math (modular arithmetic, primes, GCD, combinatorics, bit tricks, fast powers), with visible test cases
-- [ ] **Java cards (no execution yet):** predict the output, spot the bug in AI-written code, fill in a method checked against expected output, Java gotchas
-- [ ] **AWS bank:** scenario questions, "pick between lookalikes" cards and short concept cards, every card tagged with its exam domain
-- [ ] **Math for data:** percentiles, distributions, probability, A/B test intuition, regression basics, starting from refreshers for someone 5 years out of university
-- [ ] **French deck:** a reactivation track for a rusty B1 learner. Start with a quick placement, then vocab, conjugation, listening with speech synthesis and tiny dialogues, aiming back to B1 and then toward B2
-- [ ] **Research quests:** the user enters the current video's topic and research questions; quests are "find one source", "answer this question", "log your best quote", with a research inbox and a progress bar per video
-- [ ] **Scheduler:** spaced repetition (Leitner or SM-2 style) across all skills, mixed with the warm-up ramp and priority weights
-- [ ] **Exam focus:** per-domain accuracy, a readiness meter per domain and a weak-spot queue. No exam date or countdown.
-- [ ] **Card sizes:** 10-second, 1-minute and 3-to-10-minute cards, with the longer ones only offered after a win
-- [ ] At least 300 reviewed cards in total, about half of them AWS
+- [x] **SQL runner:** SQLite in WebAssembly, lazy-loaded; challenge cards with a seed dataset, an editor, a results table and checks that compare against the expected result
+- [x] **SQL datasets:** an e-commerce set for interview problems, plus a small religious-history dataset (texts, translations, councils, places) so SQL practice turns up video ideas
+- [x] **JavaScript runner:** sandboxed worker with a time limit for LeetCode-style math (modular arithmetic, primes, GCD, combinatorics, bit tricks, fast powers), with visible test cases
+- [x] **Java cards (no execution yet):** predict the output, spot the bug in AI-written code, fill in a method checked against expected output, Java gotchas
+- [x] **AWS bank:** scenario questions, "pick between lookalikes" cards and short concept cards, every card tagged with its exam domain
+- [x] **Math for data:** percentiles, distributions, probability, A/B test intuition, regression basics, starting from refreshers for someone 5 years out of university
+- [x] **French deck:** a reactivation track for a rusty B1 learner. Start with a quick placement, then vocab, conjugation, listening with speech synthesis and tiny dialogues, aiming back to B1 and then toward B2
+- [x] **Research quests:** the user enters the current video's topic and research questions; quests are "find one source", "answer this question", "log your best quote", with a research inbox and a progress bar per video
+- [x] **Scheduler:** spaced repetition (Leitner or SM-2 style) across all skills, mixed with the warm-up ramp and priority weights
+- [x] **Exam focus:** per-domain accuracy, a readiness meter per domain and a weak-spot queue. No exam date or countdown.
+- [x] **Card sizes:** 10-second, 1-minute and 3-to-10-minute cards, with the longer ones only offered after a win
+- [x] At least 300 reviewed cards in total, about half of them AWS
 
 **Guidelines**
 
@@ -444,11 +448,11 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 
 **Research for agents**
 
-- [ ] The current AWS Solutions Architect Associate exam guide: domains, weightings and services in scope. Re-check it before writing cards, since AWS revises it.
-- [ ] Which SQL patterns data analyst and data engineer interviews test most (window functions, CTEs, gaps and islands, running totals, de-duplication).
-- [ ] Which math topics LeetCode-style problems lean on most.
-- [ ] A French frequency list, and how best to reactivate a B1 level that has gone unused for about ten years: what fades first (usually vocabulary and listening) and what comes back fastest.
-- [ ] Spaced repetition algorithms suited to mixed card types and short sessions.
+- [x] The current AWS Solutions Architect Associate exam guide: domains, weightings and services in scope. Re-check it before writing cards, since AWS revises it.
+- [x] Which SQL patterns data analyst and data engineer interviews test most (window functions, CTEs, gaps and islands, running totals, de-duplication).
+- [x] Which math topics LeetCode-style problems lean on most.
+- [x] A French frequency list, and how best to reactivate a B1 level that has gone unused for about ten years: what fades first (usually vocabulary and listening) and what comes back fastest.
+- [x] Spaced repetition algorithms suited to mixed card types and short sessions.
 
 **Done when:** the user can study for the AWS exam and SQL interviews on the new tab, the scheduler surfaces weak spots, and code challenges run offline with clear feedback.
 

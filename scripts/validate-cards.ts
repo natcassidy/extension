@@ -20,6 +20,7 @@ const result = validateContent({
   skills: read(join(root, 'skills.json')),
   traits: read(join(root, 'traits.json')),
   lines: read(join(root, 'lines.json')),
+  exam: read(join(root, 'exam.json')),
 });
 
 if (result.errors.length > 0) {

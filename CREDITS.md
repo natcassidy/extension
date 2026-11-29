@@ -34,6 +34,8 @@ French pronunciation uses the browser's built-in speech synthesis.
 | Library | Licence |
 | --- | --- |
 | [Preact](https://github.com/preactjs/preact) | MIT |
+| [sql.js](https://github.com/sql-js/sql.js) 1.15.2 (SQLite compiled to WebAssembly; loaded only for live SQL cards) | MIT |
+| [SQLite](https://www.sqlite.org/copyright.html), inside sql.js | Public domain |
 
 Build and test tools (Vite, TypeScript, Vitest, ESLint, Zod, fake-indexeddb)
 are development dependencies and are not shipped in the extension.
@@ -41,5 +43,13 @@ are development dependencies and are not shipped in the extension.
 ## Card sources
 
 Every card cites its source in its `source` field (AWS documentation,
-PostgreSQL documentation, the Java Language Specification and API docs,
-Wiktionary, Wikipedia).
+PostgreSQL and SQLite documentation, the Java Language Specification and API
+docs, Wiktionary, Le Conjugueur, Wikipedia). `npm run check-links` fetches
+them all.
+
+## Datasets
+
+The SQL practice datasets in `content/datasets/` are original. The shop data
+is made up. The religious-history data (councils, places, council documents,
+Bible translations) lists dates and places from the Wikipedia articles named
+in its `sources` table.

@@ -18,6 +18,7 @@ describe('content', () => {
       skills: read(join(root, 'skills.json')),
       traits: read(join(root, 'traits.json')),
       lines: read(join(root, 'lines.json')),
+      exam: read(join(root, 'exam.json')),
     });
     expect(r.errors).toEqual([]);
     expect(r.cardCount).toBeGreaterThanOrEqual(40);
@@ -29,7 +30,7 @@ describe('content', () => {
   });
 
   it('rejects broken cards', () => {
-    const good = card('ok', 'aws', 1);
+    const good = { ...card('ok', 'aws', 1), source: { title: 'AWS docs page', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html' } };
     expect(cardSchema.safeParse({ ...good, tags: ['aws-domain:2'] }).success).toBe(true);
     expect(cardSchema.safeParse({ ...good, tags: [] }).success).toBe(false); // AWS needs a domain tag
     expect(cardSchema.safeParse({ ...good, tags: ['aws-domain:1'], answer: 5 }).success).toBe(false);
@@ -39,5 +40,20 @@ describe('content', () => {
     expect(cardSchema.safeParse({ ...good, tags: ['aws-domain:1'], extra: 1 }).success).toBe(false);
     expect(cardSchema.safeParse({ ...good, tags: ['aws-domain:1'], explanation: 'word '.repeat(45) }).success).toBe(false);
     expect(cardSchema.safeParse({ ...card('x', 'french', 1) }).success).toBe(false); // French needs speak
+    expect(cardSchema.safeParse({ ...card('x', 'french', 1), speak: { text: 'oui', lang: 'fr-FR' } }).success).toBe(false); // and a CEFR level
+    expect(cardSchema.safeParse({ ...card('x', 'french', 1), speak: { text: 'oui', lang: 'fr-FR' }, tags: ['cefr:b1'] }).success).toBe(true);
+    expect(cardSchema.safeParse({ ...good, tags: ['aws-domain:1'], source: { title: 'A blog', url: 'https://example.com/aws' } }).success).toBe(false); // AWS cites AWS docs
+  });
+
+  it('checks each card kind has the right fields', () => {
+    const base = card('k', 'java', 1);
+    const { choices: _c, answer: _a, ...noChoices } = base;
+    expect(cardSchema.safeParse(noChoices).success).toBe(false); // a choice card needs choices
+    expect(cardSchema.safeParse({ ...noChoices, type: 'fill_in', accept: ['x'] }).success).toBe(true);
+    expect(cardSchema.safeParse({ ...base, type: 'fill_in', accept: ['x'] }).success).toBe(false); // typed cards don't take choices
+    const sql = { dataset: 'shop', starter: '', solution: 'SELECT 1 AS one', ordered: false };
+    expect(cardSchema.safeParse({ ...noChoices, id: 'sql-k', skill: 'sql', food: 'cracker', type: 'sql_query', seconds: 120, sql }).success).toBe(true);
+    expect(cardSchema.safeParse({ ...noChoices, id: 'sql-k', skill: 'sql', food: 'cracker', type: 'sql_query', seconds: 20, sql }).success).toBe(false); // live code takes a minute or more
+    expect(cardSchema.safeParse({ ...noChoices, type: 'research_quest' }).success).toBe(false); // quests come from the user's questions
   });
 });

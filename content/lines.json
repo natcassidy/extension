@@ -1,0 +1,134 @@
+{
+  "lines": {
+    "greeting": [
+      "Oh, hi! Got a card for me?",
+      "There you are. I saved you a card.",
+      "Ooh, a visitor! Fancy a quick one?",
+      "Hello! This card looks easy. Want to check?",
+      "Peep! What's on the menu today?",
+      "Hi! I wonder what this one's about.",
+      "You're here! Shall we peek at a card?",
+      "Hello again. One tiny card?",
+      "Hey! I've been practising my hop.",
+      "Oh good, company. Snack time?",
+      "Hi there! Bet you know this one.",
+      "Hello! I polished my beak for you."
+    ],
+    "hungry": [
+      "Ooh, is that a snack on the card?",
+      "My tummy just rumbled. Ha!",
+      "Something smells delicious over there.",
+      "I could go for a crumb or two.",
+      "Peckish! Any crackers in that card?",
+      "Is it snack o'clock? Feels like snack o'clock.",
+      "A tiny card would make a tiny snack.",
+      "Hmm, I wonder what this card tastes like.",
+      "Rumble rumble. That was my belly, sorry!",
+      "One answer, one crumb. Deal?"
+    ],
+    "win": [
+      "Crunchy! That one was tasty.",
+      "Yum! You knew that one.",
+      "Ooh, nailed it.",
+      "Nom nom. Another?",
+      "That's the one! Delicious.",
+      "Mmm, I can taste the knowledge.",
+      "Ha! Too easy for you.",
+      "Crumbs everywhere. Worth it.",
+      "Tasty! Your brain is on a roll.",
+      "Yes! I'm doing a little dance.",
+      "Mmm. Smart snack.",
+      "Spot on. My feathers are tingling."
+    ],
+    "miss": [
+      "Ooh, tricky one. Now we both know.",
+      "Hmm! I'd have guessed that too.",
+      "Sneaky card. Next one's ours.",
+      "That one fooled me as well.",
+      "Ah, interesting! Read the note with me?",
+      "Close! The answer's right there now.",
+      "Tricky! I'll remember it for you too.",
+      "Oops. Learning tastes funny sometimes.",
+      "Huh, I didn't expect that answer either.",
+      "Good guess. Now it's a known thing.",
+      "No worries. Still got a crumb!"
+    ],
+    "late_night": [
+      "Yawn... one sleepy card, then bed?",
+      "Late-night snack? Just a small one.",
+      "The stars are out. Quiet card time.",
+      "Mmm, cosy hour. One easy card?",
+      "I'm a bit sleepy. You too?",
+      "Night owls get crumbs too.",
+      "Shh, everyone's asleep. Tiny card?",
+      "It's late. A gentle one, maybe.",
+      "Moonlight snack? I won't tell.",
+      "Pyjama time soon. Just a peek?"
+    ],
+    "wake": [
+      "Oh! I was napping. Hi!",
+      "Mmf... oh, it's you! Hello!",
+      "Zzz... snack? Snack! Hello!",
+      "I dreamt about crackers. Hi!",
+      "Good nap! I feel fluffy.",
+      "Woke up hungry and happy. Hi!",
+      "Yawn! What a lovely nap.",
+      "Oh hello! I'm wide awake now.",
+      "Woken by a snack. Best wake-up ever.",
+      "Stretch... flap... ready!"
+    ],
+    "chirp": [
+      "Cheep!",
+      "Peep?",
+      "Cheep cheep!",
+      "Pip!",
+      "Peep peep!",
+      "Chirp?",
+      "Cheep!!",
+      "Pee-eep!",
+      "Pip pip!",
+      "Cheep? Cheep!",
+      "Tweet!"
+    ],
+    "hatch": [
+      "Cheep! I'm Pip. Hello!",
+      "Peep! I'm Pip. Nice to meet you!",
+      "Cheep! I'm Pip. Is it snack time?"
+    ],
+    "trait": [
+      "Ooh! Something new! Do you like it?",
+      "Look at me! I feel fancy.",
+      "New look! Did you see that?",
+      "Wow, is that me?",
+      "I grew something! How do I look?",
+      "Ta-da! A little bit of what we learned."
+    ],
+    "grow": [
+      "Whoa, I'm bigger! Did you see?",
+      "Look, longer wings! Thanks for the snacks.",
+      "I grew! I can almost fly now.",
+      "New feathers, new me!"
+    ],
+    "bonjour_morning": [
+      { "text": "Bonjour !", "en": "Hello!" },
+      { "text": "Bonjour, ça va ?", "en": "Hello, how are you?" },
+      { "text": "Bien dormi ?", "en": "Sleep well?" },
+      { "text": "Coucou ! Bonne matinée !", "en": "Hi! Have a good morning!" },
+      { "text": "On mange un croissant ?", "en": "Shall we eat a croissant?" }
+    ],
+    "bonjour_afternoon": [
+      { "text": "Bon après-midi !", "en": "Good afternoon!" },
+      { "text": "Coucou ! Ça va ?", "en": "Hi! How are you?" },
+      { "text": "Salut ! Une petite carte ?", "en": "Hi! A little card?" },
+      { "text": "Rebonjour !", "en": "Hello again!" },
+      { "text": "C'est l'heure du goûter !", "en": "It's snack time!" }
+    ],
+    "bonjour_evening": [
+      { "text": "Bonsoir !", "en": "Good evening!" },
+      { "text": "Bonsoir, ça va ?", "en": "Good evening, how are you?" },
+      { "text": "Bonne soirée !", "en": "Have a nice evening!" },
+      { "text": "Une carte avant de dormir ?", "en": "A card before bed?" },
+      { "text": "Coucou ! Belle soirée, non ?", "en": "Hi! Lovely evening, isn't it?" }
+    ]
+  }
+}

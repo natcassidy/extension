@@ -4,3 +4,4 @@ release/
 *.log
 .vite/
 test-results/
+pip-preview.png

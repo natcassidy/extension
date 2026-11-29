@@ -27,25 +27,34 @@ _Nov 28, 2026 · Nathaniel Cassidy_
 
 _Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 2026._
 
-- **Done:** Stage 1, merged to `main` (v0.1.0). See [`CHANGELOG.md`](../CHANGELOG.md) and [`docs/research/stage-1.md`](research/stage-1.md).
-- **Next:** Stage 2. Start with `docs/research/stage-2.md` answering the Stage 2 research questions, then the deliverables in order.
+- **Done:** Stage 1 (v0.1.0, merged). Stage 2 deliverables and research (v0.2.0), see [`CHANGELOG.md`](../CHANGELOG.md) and [`docs/research/stage-2.md`](research/stage-2.md).
+- **Next:** Stage 3. Start with `docs/research/stage-3.md` answering the Stage 3 research questions (re-check the AWS SAA exam guide first), then the deliverables in order. Check the starred WebAssembly CSP fact from Stage 1 before the SQL runner.
 - **Sign-off doesn't block.** The user has said not to wait for the "Stage N accepted by the user" box before starting the next stage. Never tick that box yourself.
 
 **Decisions the user has made (from the open questions at the end of this plan):**
 
-- **The name stays "Pip".** The Stage 2 deliverable "Naming flow at hatch" becomes a hatch moment where Pip introduces itself; there is no name prompt.
+- **The name stays "Pip".** The Stage 2 deliverable "Naming flow at hatch" became a hatch moment where Pip introduces itself; there is no name prompt.
 - **The toll covers Reddit only** (Stage 4). Keep the site list in settings so it can change later.
 - **Personal use only; no Chrome Web Store.** Skip the Stage 5 Web Store preparation item; keep privacy and permissions minimal anyway.
 - **Video topic:** a sect of Catholicism that broke away in the 1900s and had a blind pope. The user has not given the research questions yet. Follow the content rules: research quests use the user's own topic and questions, never invent facts about religious traditions, and point to sources the user checks.
 
-**Handy for Stage 2:**
+**Handy for Stage 3:**
 
-- The proposed art pipeline for the bird and trait layers, and the reasons sprites are text maps, are in [`docs/research/stage-1.md`](research/stage-1.md#3-pixel-art-pipeline). Sprites and the layered canvas renderer live in `src/sprites/`.
-- `src/engine/stats.ts` is where the Pip engine should grow: pure functions from the event log, with `now` passed in.
-- Rules and thresholds belong in `content/rules.json`, validated by `src/content/schema.ts`.
+- Research quests will feed ink drops, which unlock the Inky and Monocle traits (already in `content/traits.json` with art).
+- `npm run simulate` and `tests/simulate.test.ts` check the growth curve. Keep them green when adding card types or changing rules.
+- New card types need a label in `src/ui/CardPanel.tsx` (`TYPE_LABEL`) and an entry in `CARD_TYPES` (`src/content/constants.ts`).
+
+**Stage 2 departures, written up in the research note for the user to confirm:**
+
+- Trait art attaches to per-stage anchor points instead of full-frame layers (less art per stage and per future species).
+- Hatchlings chirp; full sentences start at Fledgling. Traits wait for Fledgling, and food eaten earlier still counts.
+- The app logs `trait_unlocked` and `stage_reached` when a reveal has been shown, so no reveal is lost and "earned is forever" survives rebalancing.
+- Slot choices for the 12 traits (the plan names looks, not slots).
 
 **Known loose ends:**
 
+- Balance flags for the Stage 4 pass (plan numbers, not changed): a light user (3 cards a day) waits about six weeks for a first trait, and a steady user has a gap of about four weeks after the last tier 2 trait. Details in the Stage 2 research note.
+- Research traits can't be earned until Stage 3 adds research quests.
 - Starred (★) Chrome facts in the Stage 1 research note were written without access to developer.chrome.com. Check the WebAssembly CSP one before Stage 3's SQL runner.
 - Saving an event is asynchronous. Closing the tab within a few milliseconds of answering could still lose that one event (the transaction now commits immediately, which makes this rare).
 
@@ -378,18 +387,18 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 
 **Deliverables**
 
-- [ ] Layered sprite system: base bird plus slot layers (head, face, neck, plumage, held, floating, aura, tail, feet), drawn in a fixed order
-- [ ] Animations: idle bob, blink, eat, happy hop, sleepy, and a hatch sequence
-- [ ] Feeding: on a correct answer the right food flies from the card into Pip's beak, with a crunch
-- [ ] Hunger and mood: hunger falls slowly over waking hours; Pip falls asleep when ignored and wakes happy. It never dies or gets sick.
-- [ ] Naming flow at hatch
-- [ ] Growth stages Egg, Hatchling, Fledgling, Songbird with their thresholds
-- [ ] Pip engine: a pure function from event log to Pip state, with full unit tests
-- [ ] Tier 1 and tier 2 skill traits (12) with art and unlock reveals
-- [ ] Freshness score per skill, with dusty and faded looks
-- [ ] Speech bubbles: a line library keyed by situation (greeting, hungry, after a win, after a miss, late night), with French greetings for the Bonjour trait
-- [ ] Field Journal v1: earned traits, locked traits with how to earn them
-- [ ] A simulator script that feeds the engine 60 days of fake events and prints Pip's growth, for balancing
+- [x] Layered sprite system: base bird plus slot layers (head, face, neck, plumage, held, floating, aura, tail, feet), drawn in a fixed order
+- [x] Animations: idle bob, blink, eat, happy hop, sleepy, and a hatch sequence
+- [x] Feeding: on a correct answer the right food flies from the card into Pip's beak, with a crunch
+- [x] Hunger and mood: hunger falls slowly over waking hours; Pip falls asleep when ignored and wakes happy. It never dies or gets sick.
+- [x] Naming flow at hatch _(per the user's decision, a hatch moment where Pip introduces itself; no name prompt)_
+- [x] Growth stages Egg, Hatchling, Fledgling, Songbird with their thresholds
+- [x] Pip engine: a pure function from event log to Pip state, with full unit tests
+- [x] Tier 1 and tier 2 skill traits (12) with art and unlock reveals
+- [x] Freshness score per skill, with dusty and faded looks
+- [x] Speech bubbles: a line library keyed by situation (greeting, hungry, after a win, after a miss, late night), with French greetings for the Bonjour trait
+- [x] Field Journal v1: earned traits, locked traits with how to earn them
+- [x] A simulator script that feeds the engine 60 days of fake events and prints Pip's growth, for balancing
 
 **Guidelines**
 
@@ -399,9 +408,9 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 
 **Research for agents**
 
-- [ ] Best practice for virtual pets and companion characters that stay motivating without guilt.
-- [ ] Decay curves for freshness that feel fair: test half-lives of 7, 10 and 14 days in the simulator.
-- [ ] Sprite layering and palette swapping (needed later for Shiny and seasonal looks).
+- [x] Best practice for virtual pets and companion characters that stay motivating without guilt.
+- [x] Decay curves for freshness that feel fair: test half-lives of 7, 10 and 14 days in the simulator.
+- [x] Sprite layering and palette swapping (needed later for Shiny and seasonal looks).
 
 **Done when:** a 60-day simulation produces a believable growth curve, all trait rules pass tests, and the user can name Pip and watch it gain its first traits in real use.
 

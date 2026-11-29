@@ -18,6 +18,8 @@ const result = validateContent({
   cardFiles,
   rules: read(join(root, 'rules.json')),
   skills: read(join(root, 'skills.json')),
+  traits: read(join(root, 'traits.json')),
+  lines: read(join(root, 'lines.json')),
 });
 
 if (result.errors.length > 0) {
@@ -25,4 +27,4 @@ if (result.errors.length > 0) {
   for (const e of result.errors) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log(`Content OK: ${result.cardCount} cards (${result.summary}).`);
+console.log(`Content OK: ${result.cardCount} cards (${result.summary}), traits and lines.`);

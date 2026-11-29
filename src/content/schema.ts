@@ -3,9 +3,24 @@
 // ends up in the new-tab bundle.
 import { z } from 'zod';
 
-import { CARD_TYPES, FOODS, FOOD_FOR_SKILL, SKILLS } from './constants.ts';
+import {
+  CARD_TYPES,
+  FOODS,
+  FOOD_FOR_SKILL,
+  LINE_SITUATIONS,
+  RARITIES,
+  SKILLS,
+  SLOTS,
+  STAGES,
+  type Food,
+  type LineSituation,
+  type Rarity,
+  type Skill,
+  type Slot,
+  type Stage,
+} from './constants.ts';
 
-export { CARD_TYPES, FOODS, FOOD_FOR_SKILL, SKILLS };
+export { CARD_TYPES, FOODS, FOOD_FOR_SKILL, SKILLS, STAGES, SLOTS };
 
 const source = z.object({
   title: z.string().min(3),
@@ -72,7 +87,7 @@ export const cardSchema = z
 export const cardFileSchema = z.object({ cards: z.array(cardSchema).min(1) }).strict();
 
 export type Card = z.infer<typeof cardSchema>;
-export type { Food, Skill } from './constants.ts';
+export type { Food, LineSituation, Rarity, Skill, Slot, Stage } from './constants.ts';
 export type CardType = (typeof CARD_TYPES)[number];
 
 const priority = z.enum(['main', 'steady', 'treat']);
@@ -95,8 +110,64 @@ export const rulesSchema = z
       stepDownOnWrong: z.number().int().nonnegative(),
     }),
     egg: z.object({ cracksToHatch: z.number().int().positive(), captions: z.array(z.string().min(1)).min(2) }),
+    /** Reps needed for each stage after the egg (hatching uses egg.cracksToHatch). */
+    growth: z.object({ fledgling: z.number().int().positive(), songbird: z.number().int().positive() }).strict(),
+    /** Food needed for skill tiers 1..4. */
+    tiers: z.array(z.number().int().positive()).length(4),
+    /** No trait shows before this stage (the plan: hatchlings have no traits yet). */
+    traitsFromStage: z.enum(STAGES),
+    day: z
+      .object({
+        wakeHour: z.number().int().min(0).max(23),
+        sleepHour: z.number().int().min(1).max(24),
+        lateNightHour: z.number().int().min(0).max(24),
+      })
+      .strict(),
+    hunger: z
+      .object({
+        start: z.number().min(0).max(100),
+        perCorrect: z.number().nonnegative(),
+        perMiss: z.number().nonnegative(),
+        lossPerWakingHour: z.number().nonnegative(),
+        hungryBelow: z.number().min(0).max(100),
+      })
+      .strict(),
+    mood: z
+      .object({
+        /** Pip naps after this long without a card in waking hours... */
+        napAfterMinutes: z.number().positive(),
+        /** ...and sooner at night. */
+        nightNapAfterMinutes: z.number().positive(),
+        /** How long Pip stays visibly happy after a win or waking up. */
+        happyMinutes: z.number().positive(),
+      })
+      .strict(),
+    freshness: z
+      .object({
+        halfLifeDays: z.number().positive(),
+        perCorrect: z.number().nonnegative(),
+        perMiss: z.number().nonnegative(),
+        dustyBelow: z.number().min(0).max(100),
+        fadedBelow: z.number().min(0).max(100),
+      })
+      .strict(),
   })
-  .strict();
+  .strict()
+  .superRefine((r, ctx) => {
+    const order = [r.egg.cracksToHatch, r.growth.fledgling, r.growth.songbird];
+    if (!(order[0]! < order[1]! && order[1]! < order[2]!)) {
+      ctx.addIssue({ code: 'custom', path: ['growth'], message: 'stage thresholds must rise: hatch < fledgling < songbird' });
+    }
+    if (r.tiers.some((t, i) => i > 0 && t <= r.tiers[i - 1]!)) {
+      ctx.addIssue({ code: 'custom', path: ['tiers'], message: 'tier thresholds must rise' });
+    }
+    if (r.freshness.fadedBelow >= r.freshness.dustyBelow) {
+      ctx.addIssue({ code: 'custom', path: ['freshness'], message: 'fadedBelow must be lower than dustyBelow' });
+    }
+    if (r.day.wakeHour >= r.day.sleepHour) {
+      ctx.addIssue({ code: 'custom', path: ['day'], message: 'wakeHour must be before sleepHour' });
+    }
+  });
 
 export type Rules = z.infer<typeof rulesSchema>;
 export type Priority = z.infer<typeof priority>;
@@ -117,3 +188,75 @@ export const skillsFileSchema = z
   .strict();
 
 export type SkillInfo = z.infer<typeof skillsFileSchema>['skills'][number];
+
+// ---------- Traits ----------
+
+/**
+ * A trait's unlock condition, checked against the event log. Examples:
+ * `{"tier":{"java":1}}`, `{"food":"coffee","gte":50}`, `{"reps":100}`,
+ * `{"stage":"songbird"}`, `{"all":[...]}`, `{"any":[...]}`.
+ */
+export type Condition =
+  | { food: Food; gte: number }
+  | { tier: Partial<Record<Skill, number>> }
+  | { reps: number }
+  | { stage: Stage }
+  | { all: Condition[] }
+  | { any: Condition[] };
+
+export const conditionSchema: z.ZodType<Condition> = z.lazy(() =>
+  z.union([
+    z.object({ food: z.enum(FOODS), gte: z.number().int().positive() }).strict(),
+    z
+      .object({ tier: z.partialRecord(z.enum(SKILLS), z.number().int().min(1).max(4)) })
+      .strict()
+      .refine((c) => Object.keys(c.tier).length > 0, 'tier needs at least one skill'),
+    z.object({ reps: z.number().int().positive() }).strict(),
+    z.object({ stage: z.enum(STAGES) }).strict(),
+    z.object({ all: z.array(conditionSchema).min(1) }).strict(),
+    z.object({ any: z.array(conditionSchema).min(1) }).strict(),
+  ]),
+);
+
+export const traitSchema = z
+  .object({
+    id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+    name: z.string().min(2).max(30),
+    family: z.enum(['skill']),
+    skill: z.enum(SKILLS).optional(),
+    tier: z.number().int().min(1).max(4).optional(),
+    rarity: z.enum(RARITIES),
+    slot: z.enum(SLOTS),
+    /** What it looks like, for the journal. */
+    look: z.string().min(5).max(90),
+    when: conditionSchema,
+  })
+  .strict();
+
+export const traitsFileSchema = z.object({ traits: z.array(traitSchema).min(1) }).strict();
+
+export interface Trait {
+  id: string;
+  name: string;
+  family: 'skill';
+  skill?: Skill;
+  tier?: number;
+  rarity: Rarity;
+  slot: Slot;
+  look: string;
+  when: Condition;
+}
+
+// ---------- Lines ----------
+
+export const lineSchema = z.union([
+  z.string().min(2),
+  z.object({ text: z.string().min(2), en: z.string().min(2) }).strict(),
+]);
+export type Line = z.infer<typeof lineSchema>;
+
+export const linesFileSchema = z
+  .object({ lines: z.record(z.enum(LINE_SITUATIONS), z.array(lineSchema).min(1)) })
+  .strict();
+
+export type Lines = Record<LineSituation, Line[]>;

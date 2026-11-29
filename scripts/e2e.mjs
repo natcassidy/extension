@@ -144,6 +144,89 @@ try {
   assert.equal(data.events.filter((e) => e.type === 'card_skipped').length, 1);
   step('export downloads a JSON file with the event log');
 
+  // ---------- Stage 2: Pip hatches, grows and earns traits ----------
+  const shot = async (name) => {
+    if (!process.env.PIP_SHOTS) return;
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: join(process.env.PIP_SHOTS, `${name}.png`) });
+  };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('chrome://newtab/');
+  await card.waitFor();
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await shot('1-egg');
+  // One rep so far; four more cards hatch the egg.
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('1');
+    await page.getByTestId('toast').waitFor();
+    await page.keyboard.press('Enter');
+    if (i < 3) await page.getByTestId('toast').waitFor({ state: 'detached' });
+  }
+  await page.getByTestId('reveal').waitFor({ timeout: 2000 });
+  assert.equal(await page.getByTestId('reveal').getAttribute('data-reveal'), 'hatchling');
+  await page.waitForTimeout(400);
+  await shot('2-hatching');
+  await page.waitForTimeout(1800);
+  assert.equal(await page.getByTestId('pip').getAttribute('data-stage'), 'hatchling');
+  await shot('3-hatched');
+  await page.keyboard.press('Enter');
+  await card.waitFor();
+  assert.equal(await page.getByTestId('stage').textContent(), 'HATCHLING');
+  step('the egg hatches after 5 cards, with a reveal moment');
+
+  // Seed enough past progress to reach Fledgling with traits, then reload.
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        const req = indexedDB.open('pip');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('events', 'readwrite');
+          const store = tx.objectStore('events');
+          const start = Date.now() - 3 * 24 * 3600e3;
+          for (let i = 0; i < 120; i++) {
+            const skill = i % 2 ? 'sql' : 'french';
+            store.add({ v: 1, ts: start + i * 60e3, type: 'card_answered', cardId: `${skill}-seed`, skill, difficulty: 1, correct: true, choice: 0, ms: 3000 });
+          }
+          tx.oncomplete = () => {
+            req.result.close();
+            done();
+          };
+        };
+      }),
+  );
+  await page.reload();
+  await card.waitFor();
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  assert.ok(await page.getByTestId('speech').count(), 'Pip says something (or naps) once hatched');
+  await page.keyboard.press('1');
+  await page.getByTestId('toast').waitFor();
+  await page.keyboard.press('Enter');
+  await page.getByTestId('reveal').waitFor();
+  assert.equal(await page.getByTestId('reveal').getAttribute('data-reveal'), 'fledgling');
+  await page.waitForTimeout(1400);
+  await page.keyboard.press('Enter');
+  const revealed = [];
+  for (let i = 0; i < 6 && (await page.getByTestId('reveal').count()); i++) {
+    revealed.push(await page.getByTestId('reveal').getAttribute('data-reveal'));
+    if (i === 0) await shot('4-trait-reveal');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(100);
+  }
+  for (const id of ['tidy', 'spectacles', 'bonjour', 'beret']) assert.ok(revealed.includes(id), `revealed ${id} (got ${revealed})`);
+  await card.waitFor();
+  assert.equal(await page.getByTestId('stage').textContent(), 'FLEDGLING');
+  await shot('5-fledgling');
+  step(`Pip grows into a fledgling and reveals its traits: ${revealed.join(', ')}`);
+
+  await page.getByTestId('journal-button').click();
+  await page.getByTestId('journal').waitFor();
+  assert.ok(await page.getByTestId('trait-spectacles').evaluate((el) => el.classList.contains('found')));
+  assert.ok(await page.getByTestId('trait-caffeinated').evaluate((el) => el.classList.contains('locked')));
+  await shot('6-journal');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('journal').waitFor({ state: 'detached' });
+  step('the Field Journal lists found and locked traits, and Escape closes it');
+
   assert.deepEqual(errors, [], `page errors: ${errors.join('; ')}`);
   step('no console errors');
 

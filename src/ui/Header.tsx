@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { Stage } from '../content/schema.ts';
 import type { LevelInfo } from '../engine/stats.ts';
 import { searchOrGo } from './search.ts';
 
 interface Props {
   xp: number;
   level: LevelInfo;
+  stage: Stage;
   sound: boolean;
   onToggleSound: () => void;
+  onOpenJournal: () => void;
 }
 
 /** Counts a number up smoothly so XP visibly ticks on a win. */
@@ -31,7 +34,7 @@ function useTicker(value: number): number {
   return shown;
 }
 
-export function Header({ xp, level, sound, onToggleSound }: Props) {
+export function Header({ xp, level, stage, sound, onToggleSound, onOpenJournal }: Props) {
   const shownXp = useTicker(xp);
   const filled = Math.floor((level.into / level.size) * 10);
   const [query, setQuery] = useState('');
@@ -49,7 +52,7 @@ export function Header({ xp, level, sound, onToggleSound }: Props) {
         <h1 class="logo">PIP</h1>
         <div class="level">
           <span data-testid="level">
-            LV {level.level} · EGG · <span data-testid="xp">{shownXp.toLocaleString('en')}</span> XP
+            LV {level.level} · <span data-testid="stage">{stage.toUpperCase()}</span> · <span data-testid="xp">{shownXp.toLocaleString('en')}</span> XP
           </span>
           <div
             class="segments"
@@ -89,6 +92,9 @@ export function Header({ xp, level, sound, onToggleSound }: Props) {
         <button type="button" class="tool" aria-pressed={sound} onClick={onToggleSound} title="Sound on or off">
           <SpeakerIcon on={sound} />
           {sound ? 'SOUND ON' : 'SOUND OFF'}
+        </button>
+        <button type="button" class="tool" onClick={onOpenJournal} data-testid="journal-button">
+          JOURNAL
         </button>
         <a class="tool" href="options.html" onClick={openSettings}>
           SETTINGS

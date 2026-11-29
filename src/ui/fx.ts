@@ -113,6 +113,34 @@ export const sounds = {
     ),
   /** Soft and low: a miss is information, not a punishment. */
   miss: () => blip([[392, 0, 0.12]], 'triangle', 0.05),
+  /** Pip eating: two short noisy crunches. */
+  crunch: () =>
+    blip(
+      [
+        [140, 0, 0.05],
+        [110, 0.07, 0.05],
+      ],
+      'sawtooth',
+      0.035,
+    ),
+  /** New trait: a rising arpeggio; rarer traits get more notes. */
+  jingle: (notes = 4) =>
+    blip(
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].slice(0, Math.max(3, notes)).map((f, i) => [f, i * 0.09, 0.14] as const),
+      'square',
+      0.05,
+    ),
+  hatch: () =>
+    blip(
+      [
+        [392, 0, 0.1],
+        [523.25, 0.1, 0.1],
+        [659.25, 0.2, 0.1],
+        [1046.5, 0.32, 0.3],
+      ],
+      'square',
+      0.05,
+    ),
   crack: () =>
     blip(
       [
@@ -123,6 +151,43 @@ export const sounds = {
       0.04,
     ),
 };
+
+// ---------- Food flying into Pip's beak ----------
+
+/**
+ * Flies a sprite canvas from one page point to another on a little arc, in
+ * whole-frame steps so it stays pixel-crisp. Resolves when it lands.
+ */
+export function flyTo(icon: HTMLCanvasElement, from: { x: number; y: number }, to: { x: number; y: number }): Promise<void> {
+  const ms = reducedMotion() ? 1 : 420;
+  icon.className = 'flying-food';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.style.left = `${from.x - icon.width / 2}px`;
+  icon.style.top = `${from.y - icon.height / 2}px`;
+  document.body.appendChild(icon);
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const lift = Math.min(-60, dy * 0.5 - 40);
+  const frames = Array.from({ length: 9 }, (_, i) => {
+    const t = i / 8;
+    const x = dx * t;
+    const y = dy * t + lift * 4 * t * (1 - t);
+    const s = 1 - 0.4 * t;
+    return { transform: `translate(${Math.round(x / 4) * 4}px, ${Math.round(y / 4) * 4}px) scale(${s})` };
+  });
+  return new Promise((resolve) => {
+    if (typeof icon.animate !== 'function') {
+      icon.remove();
+      resolve();
+      return;
+    }
+    const anim = icon.animate(frames, { duration: ms, easing: 'steps(8, end)', fill: 'forwards' });
+    anim.onfinish = () => {
+      icon.remove();
+      resolve();
+    };
+  });
+}
 
 // ---------- Speech (French cards) ----------
 

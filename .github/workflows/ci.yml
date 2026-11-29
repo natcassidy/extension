@@ -23,6 +23,8 @@ jobs:
         run: npm run validate
       - name: Unit tests
         run: npm test
+      - name: Simulator (60 days)
+        run: npm run simulate
       - name: Build unpacked extension
         run: npm run build
       - name: End-to-end test in Chromium

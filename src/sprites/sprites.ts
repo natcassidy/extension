@@ -81,6 +81,36 @@ export const NEST = sprite([
   '.....kkkkkkkkkkkkkk.....',
 ]);
 
+/** The nest, 32×8, wide enough for a grown bird to perch on (Stage 2). */
+export const NEST_WIDE = sprite([
+  'kbbk..kbk.kbbk..kbk.kbbk..kbk.kk',
+  'kbdbkkbdbkkbdbkkbdbkkbdbkkbdbkkk',
+  'kbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbk',
+  'kbdbbdbbdbbdbbdbbdbbdbbdbbdbbdbk',
+  '.kbbbbbbbbbbbbbbbbbbbbbbbbbbbbk.',
+  '..kbdbbdbbdbbdbbdbbdbbdbbdbbdk..',
+  '...kkbbbbbbbbbbbbbbbbbbbbbbkk...',
+  '.....kkkkkkkkkkkkkkkkkkkkkk.....',
+]);
+
+/**
+ * The egg split along a zigzag for the hatch sequence: the top flies off,
+ * the bottom stays in the nest for a moment with the hatchling in it.
+ */
+export function eggHalves(): { top: Sprite; bottom: Sprite } {
+  const cut = (x: number) => 8 + (x % 2);
+  const half = (keep: (x: number, y: number) => boolean) =>
+    sprite(EGG.rows.map((row, y) => row.replace(/./g, (c, x: number) => (keep(x, y) ? c : '.'))));
+  const top = half((x, y) => y < cut(x));
+  // Outline the jagged edge of the bottom half so it reads as broken shell.
+  const bottom = sprite(
+    half((x, y) => y >= cut(x)).rows.map((row, y) =>
+      row.replace(/./g, (c, x: number) => (c !== '.' && y === cut(x) ? 'k' : c)),
+    ),
+  );
+  return { top, bottom };
+}
+
 /** Food icons, 8×8, one per skill. Redrawn from the mockup in the fixed palette. */
 export const FOOD_SPRITES = {
   coffee: sprite([

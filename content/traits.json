@@ -1,0 +1,184 @@
+{
+  "traits": [
+    {
+      "id": "caffeinated",
+      "name": "Caffeinated",
+      "family": "skill",
+      "skill": "java",
+      "tier": 1,
+      "rarity": "common",
+      "slot": "aura",
+      "look": "Steam curls off its crest.",
+      "when": {
+        "tier": {
+          "java": 1
+        }
+      }
+    },
+    {
+      "id": "espresso-shot",
+      "name": "Espresso Shot",
+      "family": "skill",
+      "skill": "java",
+      "tier": 2,
+      "rarity": "uncommon",
+      "slot": "held",
+      "look": "Holds a tiny cup and is slightly jittery.",
+      "when": {
+        "tier": {
+          "java": 2
+        }
+      }
+    },
+    {
+      "id": "fluffy",
+      "name": "Fluffy",
+      "family": "skill",
+      "skill": "aws",
+      "tier": 1,
+      "rarity": "common",
+      "slot": "neck",
+      "look": "Its feathers puff up like a little cumulus.",
+      "when": {
+        "tier": {
+          "aws": 1
+        }
+      }
+    },
+    {
+      "id": "personal-cloud",
+      "name": "Personal Cloud",
+      "family": "skill",
+      "skill": "aws",
+      "tier": 2,
+      "rarity": "uncommon",
+      "slot": "floating",
+      "look": "A small cloud floats overhead. It drizzles on misses.",
+      "when": {
+        "tier": {
+          "aws": 2
+        }
+      }
+    },
+    {
+      "id": "tidy",
+      "name": "Tidy",
+      "family": "skill",
+      "skill": "sql",
+      "tier": 1,
+      "rarity": "common",
+      "slot": "tail",
+      "look": "Tail feathers sorted into neat rows.",
+      "when": {
+        "tier": {
+          "sql": 1
+        }
+      }
+    },
+    {
+      "id": "spectacles",
+      "name": "Spectacles",
+      "family": "skill",
+      "skill": "sql",
+      "tier": 2,
+      "rarity": "uncommon",
+      "slot": "face",
+      "look": "Round reading glasses.",
+      "when": {
+        "tier": {
+          "sql": 2
+        }
+      }
+    },
+    {
+      "id": "dotted",
+      "name": "Dotted",
+      "family": "skill",
+      "skill": "math",
+      "tier": 1,
+      "rarity": "common",
+      "slot": "plumage",
+      "look": "Polka dots on the wings.",
+      "when": {
+        "tier": {
+          "math": 1
+        }
+      }
+    },
+    {
+      "id": "geometric-plumage",
+      "name": "Geometric Plumage",
+      "family": "skill",
+      "skill": "math",
+      "tier": 2,
+      "rarity": "uncommon",
+      "slot": "plumage",
+      "look": "Triangle patterns across its feathers.",
+      "when": {
+        "tier": {
+          "math": 2
+        }
+      }
+    },
+    {
+      "id": "bonjour",
+      "name": "Bonjour",
+      "family": "skill",
+      "skill": "french",
+      "tier": 1,
+      "rarity": "common",
+      "slot": "voice",
+      "look": "Greets you in French, by time of day.",
+      "when": {
+        "tier": {
+          "french": 1
+        }
+      }
+    },
+    {
+      "id": "beret",
+      "name": "Beret",
+      "family": "skill",
+      "skill": "french",
+      "tier": 2,
+      "rarity": "uncommon",
+      "slot": "head",
+      "look": "A red beret, worn at an angle.",
+      "when": {
+        "tier": {
+          "french": 2
+        }
+      }
+    },
+    {
+      "id": "inky",
+      "name": "Inky",
+      "family": "skill",
+      "skill": "research",
+      "tier": 1,
+      "rarity": "common",
+      "slot": "face",
+      "look": "An ink-stained beak tip.",
+      "when": {
+        "tier": {
+          "research": 1
+        }
+      }
+    },
+    {
+      "id": "monocle",
+      "name": "Monocle",
+      "family": "skill",
+      "skill": "research",
+      "tier": 2,
+      "rarity": "uncommon",
+      "slot": "face",
+      "look": "A gold monocle on a chain.",
+      "when": {
+        "tier": {
+          "research": 2
+        }
+      }
+    }
+  ]
+}

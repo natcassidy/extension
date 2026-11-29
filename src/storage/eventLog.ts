@@ -40,7 +40,11 @@ export async function appendEvent(input: PipEventInput, ts: number = Date.now())
   const db = await openDb();
   const event = { ...input, v: 1, ts } as PipEvent;
   const tx = db.transaction(STORE, 'readwrite');
-  const id = await done(tx.objectStore(STORE).add(event));
+  const req = tx.objectStore(STORE).add(event);
+  // Commit straight away rather than when the task ends, which shrinks the
+  // window in which closing the tab could lose this event.
+  tx.commit?.();
+  const id = await done(req);
   return { ...event, id: id as number };
 }
 

@@ -9,6 +9,7 @@ _Nov 28, 2026 · Nathaniel Cassidy_
 
 ## Contents
 
+- [Status and next up](#status-and-next-up)
 - [Vision and goals](#vision-and-goals)
 - [Design pillars (rules for every agent)](#design-pillars-rules-for-every-agent)
 - [Architecture guidelines](#architecture-guidelines)
@@ -19,6 +20,34 @@ _Nov 28, 2026 · Nathaniel Cassidy_
 - [Stage 4: The full trait system and the game layer](#stage-4-the-full-trait-system-and-the-game-layer)
 - [Stage 5: Keeping it fresh, polish and hardening](#stage-5-keeping-it-fresh-polish-and-hardening)
 - [Content guidelines and open questions](#content-guidelines-and-open-questions)
+
+---
+
+## Status and next up
+
+_Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 2026._
+
+- **Done:** Stage 1, merged to `main` (v0.1.0). See [`CHANGELOG.md`](../CHANGELOG.md) and [`docs/research/stage-1.md`](research/stage-1.md).
+- **Next:** Stage 2. Start with `docs/research/stage-2.md` answering the Stage 2 research questions, then the deliverables in order.
+- **Sign-off doesn't block.** The user has said not to wait for the "Stage N accepted by the user" box before starting the next stage. Never tick that box yourself.
+
+**Decisions the user has made (from the open questions at the end of this plan):**
+
+- **The name stays "Pip".** The Stage 2 deliverable "Naming flow at hatch" becomes a hatch moment where Pip introduces itself; there is no name prompt.
+- **The toll covers Reddit only** (Stage 4). Keep the site list in settings so it can change later.
+- **Personal use only; no Chrome Web Store.** Skip the Stage 5 Web Store preparation item; keep privacy and permissions minimal anyway.
+- **Video topic:** a sect of Catholicism that broke away in the 1900s and had a blind pope. The user has not given the research questions yet. Follow the content rules: research quests use the user's own topic and questions, never invent facts about religious traditions, and point to sources the user checks.
+
+**Handy for Stage 2:**
+
+- The proposed art pipeline for the bird and trait layers, and the reasons sprites are text maps, are in [`docs/research/stage-1.md`](research/stage-1.md#3-pixel-art-pipeline). Sprites and the layered canvas renderer live in `src/sprites/`.
+- `src/engine/stats.ts` is where the Pip engine should grow: pure functions from the event log, with `now` passed in.
+- Rules and thresholds belong in `content/rules.json`, validated by `src/content/schema.ts`.
+
+**Known loose ends:**
+
+- Starred (★) Chrome facts in the Stage 1 research note were written without access to developer.chrome.com. Check the WebAssembly CSP one before Stage 3's SQL runner.
+- Saving an event is asynchronous. Closing the tab within a few milliseconds of answering could still lose that one event (the transaction now commits immediately, which makes this rare).
 
 ---
 
@@ -526,9 +555,13 @@ Cards decide whether Pip teaches anything, so every card follows the same rules 
 **Open questions for the user**
 
 - [ ] What is the current video topic and its main research questions?
-- [ ] Which sites should the toll cover: only Reddit and YouTube, or others too?
-- [ ] Should Pip's name stay "Pip", or be chosen at hatch?
-- [ ] Is publishing to the Chrome Web Store a goal, or is this personal only?
+  - _Answered in part (Nov 29, 2026):_ a sect of Catholicism that broke away in the 1900s and had a blind pope. The main research questions are still to come.
+- [x] Which sites should the toll cover: only Reddit and YouTube, or others too?
+  - _Answer (Nov 29, 2026):_ **Reddit only.**
+- [x] Should Pip's name stay "Pip", or be chosen at hatch?
+  - _Answer (Nov 29, 2026):_ **The name stays "Pip".**
+- [x] Is publishing to the Chrome Web Store a goal, or is this personal only?
+  - _Answer (Nov 29, 2026):_ **Personal only.** No Web Store publishing.
 
 **How agents should work**
 

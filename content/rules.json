@@ -1,8 +1,19 @@
 {
   "sessionGapMinutes": 30,
-  "xp": { "correctBase": 5, "correctPerDifficulty": 5, "wrong": 2 },
-  "levels": { "firstLevelXp": 60, "growth": 1.2 },
-  "priorityWeights": { "main": 4, "steady": 2, "treat": 1 },
+  "xp": {
+    "correctBase": 5,
+    "correctPerDifficulty": 5,
+    "wrong": 2
+  },
+  "levels": {
+    "firstLevelXp": 60,
+    "growth": 1.2
+  },
+  "priorityWeights": {
+    "main": 4,
+    "steady": 2,
+    "treat": 1
+  },
   "defaultPriority": {
     "aws": "main",
     "sql": "steady",
@@ -11,7 +22,12 @@
     "french": "treat",
     "research": "treat"
   },
-  "warmup": { "start": 1, "max": 5, "stepUpOnCorrect": 1, "stepDownOnWrong": 1 },
+  "warmup": {
+    "start": 1,
+    "max": 5,
+    "stepUpOnCorrect": 1,
+    "stepDownOnWrong": 1
+  },
   "egg": {
     "cracksToHatch": 5,
     "captions": [
@@ -22,5 +38,40 @@
       "THE CRACKS ARE SPREADING.",
       "ALMOST READY TO HATCH. IT'S LISTENING."
     ]
+  },
+  "growth": {
+    "fledgling": 100,
+    "songbird": 500
+  },
+  "tiers": [
+    10,
+    50,
+    150,
+    400
+  ],
+  "traitsFromStage": "fledgling",
+  "day": {
+    "wakeHour": 7,
+    "sleepHour": 23,
+    "lateNightHour": 22
+  },
+  "hunger": {
+    "start": 60,
+    "perCorrect": 12,
+    "perMiss": 4,
+    "lossPerWakingHour": 4,
+    "hungryBelow": 30
+  },
+  "mood": {
+    "napAfterMinutes": 120,
+    "nightNapAfterMinutes": 30,
+    "happyMinutes": 3
+  },
+  "freshness": {
+    "halfLifeDays": 10,
+    "perCorrect": 40,
+    "perMiss": 15,
+    "dustyBelow": 50,
+    "fadedBelow": 20
   }
 }

@@ -12,7 +12,13 @@ const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 describe('content', () => {
   it('all content files pass the schema', () => {
     const cardFiles = Object.fromEntries(readdirSync(join(root, 'cards')).map((f) => [f, read(join(root, 'cards', f))]));
-    const r = validateContent({ cardFiles, rules: read(join(root, 'rules.json')), skills: read(join(root, 'skills.json')) });
+    const r = validateContent({
+      cardFiles,
+      rules: read(join(root, 'rules.json')),
+      skills: read(join(root, 'skills.json')),
+      traits: read(join(root, 'traits.json')),
+      lines: read(join(root, 'lines.json')),
+    });
     expect(r.errors).toEqual([]);
     expect(r.cardCount).toBeGreaterThanOrEqual(40);
   });

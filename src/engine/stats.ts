@@ -2,7 +2,7 @@
 // No side effects, no clock reads: callers pass `now`.
 import type { Food, Rules, Skill } from '../content/schema.ts';
 import { FOOD_FOR_SKILL, SKILLS } from '../content/constants.ts';
-import type { PipEvent } from './events.ts';
+import { isCardEvent, type PipEvent } from './events.ts';
 
 export function xpForEvent(e: PipEvent, rules: Rules): number {
   if (e.type !== 'card_answered') return 0;
@@ -56,6 +56,7 @@ export function sessionState(events: readonly PipEvent[], now: number, rules: Ru
   let cursor = now;
   for (let i = events.length - 1; i >= 0; i--) {
     const e = events[i]!;
+    if (!isCardEvent(e)) continue;
     if (cursor - e.ts > gap) break;
     start = i;
     cursor = e.ts;
@@ -65,6 +66,7 @@ export function sessionState(events: readonly PipEvent[], now: number, rules: Ru
   const state: SessionState = { seen: new Set(), target: w.start, combo: 0, answered: 0, lastCardId: null };
   for (let i = start; i < events.length; i++) {
     const e = events[i]!;
+    if (!isCardEvent(e)) continue;
     state.seen.add(e.cardId);
     state.lastCardId = e.cardId;
     if (e.type === 'card_answered') {

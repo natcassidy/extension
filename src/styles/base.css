@@ -245,7 +245,7 @@ a {
 
 .scene {
   position: relative;
-  height: 380px;
+  height: 420px;
   overflow: hidden;
   background: var(--sky);
   border-bottom: var(--border);
@@ -270,17 +270,112 @@ a {
   line-height: 1.1;
 }
 
-.egg-spot {
+.caption .muted,
+.caption .translation {
+  color: var(--slate);
+}
+
+.caption .translation {
+  display: block;
+  font-size: 20px;
+}
+
+/* Pip's speech bubble: the caption box with a tail pointing down at Pip. */
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 10px);
+  bottom: -16px;
+  width: 16px;
+  height: 12px;
+  background: var(--cream);
+  border: var(--border);
+  border-top: 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.bubble.sleeping {
+  font-size: 22px;
+}
+
+.pip-spot {
   position: absolute;
   left: 50%;
-  bottom: 62px;
+  bottom: 34px;
   transform: translateX(-50%);
 }
 
-.egg-spot canvas {
+.pip-spot canvas {
   display: block;
-  width: 192px;
-  height: 176px;
+  width: 224px;
+  height: 273px;
+}
+
+.hop {
+  animation: hop 480ms steps(6, end);
+}
+
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-28px); }
+  60% { transform: translateY(-14px); }
+  80% { transform: translateY(0); }
+  90% { transform: translateY(-4px); }
+}
+
+.shake {
+  animation: shake 300ms steps(4, end) 3;
+  transform-origin: 50% 90%;
+}
+
+@keyframes shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+
+/* Espresso Shot: slightly jittery, a two-pixel buzz every few seconds. */
+.jittery {
+  animation: jitter 3.2s steps(1, end) infinite;
+}
+
+@keyframes jitter {
+  0%, 88%, 100% { transform: translateX(0); }
+  90% { transform: translateX(7px); }
+  92% { transform: translateX(-7px); }
+  94% { transform: translateX(7px); }
+  96% { transform: translateX(0); }
+}
+
+.zzz {
+  position: absolute;
+  right: 18px;
+  top: 92px;
+  font-family: var(--label);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--navy);
+  animation: drift 2.4s steps(6, end) infinite;
+}
+
+.zzz span {
+  position: relative;
+  left: 6px;
+  top: -14px;
+  font-size: 26px;
+}
+
+@keyframes drift {
+  0% { transform: translate(0, 6px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(10px, -22px); opacity: 0; }
+}
+
+.flying-food {
+  position: fixed;
+  z-index: 11;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
 
 .wobble {
@@ -609,8 +704,260 @@ kbd {
   image-rendering: pixelated;
 }
 
+/* ---------- Reveals ---------- */
+
+.reveal-body {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.reveal-art {
+  background: var(--sky);
+  border: var(--border);
+  padding: 8px;
+  animation: pop 420ms steps(5, end);
+}
+
+.reveal-art canvas {
+  display: block;
+  width: 192px;
+  height: 192px;
+}
+
+.reveal-text {
+  flex: 1 1 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reveal-text .prompt {
+  font-size: 32px;
+}
+
+.reveal-line {
+  margin: 0;
+  font-size: 24px;
+  color: var(--plum);
+}
+
+.reveal-uncommon .reveal-art {
+  box-shadow: 0 0 0 4px var(--green);
+}
+
+.reveal-rare .reveal-art,
+.reveal-epic .reveal-art,
+.reveal-legendary .reveal-art {
+  box-shadow: 0 0 0 4px var(--pink), 0 0 0 8px var(--yellow);
+}
+
+@keyframes pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.rarity {
+  display: inline-block;
+  padding: 2px 8px;
+  font-family: var(--label);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--black);
+  background: var(--silver);
+}
+
+.rarity-uncommon {
+  background: var(--green);
+}
+
+.rarity-rare {
+  background: var(--sky);
+}
+
+.rarity-epic {
+  background: var(--pink);
+}
+
+.rarity-legendary {
+  background: var(--yellow);
+}
+
+/* ---------- Field Journal ---------- */
+
+.journal {
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  background: var(--cream);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  color: var(--black);
+}
+
+.journal::backdrop {
+  background: rgb(29 43 83 / 0.85);
+}
+
+.journal-inner {
+  padding: 20px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.journal-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.journal-head h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.journal-head .btn {
+  margin-left: auto;
+}
+
+.journal h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.journal p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--slate);
+}
+
+.growth {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.growth li {
+  border: 3px solid var(--black);
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  background: var(--silver);
+}
+
+.growth li.on {
+  background: var(--yellow);
+}
+
+.growth li .label {
+  font-size: 14px;
+}
+
+.freshness {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 6px 24px;
+}
+
+.freshness li {
+  display: grid;
+  grid-template-columns: 84px 1fr 108px;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar {
+  display: block;
+  height: 14px;
+  border: 3px solid var(--black);
+  background: var(--silver);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+
+.bar.look-dusty > span {
+  background: var(--orange);
+}
+
+.bar.look-faded > span {
+  background: var(--slate);
+}
+
+.trait-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  gap: 12px;
+}
+
+.trait {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  border: 3px solid var(--black);
+  background: var(--cream);
+}
+
+.trait.locked {
+  border-style: dashed;
+}
+
+.trait canvas {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  background: var(--sky);
+  border: 3px solid var(--black);
+}
+
+.trait.locked canvas {
+  background: var(--silver);
+}
+
+.trait h4 {
+  margin: 4px 0;
+  font-family: var(--label);
+  font-size: 18px;
+}
+
+.trait-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 18px;
+}
+
+.trait .bar {
+  margin: 6px 0 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .wobble {
+  .wobble,
+  .hop,
+  .shake,
+  .jittery,
+  .reveal-art {
+    animation: none;
+  }
+  .zzz {
     animation: none;
   }
 }

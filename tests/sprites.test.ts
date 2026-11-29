@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { EGG, EGG_CRACKS, FOOD_SPRITES, NEST, crackLayer, type Sprite } from '../src/sprites/sprites.ts';
+import { EGG, EGG_CRACKS, FOOD_SPRITES, NEST, crackLayer, sprite, type Sprite } from '../src/sprites/sprites.ts';
 import { PALETTE, SPRITE_CODES, TEXT_PAIRS, contrast } from '../src/sprites/palette.ts';
+import { NEUTRAL, STAGE_ART, posedBody, FRAME, type BirdStage } from '../src/sprites/bird.ts';
+import { pipLayers } from '../src/sprites/compose.ts';
+import { FADED_MAP, dusty, faded, recolour } from '../src/sprites/filters.ts';
+import { TRAIT_ART } from '../src/sprites/traitArt.ts';
+import traitsJson from '../content/traits.json';
+import type { Trait } from '../src/content/schema.ts';
 
 const all: [string, Sprite][] = [['egg', EGG], ['nest', NEST], ...Object.entries(FOOD_SPRITES)];
 
@@ -44,5 +50,129 @@ describe('palette', () => {
   });
   it.each(TEXT_PAIRS)('%s on %s reaches 4.5:1 (%s)', (fg, bg) => {
     expect(contrast(PALETTE[fg], PALETTE[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+// ---------- Stage 2: the bird, its traits and its looks ----------
+
+const traits = traitsJson.traits as Trait[];
+const birdStages: BirdStage[] = ['hatchling', 'fledgling', 'songbird'];
+const pixels = (s: Sprite) => s.rows.join('').replace(/\./g, '').length;
+
+describe('bird', () => {
+  it.each(birdStages)('%s fits the 32×32 frame, uses palette codes, and its anchors land on the bird', (stage) => {
+    const art = STAGE_ART[stage];
+    for (const s of [art.body, art.wings]) {
+      expect(s.w).toBe(FRAME);
+      for (const row of s.rows) for (const ch of row) expect(ch === '.' || ch in SPRITE_CODES).toBe(true);
+    }
+    expect(art.bodyY + art.body.h).toBeLessThanOrEqual(FRAME);
+    const at = (x: number, y: number) => art.body.rows[y - art.bodyY]?.[x];
+    const { eyeL, eyeR, beak } = art.anchors;
+    for (const [x, y] of [eyeL, eyeR]) {
+      expect(at(x, y)).toBe('k');
+      expect(at(x + 1, y)).toBe('w'); // the glint
+    }
+    expect(at(beak[0], beak[1])).toBe('o');
+    // Every wing pixel sits on the body, not in the air.
+    art.wings.rows.forEach((row, ry) =>
+      [...row].forEach((c, x) => c !== '.' && expect(at(x, art.wingsY + ry)).not.toBe('.')),
+    );
+  });
+
+  it('stages grow: each is bigger than the last', () => {
+    const sizes = birdStages.map((s) => pixels(STAGE_ART[s].body));
+    expect(sizes[1]).toBeGreaterThan(sizes[0]!);
+    expect(sizes[2]).toBeGreaterThan(sizes[1]!);
+  });
+
+  it('poses change only the face', () => {
+    for (const stage of birdStages) {
+      const open = posedBody(stage, NEUTRAL);
+      for (const pose of [
+        { eyes: 'closed', beakOpen: false },
+        { eyes: 'happy', beakOpen: true },
+      ] as const) {
+        const other = posedBody(stage, pose);
+        expect(other.rows).not.toEqual(open.rows);
+        let changed = 0;
+        open.rows.forEach((r, y) => [...r].forEach((c, x) => c !== other.rows[y]![x] && changed++));
+        expect(changed).toBeLessThanOrEqual(16);
+      }
+    }
+  });
+});
+
+describe('trait art', () => {
+  it('every trait in the catalogue has art', () => {
+    for (const t of traits) expect(TRAIT_ART[t.id], t.id).toBeTypeOf('function');
+  });
+
+  it.each(birdStages)('every trait stays inside the frame on a %s, in every look and frame', (stage) => {
+    for (const t of traits) {
+      for (const look of ['fresh', 'dusty', 'faded'] as const) {
+        for (const frame of [0, 1]) {
+          const layers = pipLayers({ stage, frame, drizzle: true, traits: [{ id: t.id, slot: t.slot, look }] });
+          for (const { sprite: s, x, y } of layers) {
+            s.rows.forEach((row, ry) =>
+              [...row].forEach((c, rx) => {
+                if (c === '.') return;
+                expect(c in SPRITE_CODES, `${t.id} uses unknown code ${c}`).toBe(true);
+                expect(x + rx, `${t.id} x on ${stage}`).toBeGreaterThanOrEqual(0);
+                expect(x + rx, `${t.id} x on ${stage}`).toBeLessThan(FRAME);
+                expect(y + ry, `${t.id} y on ${stage}`).toBeGreaterThanOrEqual(0);
+                expect(y + ry, `${t.id} y on ${stage}`).toBeLessThan(FRAME);
+              }),
+            );
+          }
+        }
+      }
+    }
+  });
+
+  it('traits with art add pixels to the picture; voices add none', () => {
+    for (const t of traits) {
+      const layers = TRAIT_ART[t.id]!({ stage: 'songbird', frame: 0 });
+      const n = layers.reduce((sum, l) => sum + pixels(l.sprite), 0);
+      if (t.slot === 'voice') expect(n).toBe(0);
+      else expect(n, t.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('layers are drawn in slot order, one trait per slot', () => {
+    const layers = pipLayers({
+      stage: 'songbird',
+      traits: [
+        { id: 'personal-cloud', slot: 'floating', look: 'fresh' },
+        { id: 'caffeinated', slot: 'aura', look: 'fresh' },
+      ],
+    });
+    // feet first, then aura (2 steam wisps), then the body; floating comes last.
+    expect(layers[3]!.y).toBe(STAGE_ART.songbird.bodyY);
+    expect(layers[3]!.sprite.rows).toEqual(posedBody('songbird', NEUTRAL).rows.slice(0, layers[3]!.sprite.h));
+    expect(layers.at(-1)!.sprite.rows[0]).toContain('kkk');
+  });
+});
+
+describe('looks and palette swaps', () => {
+  const sample = sprite(['kyop', 'wcrg']);
+
+  it('faded maps every colour to the grey ramp and keeps outlines', () => {
+    for (const [code, grey] of Object.entries(FADED_MAP)) {
+      expect(['k', 'd', 's', 'w']).toContain(grey);
+      if (code === 'k') expect(grey).toBe('k');
+    }
+    expect(faded(sample).rows.join('')).toMatch(/^[kdsw]+$/);
+  });
+
+  it('dusty dulls colours and sprinkles a stable dust pattern', () => {
+    const d = dusty(sample, 0, 0);
+    expect(d.rows[0]![0]).toBe('k');
+    expect(d.rows.join('')).not.toContain('y');
+    expect(dusty(sample, 0, 0)).toEqual(d);
+  });
+
+  it('recolour swaps by code, not by nearest colour', () => {
+    expect(recolour(sample, { y: 'p', p: 'y' }).rows[0]).toBe('kpoy');
   });
 });

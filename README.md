@@ -31,15 +31,22 @@ Pip's card in `chrome://extensions`. Your progress is kept.
 | `npm run test:e2e` | Loads `dist/` into Chromium with Playwright and plays a few cards |
 | `npm run validate` | Validate every content file against the schema |
 | `npm run icons` | Re-render the PNG icons from the egg sprite |
+| `npm run simulate` | Feed the Pip engine 60 days of fake events and print growth, traits and freshness (`-- --profile light`, `-- --half-life 14`, `-- --seed 3`) |
+| `npm run sprites` | Render a contact sheet of every stage, pose, trait and look to `pip-preview.png` |
 
 ## Layout
 
-- `content/` — cards (`content/cards/*.json`), skills and tunable rules. Add a
-  card by editing JSON; no code change needed. The schema is in
-  `src/content/schema.ts`.
+- `content/` — cards (`content/cards/*.json`), skills, traits
+  (`traits.json`, unlock conditions as data), Pip's lines (`lines.json`) and
+  tunable rules (`rules.json`: growth, hunger, moods, freshness). Add a card,
+  a line or rebalance a trait by editing JSON; no code change needed. The
+  schemas are in `src/content/schema.ts`.
 - `src/engine/` — pure functions: event types, stats and XP from the event log,
-  session and warm-up ramp, card picker.
+  session and warm-up ramp, card picker, the Pip engine (`pip.ts`: stage,
+  hunger, mood, freshness, traits), line picking and the balancing simulator.
 - `src/storage/` — IndexedDB event log, settings in `chrome.storage.local`.
-- `src/sprites/` — palette and text-map sprites, layered canvas renderer.
+- `src/sprites/` — palette and text-map sprites, layered canvas renderer, the
+  bird for each stage with anchor points (`bird.ts`), trait art
+  (`traitArt.ts`), dusty/faded looks and palette swaps (`filters.ts`).
 - `src/ui/`, `src/options/` — the new tab and the settings page (Preact).
 - `docs/research/` — research notes for each stage.

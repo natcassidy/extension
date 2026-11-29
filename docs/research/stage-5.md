@@ -121,8 +121,8 @@ keep `Tab` inside, and give focus back when closed.
 - **Weekend raids.** Every Saturday and Sunday a raid monster sits by the
   nest ("The N+1 Hydra", "Cold Start Yeti"…, 12 in `content/raids.json`).
   Each right answer that weekend is a hit. Its health is set from your own
-  pace (about one active day of right answers, between 5 and 30), so light
-  users win too. **A monster that isn't beaten stays, wounded, for the next
+  pace (0.8 of an active day's right answers, between 5 and 30), so light
+  users win too, and one active weekend day is usually enough. **A monster that isn't beaten stays, wounded, for the next
   weekend**: nothing is lost by missing one. Beaten monsters go into a
   collection in the journal. Raids are not traits; the 107-trait catalogue is
   unchanged.
@@ -165,5 +165,35 @@ keep `Tab` inside, and give focus back when closed.
 Past two months the trait stream thins out (Stage 4's loose end). Raids,
 advent doors and unlocks add "new things" that aren't traits, so the
 simulator now counts a **new thing** as any of: a trait reveal, a raid
-monster beaten, an advent door, or a new unlock. Results are filled in below
-from `npm run simulate -- --days 180 --seeds 12`.
+monster beaten, an advent door, or a new unlock.
+
+**60 days, 12 seeds** (`npm run simulate -- --seeds 12`). The Stage 4 trait
+targets are unchanged (steady: a new trait every 3.3 days, longest wait 5.3
+days on average, worst 8).
+
+| Profile | Longest quiet spell, mean (worst) | Raid monsters beaten |
+| --- | --- | --- |
+| Light (3 cards a day) | 9.7 days (15) | 3.0 |
+| Steady (15) | 4.3 days (6) | 13.3 |
+| Binge (40) | 4.0 days (5) | 14.3 |
+
+**180 days, 4 seeds** (`npm run simulate -- --days 180 --seeds 4`), where the
+loose end was:
+
+| Profile | Traits only: longest gap, mean (worst) | Anything new: longest quiet spell, mean (worst) | Mean gap after day 60 |
+| --- | --- | --- | --- |
+| Light | 24.3 days (35) | 13.0 days (15) | 5.1 days |
+| Steady | 29.0 days (37) | 7.8 days (8) | 3.1 days |
+| Binge | 36.8 days (54) | 8.5 days (12) | 2.7 days |
+
+**Tuning.** With raid health at one full active day of right answers, the
+steady profile's worst quiet spell over 180 days was 13 days: a weekend with
+only one active day often fell just short. At 0.8 of a day it dropped to 8,
+so `raids.hpPerActiveDay` is 0.8. `tests/simulate.test.ts` checks the steady
+profile never waits more than 10 days for something new over 150 days (two
+seeds), and that a December gives all 24 advent doors and Advent Star.
+
+**What's left.** A light user's quiet spells come mostly before Pip is a
+fledgling (raids open at fledgling, about day 24) and from weekends with no
+cards. Opening raids at hatchling would shorten that; left as is so a brand
+new Pip isn't busy with monsters on day 2.

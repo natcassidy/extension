@@ -54,7 +54,7 @@ _Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 
 - **Feathers** didn't exist; they are now counted from the log (one per 10 right answers) and only spent on missed advent doors (3 each).
 - **Onboarding comes after the hatch**, not before the first card (pillar 1). Two questions with defaults: main goal, and which sites (if any) get the toll.
 - **Gradual unlocks** (`content/unlocks.json`) apply to new installs only. The v0.5 upgrade marks everything as found for anyone who already used Pip, silently.
-- **Weekend raids** are a collection of 12 monsters, not traits (the 107-trait catalogue is unchanged). An unbeaten monster waits for the next weekend, wounded.
+- **Weekend raids** are a collection of 12 monsters, not traits (the 107-trait catalogue is unchanged). An unbeaten monster waits for the next weekend, wounded. Health is 0.8 of an active day's right answers (5 to 30), tuned so one active weekend day is usually enough.
 - **Your own cards** live in the event log (`card_made`, `card_removed`) and never count toward AWS exam readiness.
 - **The sync backup** keeps everything that can't be recomputed plus as much recent card history as fits in about 90 kB.
 
@@ -74,7 +74,7 @@ _Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 
 
 **Known loose ends:**
 
-- **Past two months the trait stream still thins out**, but weekend raids (and advent doors in December) now fill the gaps: the steady profile gets something new at least every 10 days over five months (tested). A light user who skips weekends sees fewer raids; their longest quiet spell in the first two months is 9.7 days on average (worst 15), mostly before Pip is a fledgling.
+- **Past two months the trait stream still thins out** (steady: trait gaps up to 37 days over six months), but weekend raids and advent doors now fill the gaps: over six months the steady profile's longest wait for something new is 7.8 days on average (worst 8), tested at 10 or less over five months. A light user's longest quiet spell is 13 days on average (worst 15), mostly before Pip is a fledgling and on weekends with no cards.
 - **Advent and letters depend on the clock.** Unit tests cover them with fixed dates; the end-to-end test can't set the date, so they were checked by hand with a fixed clock (Dec 5, 2026).
 - The toll doesn't see navigation inside Reddit (it's a single-page site), so an open Reddit tab keeps working after the minutes run out; the next fresh visit shows a card. A content script could close that gap but would run on every Reddit page; not done, by design (pillar 9).
 - "Reviewed" for the 384 cards means: schema-valid, every source link answered 200, every live solution runs and passes, and an agent re-read them. No person has reviewed them yet; a spot-check by the user is worth doing, AWS first (including the 12 new craft cards).

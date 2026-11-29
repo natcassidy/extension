@@ -327,6 +327,7 @@ try {
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('?');
   await page.getByTestId('keys').waitFor();
+  await page.waitForFunction(() => document.querySelector('[data-testid="keys"]')?.contains(document.activeElement));
   await page.keyboard.press('Escape');
   await page.getByTestId('keys').waitFor({ state: 'detached' });
   step('"?" lists the keys, Escape closes it');

@@ -89,7 +89,7 @@ describe('weekend raids', () => {
   it('sets health from your own pace, clamped', () => {
     expect(raidHp([], sat, rules)).toBe(rules.raids.minHp);
     const steady = [0, 1, 2, 3].flatMap((d) => many(mon + d * DAY, 12));
-    expect(raidHp(steady, new Date(2026, 11, 5).getTime(), rules)).toBe(12);
+    expect(raidHp(steady, new Date(2026, 11, 5).getTime(), rules)).toBe(Math.round(12 * rules.raids.hpPerActiveDay));
     const binge = [0, 1].flatMap((d) => many(mon + d * DAY, 60));
     expect(raidHp(binge, new Date(2026, 11, 5).getTime(), rules)).toBe(rules.raids.maxHp);
   });
@@ -99,7 +99,7 @@ describe('weekend raids', () => {
     const s = raidState([...week, ...many(sat, 5)], sat + 10 * MIN, rules, raids, 0)!;
     expect(s.raid.id).toBe(raids[0]!.id);
     expect(s.here).toBe(true);
-    expect(s.hp).toBe(8);
+    expect(s.hp).toBe(Math.round(8 * rules.raids.hpPerActiveDay));
     expect(s.damage).toBe(5);
     expect(s.beaten).toBe(false);
     const won = raidState([...week, ...many(sat, 5), ...many(sun, 3)], sun + 10 * MIN, rules, raids, 0)!;
@@ -115,7 +115,7 @@ describe('weekend raids', () => {
     expect(tuesday.damage).toBe(4);
     const later = raidState([...ev, ...many(nextSat, 4)], nextSat + 10 * MIN, rules, raids, 0)!;
     expect(later.raid.id).toBe(raids[0]!.id);
-    expect(later.damage).toBe(8);
+    expect(later.damage).toBe(later.hp);
     expect(later.beaten).toBe(true);
   });
 

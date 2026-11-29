@@ -1,7 +1,7 @@
 // A native modal <dialog>: Chrome moves focus in, keeps Tab inside, closes
 // on Escape and gives focus back to whatever opened it.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 
 interface Props {
   title: string;
@@ -16,7 +16,7 @@ interface Props {
 export function Modal({ title, sub, class: cls, testid, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = `dlg-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal?.();
   }, []);

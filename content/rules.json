@@ -172,7 +172,7 @@
     "xp": 20
   },
   "raids": {
-    "hpPerActiveDay": 1,
+    "hpPerActiveDay": 0.8,
     "minHp": 5,
     "maxHp": 30,
     "lookbackDays": 14,

@@ -64,8 +64,9 @@ Behind the scenes:
   can't be saved.
 - The simulator now counts **anything new** (traits, raid wins, unlocks,
   advent doors). For the steady profile, the longest wait for something new
-  is 4.3 days on average in the first two months (worst 6), and a test checks
-  it stays at 10 days or less over five months.
+  is 4.3 days on average in the first two months (worst 6). Over six months
+  it's 7.8 days (worst 8), where traits alone left gaps of up to 37 days. A
+  test checks it stays at 10 days or less over five months.
 - The end-to-end test now also covers onboarding, gradual unlocks, the key
   list, writing and answering your own card, the raid log, night mode,
   reduced motion and importing an export.

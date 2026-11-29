@@ -196,6 +196,7 @@ a {
 
 .tools {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 

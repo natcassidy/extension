@@ -46,7 +46,9 @@ export function SceneExtras({ raid, hitKey, letter, advent, onLetter, onAdvent, 
           aria-label={
             raid.wonThisWeekend
               ? `${raid.raid.name}, beaten this weekend`
-              : `Weekend raid: ${raid.raid.name}, ${left} of ${raid.hp} health left. Right answers this weekend are hits.`
+              : raid.beaten
+                ? `${raid.raid.name} is beaten! Finish this card to see it go.`
+                : `Weekend raid: ${raid.raid.name}, ${left} of ${raid.hp} health left. Right answers this weekend are hits.`
           }
           title={raid.raid.blurb}
           data-testid="raid"
@@ -54,7 +56,7 @@ export function SceneExtras({ raid, hitKey, letter, advent, onLetter, onAdvent, 
           <span key={hitKey} class={hitKey > 0 ? 'raid-art hit' : 'raid-art'}>
             <PixelSprite layers={[{ sprite: raidSprite(raid.raid, raid.wonThisWeekend), x: 0, y: 0 }]} w={16} h={16} scale={4} />
           </span>
-          <span class="raid-name">{raid.raid.name}</span>
+          <span class="raid-name">{raid.beaten ? 'BEATEN!' : raid.raid.name}</span>
           {!raid.wonThisWeekend && (
             <span class="raid-hp" aria-hidden="true">
               <span style={{ width: `${(left / raid.hp) * 100}%` }} />

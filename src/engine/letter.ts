@@ -84,7 +84,10 @@ export function weeklyLetter(events: readonly PipEvent[], now: number, cfg: Lett
   const anything = reps > 0 || shownTraits.length > 0 || raidsBeaten.length > 0;
   if (!anything && !before.some((e) => e.ts < from)) return null;
 
-  const label = (s: Skill) => cfg.skills.find((x) => x.id === s)?.foodLabel.toLowerCase() ?? s;
+  const label = (s: Skill) => {
+    const name = cfg.skills.find((x) => x.id === s)?.foodLabel.toLowerCase() ?? s;
+    return name === 'pie' ? 'slices of pie' : name;
+  };
   const paragraphs: string[] = [];
   const key = `letter:${week}`;
 
@@ -96,13 +99,13 @@ export function weeklyLetter(events: readonly PipEvent[], now: number, cfg: Lett
     const more = fed.length > 3 ? ', plus a few other treats' : '';
     paragraphs.push(
       fed.length > 0
-        ? `This week I ate ${list(meals)}${more}. We met on ${days.size} ${days.size === 1 ? 'day' : 'days'}.`
+        ? `Last week I ate ${list(meals)}${more}. We met on ${days.size} ${days.size === 1 ? 'day' : 'days'}.`
         : `We met on ${days.size} ${days.size === 1 ? 'day' : 'days'}. Every card counts, even the tricky ones.`,
     );
   }
 
   const names = shownTraits.map((id) => cfg.pip.traits.find((t: Trait) => t.id === id)?.name).filter((n): n is string => !!n);
-  if (names.length > 0) paragraphs.push(`New this week: ${list(names)}. ${pick(NEW_TRAIT_TAILS, `${key}:trait`)}`);
+  if (names.length > 0) paragraphs.push(`New last week: ${list(names)}. ${pick(NEW_TRAIT_TAILS, `${key}:trait`)}`);
 
   const raidNames = raidsBeaten.map((id) => cfg.raids.find((r) => r.id === id)?.name).filter((n): n is string => !!n);
   if (raidNames.length > 0) paragraphs.push(`We chased off ${list(raidNames)} together. My wings are still tingling.`);
@@ -113,8 +116,8 @@ export function weeklyLetter(events: readonly PipEvent[], now: number, cfg: Lett
     const s = pick(dusty, `${key}:dusty`);
     const trait = cfg.pip.traits.find((t) => t.family === 'skill' && t.skill === s && end.earned.some((x) => x.id === t.id));
     const thing = trait ? `My ${trait.name}` : `My ${cfg.skills.find((x) => x.id === s)?.label ?? s} feathers`;
-    const food = label(s).replace(/s$/, '');
-    paragraphs.push(`${thing} is gathering a little dust. One ${food === 'pie' ? 'slice of pie' : food} would shine it right up.`);
+    const food = label(s) === 'slices of pie' ? 'slice of pie' : label(s).replace(/s$/, '');
+    paragraphs.push(`${thing} is gathering a little dust. One ${food} would shine it right up.`);
   }
 
   return {

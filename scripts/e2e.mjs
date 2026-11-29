@@ -551,7 +551,8 @@ try {
   await page.getByTestId('motion-reduce').check();
   await page.getByText('Saved.').waitFor();
   await page.goto('chrome://newtab/');
-  await card.waitFor();
+  // Whatever is up first (a card, an offer after the toll card's win, or a reveal) is fine here.
+  await page.locator('.card-panel').first().waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.night), 'on');
   assert.equal(await page.evaluate(() => document.documentElement.dataset.motion), 'reduce');
   await shot('17-night');
@@ -572,7 +573,7 @@ try {
   );
   assert.equal(after, data.events.length, 'the import replaced the log with the exported one');
   await page.goto('chrome://newtab/');
-  await card.waitFor();
+  await page.locator('.card-panel').first().waitFor();
   assert.equal(await page.getByTestId('stage').textContent(), 'EGG');
   step('importing an export replaces the log (after asking), and Pip follows it');
 

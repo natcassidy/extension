@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pip: pixel new tab",
   "short_name": "Pip",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A pixel-art bird on your new tab. Feed it by answering tiny learning cards.",
   "minimum_chrome_version": "120",
   "chrome_url_overrides": {
@@ -12,9 +12,31 @@
     "page": "options.html",
     "open_in_tab": true
   },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
   "permissions": [
     "storage",
-    "search"
+    "search",
+    "declarativeNetRequestWithHostAccess",
+    "alarms"
+  ],
+  "host_permissions": [
+    "*://*.reddit.com/*"
+  ],
+  "optional_host_permissions": [
+    "*://*/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "toll.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
   ],
   "icons": {
     "16": "icons/icon-16.png",

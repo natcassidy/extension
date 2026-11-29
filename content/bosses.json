@@ -1,0 +1,68 @@
+{
+  "bosses": [
+    {
+      "id": "aws-mini-exam",
+      "name": "AWS mini-exam",
+      "skill": "aws",
+      "blurb": "Five exam-style AWS questions in a row. Get four right to win.",
+      "types": [
+        "scenario",
+        "lookalike",
+        "multiple_choice",
+        "craft"
+      ],
+      "count": 5,
+      "pass": 4,
+      "minDifficulty": 3,
+      "weekly": true,
+      "xp": 100,
+      "byDomain": true
+    },
+    {
+      "id": "sql-puzzle",
+      "name": "SQL puzzle",
+      "skill": "sql",
+      "blurb": "One hard live query against a real dataset.",
+      "types": [
+        "sql_query"
+      ],
+      "count": 1,
+      "pass": 1,
+      "minDifficulty": 4,
+      "weekly": true,
+      "xp": 100
+    },
+    {
+      "id": "math-problem",
+      "name": "LeetCode-style problem",
+      "skill": "math",
+      "blurb": "One hard maths function, with tests.",
+      "types": [
+        "js_function"
+      ],
+      "count": 1,
+      "pass": 1,
+      "minDifficulty": 3,
+      "weekly": true,
+      "xp": 100
+    },
+    {
+      "id": "practice-aws",
+      "name": "AWS practice exam",
+      "skill": "aws",
+      "blurb": "Twenty exam-style questions, spread across the four domains like the real exam. Pass at 15.",
+      "types": [
+        "scenario",
+        "lookalike",
+        "multiple_choice",
+        "craft"
+      ],
+      "count": 20,
+      "pass": 15,
+      "minDifficulty": 2,
+      "weekly": false,
+      "xp": 300,
+      "byDomain": true
+    }
+  ]
+}

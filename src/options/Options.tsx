@@ -2,7 +2,20 @@ import { useState } from 'preact/hooks';
 import type { Priority, Skill } from '../content/schema.ts';
 import { cards, skills } from '../content/data.ts';
 import { loadEvents } from '../storage/eventLog.ts';
-import { saveSettings, type Settings } from '../storage/settings.ts';
+import { cleanSite, saveSettings, type Settings, type TollSettings } from '../storage/settings.ts';
+
+/** Sites with a host permission in the manifest; others are asked for when added. */
+const BUILT_IN = ['reddit.com'];
+const originsFor = (site: string) => [`*://*.${site}/*`];
+
+async function askForSite(site: string): Promise<boolean> {
+  if (BUILT_IN.includes(site) || typeof chrome === 'undefined' || !chrome.permissions) return true;
+  try {
+    return await chrome.permissions.request({ origins: originsFor(site) });
+  } catch {
+    return false;
+  }
+}
 
 const LEVELS: { id: Priority; label: string; hint: string }[] = [
   { id: 'main', label: 'Main', hint: 'most cards' },
@@ -34,6 +47,21 @@ export function Options({ initial }: { initial: Settings }) {
   };
 
   const cardCount = (s: Skill) => cards.filter((c) => c.skill === s).length;
+  const [newSite, setNewSite] = useState('');
+  const setToll = (patch: Partial<TollSettings>) => update({ ...settings, toll: { ...settings.toll, ...patch } });
+  const addSite = async (e: Event) => {
+    e.preventDefault();
+    const site = cleanSite(newSite);
+    if (!site) return setStatus('That doesn’t look like a domain. Try something like reddit.com.');
+    if (settings.toll.sites.includes(site)) return setStatus(`${site} is already on the list.`);
+    if (!(await askForSite(site))) return setStatus(`Chrome didn’t allow ${site}, so it wasn’t added.`);
+    setNewSite('');
+    setToll({ sites: [...settings.toll.sites, site] });
+  };
+  const removeSite = (site: string) => {
+    setToll({ sites: settings.toll.sites.filter((s) => s !== site) });
+    if (!BUILT_IN.includes(site) && typeof chrome !== 'undefined') void chrome.permissions?.remove({ origins: originsFor(site) });
+  };
 
   return (
     <div class="page">
@@ -92,6 +120,46 @@ export function Options({ initial }: { initial: Settings }) {
             />
             Chiptune blips on answers (off by default)
           </label>
+        </section>
+
+        <section class="panel settings-panel" aria-labelledby="toll">
+          <h2 id="toll" class="label">The toll</h2>
+          <p>
+            When it’s on, opening a listed site shows one quick card first. Each card banks minutes; spend them to go through. A{' '}
+            <strong>skip anyway</strong> link is always there and costs nothing. Pip only reacts to these domains and never reads the pages.
+          </p>
+          <label class="check">
+            <input type="checkbox" checked={settings.toll.enabled} onChange={(e) => setToll({ enabled: (e.target as HTMLInputElement).checked })} data-testid="toll-enabled" />
+            Show a card before the sites below (off by default)
+          </label>
+          <ul class="site-list">
+            {settings.toll.sites.map((site) => (
+              <li key={site}>
+                <span>{site}</span>
+                <button type="button" class="btn" onClick={() => removeSite(site)} aria-label={`Remove ${site}`}>
+                  REMOVE
+                </button>
+              </li>
+            ))}
+            {settings.toll.sites.length === 0 && <li class="muted">No sites listed.</li>}
+          </ul>
+          <form class="site-add" onSubmit={(e) => void addSite(e)}>
+            <label for="new-site">Add a site</label>
+            <input id="new-site" type="text" placeholder="e.g. youtube.com" value={newSite} onInput={(e) => setNewSite((e.target as HTMLInputElement).value)} />
+            <button type="submit" class="btn">
+              ADD
+            </button>
+          </form>
+          <div class="number-row">
+            <label>
+              Most minutes cards can bank in a day{' '}
+              <input type="number" min={1} max={240} value={settings.toll.dailyCap} onChange={(e) => setToll({ dailyCap: Number((e.target as HTMLInputElement).value) || 1 })} />
+            </label>
+            <label>
+              “Skip anyway” opens the site for{' '}
+              <input type="number" min={1} max={120} value={settings.toll.skipMinutes} onChange={(e) => setToll({ skipMinutes: Number((e.target as HTMLInputElement).value) || 1 })} /> minutes
+            </label>
+          </div>
         </section>
 
         <section class="panel settings-panel" aria-labelledby="data">

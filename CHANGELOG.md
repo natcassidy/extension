@@ -1,5 +1,97 @@
 # Changelog
 
+## 0.4.0: Stage 4, the full trait system and the game layer (Nov 29, 2026)
+
+What's new when you open a tab:
+
+- **All 107 traits.** Pip can now earn every trait in the catalogue: four
+  tiers per skill, life-win traits, 15 pair combos, five big combos
+  (Data Engineer, Interview Ready, Renaissance Bird…), 16 habits (Early Bird,
+  Night Owl, Combo Crest…), eight personality voices, twelve nest
+  decorations, rare and legendary traits, three secrets with riddles, and
+  eight seasonal looks. Each one has its own pixel art and its rule in
+  `content/traits.json`.
+- **Bigger reveals for rarer things.** Common traits pop in. Rare ones appear
+  as a dark silhouette, flash white, then colour in. Epic ones shake, and
+  legendary ones get a shimmering rainbow border.
+- **Traits arrive in moments.** Every few days Pip shows off up to three new
+  traits at once. If you earn more, the rest wait for the next moment, so
+  there's nearly always something on the way. Lucky drops like the Golden
+  Feather never wait.
+- **Pip grows up.** After 1,500 cards on 30 different days, Pip moults into
+  one of seven species, picked by what it ate most in the last month: Swift
+  (AWS), Heron (SQL), Crow (maths), Woodpecker (Java), Parrot (French), Owl
+  (research and reading) or Kingfisher (balanced). It moults again each
+  season. The journal keeps every species Pip has been.
+- **Wardrobe.** Choose which earned trait shows in each slot, hide a slot,
+  pick a voice and a colour scheme, or let "surprise me" change things daily.
+- **Personality voices.** Punny, Philosophical, Dramatic, Calm, Cheeky, Nerdy
+  (real facts about AWS, SQL and maths) and Bilingue (in French, with the
+  English underneath). Now and then Pip tries a pun; press HA! if it lands.
+- **Combo meter.** Each right answer in a row adds 0.1× to your XP, up to 2×.
+  A miss just resets it.
+- **Loot.** About 1 card in 25 is a gold-framed rare card worth 3× XP.
+  Right answers can also drop a Golden Feather (1 in 100) or a new colour
+  scheme for Pip (1 in 100). Shiny Pip is a 1 in 500 chance at hatching and
+  at each moult. Every rate is shown in the journal; nothing can be bought.
+- **Daily quests.** Three small ones a day ("Feed Pip 3 different foods",
+  "Reach a 3-card combo"…), with bonus XP. Unfinished ones just disappear at
+  midnight.
+- **Weekly bosses.** After a win, Pip may offer an AWS mini-exam (5
+  questions, win with 4), a hard SQL puzzle or a LeetCode-style problem.
+  "Not today" always works, and losing costs nothing. The EXAM screen also
+  has a 20-question AWS practice exam spread across the four domains.
+- **Life wins.** Three buttons under the pantry: VIDEO, NO-AI CODE and
+  READING. Log one, with a note if you like, and Pip eats a berry. Tick "it
+  went out" when you publish a video.
+- **Craft an architecture.** A new AWS card type: pick the services that
+  build a pattern (static site, decoupled worker, data lake, fan-out…). 12
+  cards, each citing an AWS documentation page.
+- **Field Journal v2.** Every family, counts by rarity, silhouettes for
+  locked traits, riddles for secrets, the species collection, drop rates, and
+  "Almost there": the traits you're closest to. The bottom row now shows the
+  nearest one too ("3 more croissants to Beret").
+- **The Reddit toll (off by default).** Turn it on in Settings. Opening
+  Reddit then shows one quick card first. Each card you answer anywhere banks
+  a minute (two for longer cards), up to a daily cap you choose. After the
+  card, "Open Reddit" spends your banked minutes. **Skip anyway** is always on
+  screen and lets you straight through. When the minutes run out, the next
+  fresh visit shows a card again.
+
+Changed:
+
+- Pip becomes a fledgling at **60 cards** instead of 100, so traits start
+  showing about two and a half weeks sooner if you only do a few cards a day.
+
+Behind the scenes:
+
+- Research notes for this stage: `docs/research/stage-4.md` (ethical reward
+  design, how the toll works, reveal animations, and the balancing pass).
+- The balancing simulator now runs research quests, life wins, bosses, toll
+  visits and the paced reveals. For the steady profile (15 cards a day) a new
+  trait arrives every 3.3 days on average in the first two months, and the
+  longest wait is 8 days (12 seeds). A test keeps it that way.
+- New permissions: `declarativeNetRequestWithHostAccess` and `alarms`, plus
+  access to reddit.com, all for the toll. Chrome will mention Reddit when you
+  reload the extension. Other sites added to the toll list are asked for
+  when you add them. Pip never reads the pages; it only redirects fresh
+  visits to the sites you list.
+- The end-to-end test now also checks a craft card, a life win, the
+  wardrobe, the practice exam, and the toll (redirect, skip, and spending
+  minutes) in real Chromium, with Reddit stubbed out.
+
+Known limits:
+
+- Past about two months, new traits come less often (the remaining ones need
+  a lot of food or a lot of days). Stage 5's seasonal events are meant to
+  fill that.
+- The toll catches fresh visits to Reddit, not clicks inside an open Reddit
+  tab.
+- "The Teacher" and "Advent Star" can't be earned yet: they need Stage 5's
+  write-your-own cards and advent calendar.
+- The 12 craft cards were checked by the validator, the link checker and a
+  re-read, not by a person yet.
+
 ## 0.3.0: Stage 3, learning tracks and code challenges (Nov 29, 2026)
 
 What's new when you open a tab:

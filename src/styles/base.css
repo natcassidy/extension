@@ -1217,3 +1217,405 @@ kbd {
 .inbox .label {
   font-size: 13px;
 }
+
+/* ---------- Stage 4: the game layer ---------- */
+
+/* Rare cards and boss runs */
+.rare-card {
+  box-shadow: 0 0 0 4px var(--yellow), var(--shadow);
+}
+.card-bar .rare-tag {
+  color: var(--black);
+  background: var(--yellow);
+  padding: 0 8px;
+}
+.card-bar .boss-tag {
+  color: var(--black);
+  background: var(--pink);
+  padding: 0 8px;
+}
+.boss-card {
+  box-shadow: 0 0 0 4px var(--pink), var(--shadow);
+}
+.boss-offer .prompt {
+  font-size: 30px;
+}
+
+/* Craft an architecture */
+.craft {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.craft-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  text-align: left;
+  background: var(--cream);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  font-size: 22px;
+  cursor: pointer;
+}
+.tile .key {
+  flex: none;
+  min-width: 28px;
+  background: var(--black);
+  color: var(--cream);
+  font-family: var(--label);
+  font-size: 14px;
+  text-align: center;
+}
+.tile.on {
+  background: var(--yellow);
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--black);
+}
+.tile.correct {
+  background: var(--green);
+}
+.tile.missed {
+  background: var(--cream);
+  outline: 4px dashed var(--forest);
+  outline-offset: -8px;
+}
+.tile.wrong {
+  background: var(--pink);
+}
+.tile.dim {
+  color: var(--slate);
+  box-shadow: none;
+}
+.craft .btn.go {
+  align-self: flex-start;
+}
+
+/* Life wins */
+.life-wins {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.life-wins h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.life-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.btn.life {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+.btn.life.on {
+  background: var(--peach);
+}
+.btn.life .count {
+  background: var(--black);
+  color: var(--cream);
+  padding: 0 4px;
+}
+.life-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.life-form label {
+  flex: 1 1 100%;
+  font-size: 20px;
+}
+.life-form input[type='text'] {
+  flex: 1 1 200px;
+  min-height: 44px;
+  border: var(--border);
+  padding: 0 10px;
+  background: var(--cream);
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Quests and the combo meter */
+.quests {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.quests li {
+  display: flex;
+  gap: 8px;
+  font-size: 22px;
+}
+.quests li .muted {
+  margin-left: auto;
+}
+.quests li.done {
+  color: var(--forest);
+}
+.quests li.just-done {
+  animation: flash 900ms steps(6, end);
+}
+@keyframes flash {
+  0%, 50% { background: var(--yellow); }
+  25%, 75%, 100% { background: transparent; }
+}
+.next-trait {
+  margin: 0;
+  font-size: 20px;
+}
+.next-trait .label {
+  font-size: 13px;
+  background: var(--black);
+  color: var(--yellow);
+  padding: 0 6px;
+}
+.keys-line {
+  margin: 0;
+  font-size: 18px;
+}
+.combo-label {
+  margin-top: 6px !important;
+}
+.combo-meter {
+  height: 18px;
+  border: 3px solid var(--black);
+  background: var(--cream);
+}
+.combo-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--orange);
+  transition: width 200ms steps(4, end);
+}
+.combo-meter.hot > span {
+  background: var(--red);
+}
+
+/* Nest decoration and the pun button */
+.nest-deco {
+  position: absolute;
+  left: calc(50% - 112px - var(--w) + 8px);
+  bottom: 60px;
+}
+.nest-deco canvas {
+  display: block;
+}
+.btn.laugh {
+  min-height: 32px;
+  margin-left: 10px;
+  padding: 0 10px;
+  font-size: 14px;
+  background: var(--yellow);
+}
+
+/* Reveal ladder: silhouette, flash, colour; epic shakes; legendary shimmers */
+.phase-dark .reveal-art {
+  animation: none;
+}
+.phase-flash .reveal-art {
+  background: var(--cream);
+}
+.reveal-epic.phase-colour .reveal-art,
+.reveal-legendary.phase-colour .reveal-art {
+  animation: shake 360ms steps(6, end);
+}
+.reveal-legendary .reveal-art {
+  animation: shake 360ms steps(6, end), rainbow 1.2s steps(6, end) infinite;
+}
+@keyframes rainbow {
+  0% { box-shadow: 0 0 0 4px var(--red), 0 0 0 8px var(--yellow); }
+  17% { box-shadow: 0 0 0 4px var(--orange), 0 0 0 8px var(--green); }
+  33% { box-shadow: 0 0 0 4px var(--yellow), 0 0 0 8px var(--sky); }
+  50% { box-shadow: 0 0 0 4px var(--green), 0 0 0 8px var(--lavender); }
+  67% { box-shadow: 0 0 0 4px var(--sky), 0 0 0 8px var(--pink); }
+  83% { box-shadow: 0 0 0 4px var(--lavender), 0 0 0 8px var(--red); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-art,
+  .quests li.just-done {
+    animation: none !important;
+  }
+}
+
+/* Wardrobe */
+.wardrobe-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+}
+.wardrobe-preview {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: var(--sky);
+  border: var(--border);
+  padding: 8px;
+}
+.wardrobe-preview canvas {
+  display: block;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 40px;
+  padding: 0 12px;
+  background: var(--cream);
+  border: 3px solid var(--black);
+  font-family: var(--label);
+  font-size: 14px;
+  cursor: pointer;
+}
+.chip.on {
+  background: var(--yellow);
+  box-shadow: inset 0 0 0 3px var(--black);
+}
+
+/* Journal v2 */
+.rarity-counts,
+.near {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.near {
+  flex-direction: column;
+}
+.near li {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 12px;
+  align-items: center;
+}
+.species-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+}
+.species-grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 18px;
+}
+.species-grid canvas {
+  width: 64px;
+  height: 64px;
+  background: var(--sky);
+  border: 3px solid var(--black);
+}
+.species-grid .locked canvas {
+  background: var(--silver);
+}
+.group-title {
+  margin: 12px 0 6px;
+  font-size: 15px;
+}
+.wardrobe .dial-row {
+  border: 3px solid var(--black);
+  padding: 8px 12px 12px;
+  margin: 0;
+}
+.wardrobe .dial-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wardrobe .dial-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 3px solid var(--black);
+  background: var(--cream);
+  cursor: pointer;
+}
+.wardrobe .dial-option.on {
+  background: var(--yellow);
+}
+.wardrobe .dial-option .label {
+  font-size: 15px;
+}
+
+/* ---------- The toll ---------- */
+.toll-head {
+  align-items: center;
+}
+.toll-kicker {
+  margin: 0;
+  color: var(--cream);
+  font-size: 26px;
+}
+.toll-head canvas {
+  display: block;
+}
+.skip-anyway {
+  margin-left: auto;
+}
+.toll-main .card-panel {
+  min-height: 420px;
+}
+.toll-bank {
+  flex: 0 1 320px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.toll-bank h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.bank-number {
+  margin: 0;
+  font-family: var(--label);
+  font-size: 56px;
+}
+.bank-number span {
+  font-size: 22px;
+}
+.back-to-pip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--black);
+}
+.toll-note {
+  color: var(--silver);
+}

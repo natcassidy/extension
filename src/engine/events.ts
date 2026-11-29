@@ -1,6 +1,6 @@
 // Every action is an event. XP, reps and (later) Pip's state are computed from
 // the event log, so rules can change and everything can be recomputed safely.
-import type { Skill, Stage } from '../content/schema.ts';
+import type { LifeWin, Skill, Species, Stage } from '../content/schema.ts';
 
 interface EventBase {
   /** Assigned by IndexedDB on insert. */
@@ -25,6 +25,16 @@ export interface CardAnsweredEvent extends EventBase {
   attempts?: number;
   /** True when the user asked to see the solution (counts as a miss). */
   revealed?: boolean;
+  /** Card type, for habit traits (Explorer, Bug Hunter). */
+  cardType?: string;
+  /** Estimated seconds, for card size habits (Deep Diver) and the minute bank. */
+  seconds?: number;
+  /** Dealt as a rare card (gold frame, more XP). */
+  rare?: boolean;
+  /** Part of a boss run: "<bossId>@<week>". */
+  boss?: string;
+  /** Answered on the toll page. */
+  at?: 'toll';
 }
 
 export interface CardSkippedEvent extends EventBase {
@@ -92,9 +102,105 @@ export interface ResearchVideoDoneEvent extends EventBase {
   videoId: string;
 }
 
+// ---------- Stage 4: the game layer ----------
+
+/** A life win: making video progress, coding without AI, or reading. */
+export interface LifeWinLoggedEvent extends EventBase {
+  type: 'life_win_logged';
+  kind: LifeWin;
+  note?: string;
+  /** Video only: the video went out. */
+  published?: boolean;
+}
+
+/** A moult (adult or seasonal) whose reveal has been shown. */
+export interface SpeciesRevealedEvent extends EventBase {
+  type: 'species_revealed';
+  species: Species;
+}
+
+/** A daily quest was finished; its XP is counted from this event. */
+export interface QuestCompletedEvent extends EventBase {
+  type: 'quest_completed';
+  questId: string;
+  /** Local date, YYYY-MM-DD. */
+  day: string;
+  xp: number;
+}
+
+/** A boss run was started (its cards follow, tagged with `boss`). */
+export interface BossStartedEvent extends EventBase {
+  type: 'boss_started';
+  bossId: string;
+  /** ISO week, e.g. 2026-W48, or the start date for unlimited bosses. */
+  week: string;
+  cardIds: string[];
+}
+
+export interface BossFinishedEvent extends EventBase {
+  type: 'boss_finished';
+  bossId: string;
+  week: string;
+  won: boolean;
+  correct: number;
+  total: number;
+  /** Solutions revealed during the run. */
+  hints: number;
+  xp: number;
+}
+
+/** The user laughed at one of Pip's puns. */
+export interface PunLaughedEvent extends EventBase {
+  type: 'pun_laughed';
+}
+
+/** The user says they passed the AWS exam (unlocks Phoenix). */
+export interface ExamPassedEvent extends EventBase {
+  type: 'exam_passed';
+}
+
+/** A loot drop (palette) whose reveal has been shown: kept forever. */
+export interface LootFoundEvent extends EventBase {
+  type: 'loot_found';
+  lootId: string;
+}
+
+/** The toll page was shown for a listed site. */
+export interface TollShownEvent extends EventBase {
+  type: 'toll_shown';
+  site: string;
+}
+
+/** The user spent banked minutes to open a listed site. */
+export interface TollPassedEvent extends EventBase {
+  type: 'toll_passed';
+  site: string;
+  minutes: number;
+}
+
+/** The user took the "skip anyway" link. Costs nothing. */
+export interface TollSkippedEvent extends EventBase {
+  type: 'toll_skipped';
+  site: string;
+  minutes: number;
+}
+
+export type GameEvent =
+  | LifeWinLoggedEvent
+  | SpeciesRevealedEvent
+  | QuestCompletedEvent
+  | BossStartedEvent
+  | BossFinishedEvent
+  | PunLaughedEvent
+  | ExamPassedEvent
+  | LootFoundEvent
+  | TollShownEvent
+  | TollPassedEvent
+  | TollSkippedEvent;
+
 export type ResearchEvent = ResearchVideoAddedEvent | ResearchQuestionAddedEvent | ResearchLoggedEvent | ResearchVideoDoneEvent;
 export type CardEvent = CardAnsweredEvent | CardSkippedEvent | OfferDeclinedEvent;
-export type PipEvent = CardEvent | TraitUnlockedEvent | StageReachedEvent | ResearchEvent;
+export type PipEvent = CardEvent | TraitUnlockedEvent | StageReachedEvent | ResearchEvent | GameEvent;
 
 /** Events that are something the user did with a card (they keep a session going). */
 export function isCardEvent(e: PipEvent): e is CardEvent | ResearchLoggedEvent {

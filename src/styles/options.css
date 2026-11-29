@@ -16,3 +16,10 @@
 .dial-option input, .check input { width: 20px; height: 20px; accent-color: var(--black); margin: 0; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .status { color: var(--cream); min-height: 1.2em; margin: 0; }
+.site-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.site-list li { display: flex; align-items: center; gap: 12px; }
+.site-list .btn { min-height: 36px; font-size: 13px; }
+.site-add, .number-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.site-add input, .number-row input { min-height: 40px; border: 3px solid var(--black); padding: 0 8px; background: var(--cream); font: inherit; }
+.number-row input { width: 80px; }
+.number-row { gap: 12px 24px; }

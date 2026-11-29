@@ -214,3 +214,13 @@ export function crackLayer(level: number): Sprite {
   }
   return sprite(grid.map((r) => r.join('')));
 }
+
+/** Berries, 8×8, one colour per kind of life win. */
+function berry(c: string): Sprite {
+  return sprite(['....fk..', '...fk...', '.kkfkk..', `k${c}w${c}${c}k..`, `k${c}${c}${c}${c}k..`, `k${c}${c}${c}${c}k..`, `.k${c}${c}k...`, '..kk....']);
+}
+export const BERRY_SPRITES = {
+  video: berry('r'),
+  code: berry('c'),
+  reading: berry('u'),
+} as const;

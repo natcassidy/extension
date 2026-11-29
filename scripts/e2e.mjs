@@ -32,6 +32,11 @@ let failed = false;
  */
 async function answerAny(page) {
   for (let guard = 0; guard < 5; guard++) {
+    if (await page.getByTestId('boss-offer').count()) {
+      await page.getByTestId('boss-decline').click();
+      await page.getByTestId('card').waitFor();
+      continue;
+    }
     if (await page.getByTestId('offer').count()) {
       await page.locator('body').click({ position: { x: 5, y: 5 } });
       await page.keyboard.press('Escape');
@@ -45,6 +50,9 @@ async function answerAny(page) {
     } else if (kind === 'typed') {
       await page.getByTestId('typed-input').fill('not it');
       await page.getByTestId('typed-input').press('Enter');
+    } else if (kind === 'craft') {
+      await page.getByTestId('tile-1').click();
+      await page.getByTestId('craft-check').click();
     } else if (kind === 'sql' || kind === 'js') {
       await page.getByTestId('run').click();
       await page.getByTestId('reveal').click({ timeout: 20000 });
@@ -239,13 +247,16 @@ try {
   await page.waitForTimeout(1400);
   await page.keyboard.press('Enter');
   const revealed = [];
-  for (let i = 0; i < 6 && (await page.getByTestId('reveal').count()); i++) {
+  for (let i = 0; i < 30 && (await page.getByTestId('reveal').count()); i++) {
     revealed.push(await page.getByTestId('reveal').getAttribute('data-reveal'));
     if (i === 0) await shot('4-trait-reveal');
     await page.keyboard.press('Enter');
     await page.waitForTimeout(100);
   }
-  for (const id of ['tidy', 'spectacles', 'bonjour', 'beret']) assert.ok(revealed.includes(id), `revealed ${id} (got ${revealed})`);
+  if (await page.getByTestId('boss-offer').count()) await page.getByTestId('boss-decline').click();
+  // Trait reveals come in paced moments: a few now, the rest in a few days.
+  const traitReveals = revealed.filter((id) => !['berry', 'cocoa', 'sky', 'sunset', 'mint', 'midnight'].includes(id));
+  assert.ok(traitReveals.length >= 1 && traitReveals.length <= 3 + 2, `one paced moment of traits (got ${revealed})`);
   await card.waitFor();
   assert.equal(await page.getByTestId('stage').textContent(), 'FLEDGLING');
   await shot('5-fledgling');
@@ -253,7 +264,7 @@ try {
 
   await page.getByTestId('journal-button').click();
   await page.getByTestId('journal').waitFor();
-  assert.ok(await page.getByTestId('trait-spectacles').evaluate((el) => el.classList.contains('found')));
+  assert.ok(await page.getByTestId('trait-tidy').evaluate((el) => el.classList.contains('found')));
   assert.ok(await page.getByTestId('trait-caffeinated').evaluate((el) => el.classList.contains('locked')));
   await shot('6-journal');
   await page.keyboard.press('Escape');
@@ -328,6 +339,113 @@ try {
   await shot('11-research');
   await page.keyboard.press('Escape');
   step('research inbox: add a video and a question; quests are counted');
+
+  // ---------- Stage 4: the game layer ----------
+  await openCard('aws-craft-fan-out');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('1');
+  await page.keyboard.press('2');
+  await page.keyboard.press('Enter');
+  await page.getByTestId('toast').waitFor();
+  assert.match(await page.getByTestId('toast').textContent(), /BUILT IT/);
+  assert.equal(await page.locator('.tile.correct').count(), 2);
+  await shot('12-craft');
+  step('craft an architecture: number keys pick tiles, Enter builds, the right set feeds Pip');
+
+  await page.getByTestId('life-reading').click();
+  await page.getByTestId('life-note').fill('Two chapters of a novel');
+  await page.getByTestId('life-log').click();
+  await page.waitForFunction(() => document.querySelector('[data-berry="reading"] .count')?.textContent === '1');
+  step('a life win is logged with a note and Pip gets a berry');
+
+  assert.ok(await page.getByTestId('combo-meter').count());
+  assert.equal(await page.locator('[data-testid^="quest-"]').count(), 3);
+  step('the combo meter and three daily quests are on the page');
+
+  await page.getByTestId('wardrobe-button').click();
+  await page.getByTestId('wardrobe').waitFor();
+  const none = page.locator('[data-testid^="w-"][data-testid$="-none"]').first();
+  const noneId = await none.getAttribute('data-testid');
+  await none.click();
+  await page.waitForFunction((id) => document.querySelector(`[data-testid="${id}"]`)?.getAttribute('aria-checked') === 'true', noneId);
+  await page.getByTestId(noneId.replace(/-none$/, '-auto')).click();
+  await shot('13-wardrobe');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('wardrobe').waitFor({ state: 'detached' });
+  await page.getByTestId('journal-button').click();
+  await page.getByTestId('journal').waitFor();
+  assert.match(await page.getByTestId('found-count').textContent(), /\/ 107 traits found/);
+  assert.equal(await page.locator('[data-testid^="species-"]').count(), 7);
+  await shot('14-journal-v2');
+  await page.keyboard.press('Escape');
+  step('wardrobe picks per slot; the journal lists all 107 traits and 7 species');
+
+  await page.getByTestId('exam-button').click();
+  await page.getByTestId('practice').click();
+  await page.getByTestId('boss-progress').waitFor();
+  assert.match(await page.getByTestId('boss-progress').textContent(), /BOSS 1\/20/);
+  await shot('15-boss');
+  for (let i = 0; i < 20; i++) {
+    await page.getByTestId('skip').click();
+    if (i < 19) await page.waitForFunction((n) => document.querySelector('[data-testid="boss-progress"]')?.textContent?.includes(`${n}/20`), i + 2);
+  }
+  await page.getByTestId('boss-result').waitFor();
+  assert.equal(await page.getByTestId('boss-result').getAttribute('data-won'), 'false');
+  await page.getByTestId('boss-continue').click();
+  await page.getByTestId('card').or(page.getByTestId('reveal')).first().waitFor();
+  step('the AWS practice exam runs as a 20-card boss and ends with a no-penalty result');
+
+  // The toll. Reddit itself is stubbed so the test never touches the network.
+  await context.route(/^https?:\/\/([a-z0-9-]+\.)*reddit\.com\//, (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: '<title>stub reddit</title><h1>stub reddit</h1>' }),
+  );
+  await page.goto('https://www.reddit.com/r/learnprogramming/');
+  assert.match(await page.title(), /stub reddit/, 'toll off by default: Reddit opens normally');
+  await page.goto(`chrome-extension://${extId}/options.html`);
+  await page.getByTestId('toll-enabled').check();
+  await page.getByText('Saved.').waitFor();
+  const tollUrl = new RegExp(`^chrome-extension://${extId}/toll\\.html#https://www\\.reddit\\.com/r/learnprogramming/`);
+  for (let i = 0; i < 50; i++) {
+    const n = await page.evaluate(() => chrome.declarativeNetRequest.getDynamicRules().then((r) => r.length));
+    if (n > 0) break;
+    await page.waitForTimeout(50);
+  }
+  await page.goto('https://www.reddit.com/r/learnprogramming/');
+  await page.waitForURL(tollUrl);
+  await page.getByTestId('card').waitFor();
+  await shot('16-toll');
+  step('with the toll on, Reddit redirects to the toll page with one card');
+
+  await page.getByTestId('skip-anyway').click();
+  await page.waitForURL(/^https:\/\/www\.reddit\.com\/r\/learnprogramming\//);
+  assert.match(await page.title(), /stub reddit/);
+  step('"skip anyway" goes straight through, no card needed');
+
+  await page.goto('https://old.reddit.com/');
+  assert.match(await page.title(), /stub reddit/, 'the pass covers subdomains too');
+  await page.goto(`chrome-extension://${extId}/options.html`);
+  await page.evaluate(async () => {
+    const r = await chrome.declarativeNetRequest.getSessionRules();
+    await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: r.map((x) => x.id) });
+  });
+  await page.goto('https://www.reddit.com/');
+  await page.waitForURL(/toll\.html/);
+  await page.getByTestId('card').waitFor();
+  const kind = await page.getByTestId('card').getAttribute('data-kind');
+  if (kind === 'choice') await page.keyboard.press('1');
+  else if (kind === 'craft') {
+    await page.getByTestId('tile-1').click();
+    await page.getByTestId('craft-check').click();
+  } else {
+    await page.getByTestId('typed-input').fill('x');
+    await page.getByTestId('typed-input').press('Enter');
+  }
+  await page.getByTestId('bank-toast').waitFor();
+  assert.ok(Number(await page.getByTestId('bank-balance').textContent().then((t) => t.split(' ')[0])) >= 1);
+  await page.getByTestId('toll-go').click();
+  await page.waitForURL(/^https:\/\/www\.reddit\.com\//);
+  assert.match(await page.title(), /stub reddit/);
+  step('a card at the toll banks minutes; spending them opens Reddit');
 
   assert.deepEqual(errors, [], `page errors: ${errors.join('; ')}`);
   step('no console errors');

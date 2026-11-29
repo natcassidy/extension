@@ -1,6 +1,6 @@
 {
   "name": "pip-extension",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Pip: a pixel-art bird on your new tab, fed by answering tiny learning cards.",
   "type": "module",

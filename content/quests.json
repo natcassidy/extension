@@ -1,0 +1,15 @@
+{
+  "quests": [
+    { "id": "cards-5", "text": "Answer 5 cards", "stat": "cards", "gte": 5, "xp": 15 },
+    { "id": "cards-10", "text": "Answer 10 cards", "stat": "cards", "gte": 10, "xp": 25 },
+    { "id": "correct-4", "text": "Get 4 right", "stat": "correct", "gte": 4, "xp": 15 },
+    { "id": "correct-8", "text": "Get 8 right", "stat": "correct", "gte": 8, "xp": 25 },
+    { "id": "skills-2", "text": "Feed Pip 2 different foods", "stat": "skills", "gte": 2, "xp": 15 },
+    { "id": "skills-3", "text": "Feed Pip 3 different foods", "stat": "skills", "gte": 3, "xp": 25 },
+    { "id": "combo-3", "text": "Reach a 3-card combo", "stat": "combo", "gte": 3, "xp": 15 },
+    { "id": "combo-5", "text": "Reach a 5-card combo", "stat": "combo", "gte": 5, "xp": 25 },
+    { "id": "longer-1", "text": "Try a card longer than 30 seconds", "stat": "longer", "gte": 1, "xp": 20 },
+    { "id": "life-1", "text": "Log a life win", "stat": "lifeWins", "gte": 1, "xp": 15 },
+    { "id": "fast-3", "text": "Answer 3 right in under 5 seconds", "stat": "fast", "gte": 3, "xp": 15 }
+  ]
+}

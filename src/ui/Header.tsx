@@ -12,6 +12,7 @@ interface Props {
   onOpenJournal: () => void;
   onOpenExam: () => void;
   onOpenResearch: () => void;
+  onOpenWardrobe: () => void;
 }
 
 /** Counts a number up smoothly so XP visibly ticks on a win. */
@@ -36,7 +37,7 @@ function useTicker(value: number): number {
   return shown;
 }
 
-export function Header({ xp, level, stage, sound, onToggleSound, onOpenJournal, onOpenExam, onOpenResearch }: Props) {
+export function Header({ xp, level, stage, sound, onToggleSound, onOpenJournal, onOpenExam, onOpenResearch, onOpenWardrobe }: Props) {
   const shownXp = useTicker(xp);
   const filled = Math.floor((level.into / level.size) * 10);
   const [query, setQuery] = useState('');
@@ -97,6 +98,9 @@ export function Header({ xp, level, stage, sound, onToggleSound, onOpenJournal, 
         </button>
         <button type="button" class="tool" onClick={onOpenJournal} data-testid="journal-button">
           JOURNAL
+        </button>
+        <button type="button" class="tool" onClick={onOpenWardrobe} data-testid="wardrobe-button" title="Choose which traits Pip wears">
+          WARDROBE
         </button>
         <button type="button" class="tool" onClick={onOpenExam} data-testid="exam-button" title="Exam focus: AWS domains and weak spots">
           EXAM

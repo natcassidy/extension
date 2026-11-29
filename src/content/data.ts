@@ -5,7 +5,23 @@ import skillsJson from '../../content/skills.json';
 import traitsJson from '../../content/traits.json';
 import linesJson from '../../content/lines.json';
 import examJson from '../../content/exam.json';
-import type { Card, ExamInfo, Lines, Rules, SkillInfo, Trait } from './schema.ts';
+import speciesJson from '../../content/species.json';
+import lootJson from '../../content/loot.json';
+import questsJson from '../../content/quests.json';
+import bossesJson from '../../content/bosses.json';
+import type {
+  BossInfo,
+  Card,
+  DailyQuestInfo,
+  ExamInfo,
+  Lines,
+  PaletteLoot,
+  Rules,
+  SkillInfo,
+  SpeciesInfo,
+  Trait,
+  VoiceLines,
+} from './schema.ts';
 
 const cardModules = import.meta.glob<{ cards: Card[] }>('../../content/cards/*.json', {
   eager: true,
@@ -31,4 +47,15 @@ export const skillInfo = Object.fromEntries(skills.map((s) => [s.id, s])) as Rec
 export const traits = traitsJson.traits as Trait[];
 export const traitById = new Map(traits.map((t) => [t.id, t]));
 export const lines = linesJson.lines as Lines;
+export const voiceLines = ((linesJson as { voices?: unknown }).voices ?? {}) as VoiceLines;
 export const exam = examJson as ExamInfo;
+export const species = speciesJson.species as SpeciesInfo[];
+export const speciesById = new Map(species.map((s) => [s.id, s]));
+export const palettes = lootJson.palettes as PaletteLoot[];
+export const paletteById = new Map(palettes.map((p) => [p.id, p]));
+export const dailyQuestPool = questsJson.quests as DailyQuestInfo[];
+export const bosses = (bossesJson.bosses as BossInfo[]).map((b) => ({ ...b, byDomain: b.byDomain ?? false }));
+export const bossById = new Map(bosses.map((b) => [b.id, b]));
+
+/** Everything the Pip engine needs. */
+export const pipConfig = { rules, traits, species, palettes: palettes.map((p) => p.id) };

@@ -16,6 +16,8 @@ writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 const required = [
   manifest.chrome_url_overrides.newtab,
   manifest.options_ui.page,
+  manifest.background.service_worker,
+  ...manifest.web_accessible_resources.flatMap((w) => w.resources),
   ...Object.values(manifest.icons),
   'fonts/vt323-latin-400-normal.woff2',
   'fonts/pixelify-sans-latin-700-normal.woff2',

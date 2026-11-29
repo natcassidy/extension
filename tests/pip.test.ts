@@ -14,7 +14,8 @@ import {
 import traitsJson from '../content/traits.json';
 import { answered, card, rules } from './helpers.ts';
 
-const traits = traitsJson.traits as Trait[];
+// The Stage 2 tests below use the skill traits; tests/game.test.ts covers the rest of the catalogue.
+const traits = (traitsJson.traits as Trait[]).filter((t) => t.family === 'skill' && (t.tier ?? 0) <= 2);
 const config = { rules, traits };
 const MIN = 60_000;
 const HOUR = 60 * MIN;

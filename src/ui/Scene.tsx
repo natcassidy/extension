@@ -1,17 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Food, Stage } from '../content/schema.ts';
-import { skills } from '../content/data.ts';
+import type { ComponentChildren } from 'preact';
+import type { Food, LifeWin, Species, Stage } from '../content/schema.ts';
+import { skills, traitById } from '../content/data.ts';
+import type { CodeMap } from '../sprites/filters.ts';
+import { NEST_ART } from '../sprites/nestArt.ts';
 import type { Spoken } from '../engine/lines.ts';
 import type { Mood } from '../engine/pip.ts';
 import { STAGE_ART, type BirdStage, type Eyes } from '../sprites/bird.ts';
 import { pipLayers, type ShownTrait } from '../sprites/compose.ts';
-import { EGG, EGG_CRACKS, FOOD_SPRITES, NEST_WIDE, crackLayer, drawLayers, eggHalves, type Layer } from '../sprites/sprites.ts';
+import { BERRY_SPRITES, EGG, EGG_CRACKS, FOOD_SPRITES, NEST_WIDE, crackLayer, drawLayers, eggHalves, type Layer } from '../sprites/sprites.ts';
 import { flyTo, sounds } from './fx.ts';
 import { PixelSprite } from './PixelSprite.tsx';
 
 export interface Feed {
   key: number;
   food: Food;
+  /** A life win's berry instead of the food. */
+  berry?: LifeWin;
   /** Page point the food flies from (the answer that was clicked). */
   from: { x: number; y: number };
 }
@@ -42,6 +47,16 @@ interface Props {
   reaction: Reaction | null;
   growth: Growth | null;
   sound: boolean;
+  /** Adults: the species shown. */
+  species?: Species | null;
+  /** The colour-slot palette (Shiny, Phoenix, loot palettes). */
+  palette?: CodeMap;
+  /** The nest decoration shown beside the nest. */
+  nest?: string | null;
+  /** Extra controls under the pantry (life wins). */
+  children?: ComponentChildren;
+  /** The HA! button under a pun. */
+  onLaugh?: () => void;
 }
 
 const W = 32;
@@ -69,7 +84,7 @@ function usePulse(): [boolean, (ms: number) => void] {
 type Phase = 'none' | 'shake' | 'split' | 'flash-old' | 'flash-new';
 
 export function Scene(props: Props) {
-  const { stage, cracks, eggCaption, speech, mood, traits, foods, wobbleKey, feed, reaction, growth, sound } = props;
+  const { stage, cracks, eggCaption, speech, mood, traits, foods, wobbleKey, feed, reaction, growth, sound, species, palette, nest, children, onLaugh } = props;
   const canvasRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(0);
   const [blink, setBlink] = useState(false);
@@ -122,7 +137,7 @@ export function Scene(props: Props) {
   useEffect(() => {
     if (!feed) return;
     const icon = document.createElement('canvas');
-    const sprite = FOOD_SPRITES[feed.food];
+    const sprite = feed.berry ? BERRY_SPRITES[feed.berry] : FOOD_SPRITES[feed.food];
     icon.width = sprite.w * 5;
     icon.height = sprite.h * 5;
     const ctx = icon.getContext('2d');
@@ -185,7 +200,7 @@ export function Scene(props: Props) {
     if (asleep || blink) eyes = 'closed';
     else if (eating || hopping || mood === 'happy') eyes = 'happy';
     const pose = { eyes, beakOpen: eating && chomp };
-    const pip = pipLayers({ stage: bird, pose, frame, traits: phase === 'none' ? traits : [], drizzle });
+    const pip = pipLayers({ stage: bird, pose, frame, traits: phase === 'none' ? traits : [], drizzle, species, palette });
     if (phase === 'split') {
       const { top, bottom } = eggHalves();
       return [
@@ -196,10 +211,11 @@ export function Scene(props: Props) {
       ];
     }
     return [{ sprite: NEST_WIDE, x: 0, y: NEST_Y }, ...pip];
-  }, [shownStage, phase, cracks, asleep, blink, eating, chomp, hopping, mood, frame, traits, drizzle]);
+  }, [shownStage, phase, cracks, asleep, blink, eating, chomp, hopping, mood, frame, traits, drizzle, species, palette]);
+  const nestArt = nest && shownStage !== 'egg' ? NEST_ART[nest] : undefined;
 
   const wobble = 4 + (cracks / EGG_CRACKS.length) * 6;
-  const label = describe(shownStage, cracks, mood, traits);
+  const label = describe(shownStage, cracks, mood, traits, species);
   const jittery = traits.some((t) => t.id === 'espresso-shot');
   const motion = [
     shownStage === 'egg' && wobbleKey > 0 && phase === 'none' ? 'wobble' : '',
@@ -230,7 +246,12 @@ export function Scene(props: Props) {
           <rect x="76" y="52" width="3" height="6" fill="#AB5236" />
           <rect x="79" y="50" width="5" height="3" fill="#00E436" />
         </svg>
-        <Bubble stage={stage} eggCaption={eggCaption} speech={speech} asleep={asleep} />
+        <Bubble stage={stage} eggCaption={eggCaption} speech={speech} asleep={asleep} onLaugh={onLaugh} />
+        {nestArt && (
+          <div class="nest-deco" data-testid="nest-deco" style={{ '--w': `${nestArt.w * 5}px` }}>
+            <PixelSprite layers={[{ sprite: nestArt, x: 0, y: 0 }]} w={nestArt.w} h={nestArt.h} scale={5} label={traitById.get(nest!)?.name} />
+          </div>
+        )}
         <div class="pip-spot" ref={canvasRef} data-testid="pip" data-stage={shownStage} data-mood={mood}>
           <div key={stage === 'egg' ? wobbleKey : 0} class={motion} style={{ '--wobble': wobble }}>
             <div class={jittery && !asleep && phase === 'none' ? 'jittery' : undefined}>
@@ -267,12 +288,13 @@ export function Scene(props: Props) {
             );
           })}
         </ul>
+        {children}
       </div>
     </section>
   );
 }
 
-function Bubble({ stage, eggCaption, speech, asleep }: { stage: Stage; eggCaption: string; speech: Spoken | null; asleep: boolean }) {
+function Bubble({ stage, eggCaption, speech, asleep, onLaugh }: { stage: Stage; eggCaption: string; speech: Spoken | null; asleep: boolean; onLaugh?: () => void }) {
   if (stage === 'egg') {
     return (
       <p class="caption" aria-live="polite">
@@ -295,6 +317,11 @@ function Bubble({ stage, eggCaption, speech, asleep }: { stage: Stage; eggCaptio
         <span class="translation" lang="en">
           {speech.en}
         </span>
+      )}
+      {speech.situation === 'pun' && onLaugh && (
+        <button type="button" class="btn laugh" onClick={onLaugh} data-testid="laugh">
+          HA!
+        </button>
       )}
     </p>
   );
@@ -324,11 +351,11 @@ const MOOD_WORDS: Record<Mood, string> = {
   content: 'content',
 };
 
-function describe(stage: Stage, cracks: number, mood: Mood, traits: readonly ShownTrait[]): string {
+function describe(stage: Stage, cracks: number, mood: Mood, traits: readonly ShownTrait[], species?: Species | null): string {
   if (stage === 'egg') {
     return cracks === 0 ? 'An egg in a nest' : `An egg in a nest with ${cracks} crack${cracks > 1 ? 's' : ''}`;
   }
   const wearing = traits.filter((t) => t.slot !== 'voice').map((t) => (t.look === 'fresh' ? t.id : `${t.id} (${t.look})`));
   const extra = wearing.length > 0 ? `, with ${wearing.join(', ').replace(/-/g, ' ')}` : '';
-  return `Pip the ${stage}, ${MOOD_WORDS[mood]}${extra}`;
+  return `Pip the ${stage === 'adult' && species ? species : stage}, ${MOOD_WORDS[mood]}${extra}`;
 }

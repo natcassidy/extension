@@ -7,6 +7,7 @@ import { LiveJs } from './LiveJs.tsx';
 import { LiveSql } from './LiveSql.tsx';
 import { QuestForm, type QuestLog } from './QuestForm.tsx';
 import { TypedAnswer } from './TypedAnswer.tsx';
+import { CraftAnswer } from './CraftAnswer.tsx';
 
 export interface Answer {
   /** Index into the card's original choices; -1 for typed, live and quest cards. */
@@ -40,6 +41,10 @@ interface Props {
   onLog: (log: QuestLog, from: HTMLElement | null) => void;
   onNext: () => void;
   onSkip: () => void;
+  /** Dealt as a rare card: a gold frame and more XP. */
+  rare?: boolean;
+  /** Part of a boss run. */
+  boss?: { name: string; index: number; total: number };
 }
 
 export const TYPE_LABEL: Record<CardType, string> = {
@@ -57,13 +62,14 @@ export const TYPE_LABEL: Record<CardType, string> = {
   sql_query: 'LIVE SQL',
   js_function: 'LIVE CODE',
   research_quest: 'RESEARCH QUEST',
+  craft: 'CRAFT IT',
 };
 
 export function timeLabel(seconds: number): string {
   return seconds < 60 ? `~${seconds} SEC` : `~${Math.round(seconds / 60)} MIN`;
 }
 
-export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onLog, onNext, onSkip }: Props) {
+export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onLog, onNext, onSkip, rare, boss }: Props) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const answered = answer !== null;
   const kind = KIND_OF_TYPE[card.type];
@@ -78,8 +84,21 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
     kind === 'choice' ? card.choices![card.answer!]! : kind === 'typed' ? (card.accept?.[0] ?? '') : '';
 
   return (
-    <section class={`panel card-panel kind-${kind}`} aria-label="Today's card" data-testid="card" data-card-id={card.id} data-kind={kind}>
+    <section
+      class={`panel card-panel kind-${kind}${rare ? ' rare-card' : ''}${boss ? ' boss-card' : ''}`}
+      aria-label={boss ? `${boss.name}, card ${boss.index} of ${boss.total}` : rare ? 'A rare card' : "Today's card"}
+      data-testid="card"
+      data-card-id={card.id}
+      data-kind={kind}
+      data-rare={rare ? 'true' : undefined}
+    >
       <div class="card-bar">
+        {boss && (
+          <span class="boss-tag" data-testid="boss-progress">
+            BOSS {boss.index}/{boss.total}
+          </span>
+        )}
+        {rare && <span class="rare-tag">★ RARE</span>}
         <span>{skillInfo[card.skill].label.toUpperCase()}</span>
         <span class="type">{TYPE_LABEL[card.type]}</span>
         <span class="time">{timeLabel(card.seconds)}</span>
@@ -141,6 +160,7 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
         {kind === 'sql' && <LiveSql key={card.id} card={card} answered={answered} onOutcome={onOutcome} />}
         {kind === 'js' && <LiveJs key={card.id} card={card} answered={answered} onOutcome={onOutcome} />}
         {kind === 'quest' && <QuestForm key={card.id} card={card} answered={answered} onLog={onLog} />}
+        {kind === 'craft' && <CraftAnswer key={card.id} card={card} answered={answered} onOutcome={onOutcome} />}
 
         <div class="feedback" aria-live="polite" data-testid="feedback">
           {answer && (
@@ -165,7 +185,7 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
             </button>
           ) : (
             <button type="button" class="btn" onClick={onSkip} data-testid="skip">
-              {kind === 'choice' || kind === 'typed' ? 'SKIP' : 'NOT NOW'}
+              {boss ? 'PASS ON THIS ONE' : kind === 'choice' || kind === 'typed' || kind === 'craft' ? 'SKIP' : 'NOT NOW'}
             </button>
           )}
           <span class="hint" aria-hidden="true">
@@ -185,6 +205,8 @@ function hintFor(kind: string, n: number): string {
       return 'type, then ENTER · ESC to skip';
     case 'quest':
       return 'fill in, then LOG IT';
+    case 'craft':
+      return 'press numbers to pick · ENTER to build';
     default:
       return 'CTRL+ENTER to run';
   }
@@ -195,9 +217,11 @@ function toast(card: Card, answer: Answer, right: string): string {
   const kind = KIND_OF_TYPE[card.type];
   if (kind === 'quest') return `+${answer.xp} XP · ${food} INTO THE PANTRY · LOGGED`;
   if (answer.correct) {
+    if (kind === 'craft') return `+${answer.xp} XP · BUILT IT · ${food} INTO THE PANTRY`;
     const accent = answer.accentNote ? ` · WATCH THE ACCENTS: ${right}` : '';
     return `+${answer.xp} XP · ${food} INTO THE PANTRY${accent}`;
   }
   if (kind === 'sql' || kind === 'js') return `SOLUTION SHOWN · +${answer.xp} XP FOR TRYING`;
+  if (kind === 'craft') return `THE GREEN TILES BUILD IT · +${answer.xp} XP FOR TRYING`;
   return `IT'S “${right}” · +${answer.xp} XP FOR TRYING`;
 }

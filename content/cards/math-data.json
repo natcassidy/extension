@@ -75,16 +75,14 @@
     {
       "id": "math-median-even",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 2,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "What is the median of 3, 9, 1, 7?",
-      "choices": [
-        "5",
-        "8",
-        "4"
+      "accept": [
+        "5"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "Sort first: 1, 3, 7, 9. With an even count, average the middle two: (3 + 7) / 2 = 5.",
       "food": "pie",
       "tags": [
@@ -123,16 +121,14 @@
     {
       "id": "math-iqr",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 3,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "Q1 = 20 and Q3 = 50. What is the interquartile range?",
-      "choices": [
-        "30",
-        "35",
-        "70"
+      "accept": [
+        "30"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "IQR = Q3 − Q1 = 30: the spread of the middle half of the data, robust to outliers.",
       "food": "pie",
       "tags": [
@@ -147,16 +143,14 @@
     {
       "id": "math-outlier-rule",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 4,
-      "seconds": 10,
-      "prompt": "With Q1 = 20, Q3 = 50, the common 1.5 × IQR rule flags values above what as outliers?",
-      "choices": [
-        "95",
-        "80",
-        "65"
+      "seconds": 20,
+      "prompt": "With Q1 = 20 and Q3 = 50, the common 1.5 × IQR rule flags values above what as outliers?",
+      "accept": [
+        "95"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "Upper fence = Q3 + 1.5 × IQR = 50 + 45 = 95.",
       "food": "pie",
       "tags": [
@@ -195,16 +189,14 @@
     {
       "id": "math-variance-sd",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 2,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "The variance of a dataset is 16. What is its standard deviation?",
-      "choices": [
-        "4",
-        "8",
-        "256"
+      "accept": [
+        "4"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "Standard deviation is the square root of variance: √16 = 4, in the same units as the data.",
       "food": "pie",
       "tags": [
@@ -219,16 +211,15 @@
     {
       "id": "math-empirical-rule",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 2,
-      "seconds": 10,
-      "prompt": "In a normal distribution, about what share of values lie within one standard deviation of the mean?",
-      "choices": [
-        "68%",
-        "95%",
-        "50%"
+      "seconds": 20,
+      "prompt": "In a normal distribution, about what percentage of values lie within one standard deviation of the mean?",
+      "accept": [
+        "68",
+        "68%"
       ],
-      "answer": 0,
+      "tolerance": 2,
       "explanation": "The 68-95-99.7 rule: about 68% within 1 SD, 95% within 2 SD, 99.7% within 3 SD.",
       "food": "pie",
       "tags": [
@@ -246,13 +237,12 @@
       "type": "estimate",
       "difficulty": 3,
       "seconds": 20,
-      "prompt": "Heights are normal with mean 170 cm and SD 10 cm. Roughly what share are taller than 190 cm?",
-      "choices": [
-        "About 2.5%",
-        "About 5%",
-        "About 16%"
+      "prompt": "Heights are normal with mean 170 cm and SD 10 cm. Roughly what percentage are taller than 190 cm?",
+      "accept": [
+        "2.5",
+        "2.5%"
       ],
-      "answer": 0,
+      "tolerance": 1,
       "explanation": "190 is 2 SD above the mean. About 95% lie within 2 SD, leaving 5% in both tails, so about 2.5% above.",
       "food": "pie",
       "tags": [
@@ -267,16 +257,14 @@
     {
       "id": "math-z-score",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 3,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "Mean 60, SD 8. What is the z-score of 76?",
-      "choices": [
-        "2",
-        "16",
-        "1.5"
+      "accept": [
+        "2"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "z = (x − mean) / SD = (76 − 60) / 8 = 2: two standard deviations above the mean.",
       "food": "pie",
       "tags": [
@@ -291,16 +279,15 @@
     {
       "id": "math-prob-complement",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 1,
-      "seconds": 10,
-      "prompt": "The chance of rain is 30%. What is the chance of no rain?",
-      "choices": [
-        "70%",
-        "30%",
-        "100%"
+      "seconds": 20,
+      "prompt": "The chance of rain is 30%. What is the chance of no rain, as a percentage?",
+      "accept": [
+        "70",
+        "70%"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "Complement rule: P(not A) = 1 − P(A).",
       "food": "pie",
       "tags": [
@@ -314,16 +301,15 @@
     {
       "id": "math-prob-at-least-one",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 3,
-      "seconds": 10,
-      "prompt": "Roll a fair die 3 times. Probability of at least one six?",
-      "choices": [
-        "1 − (5/6)³ ≈ 42%",
-        "3 × 1/6 = 50%",
-        "(1/6)³ ≈ 0.5%"
+      "seconds": 20,
+      "prompt": "Roll a fair die 3 times. Probability of at least one six, as a percentage? Roughly is fine.",
+      "accept": [
+        "42.1",
+        "42%"
       ],
-      "answer": 0,
+      "tolerance": 1.5,
       "explanation": "\"At least one\" is easiest via the complement: 1 − P(no six in all three) = 1 − (5/6)³ ≈ 0.42.",
       "food": "pie",
       "tags": [
@@ -337,16 +323,16 @@
     {
       "id": "math-prob-or",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 3,
-      "seconds": 10,
-      "prompt": "One card from a 52-card deck. Probability it is a heart or a king?",
-      "choices": [
+      "seconds": 20,
+      "prompt": "One card from a 52-card deck. Probability it is a heart or a king, as a percentage? Roughly is fine.",
+      "accept": [
+        "30.8",
         "16/52",
-        "17/52",
-        "13/52"
+        "4/13"
       ],
-      "answer": 0,
+      "tolerance": 1,
       "explanation": "P(A or B) = P(A) + P(B) − P(A and B) = 13/52 + 4/52 − 1/52 = 16/52. The king of hearts must not be counted twice.",
       "food": "pie",
       "tags": [
@@ -360,16 +346,15 @@
     {
       "id": "math-conditional-prob",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 3,
-      "seconds": 10,
-      "prompt": "Of 100 users, 40 are on mobile; 10 of those mobile users bought. P(bought | mobile)?",
-      "choices": [
-        "25%",
-        "10%",
-        "40%"
+      "seconds": 20,
+      "prompt": "Of 100 users, 40 are on mobile; 10 of those mobile users bought. P(bought | mobile), as a percentage?",
+      "accept": [
+        "25",
+        "25%"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "Conditional probability restricts to the condition: 10 buyers among 40 mobile users = 25%.",
       "food": "pie",
       "tags": [
@@ -387,13 +372,12 @@
       "type": "estimate",
       "difficulty": 5,
       "seconds": 20,
-      "prompt": "A disease affects 1% of people. A test catches 90% of cases and has a 9% false-positive rate. A positive result means roughly what chance of disease?",
-      "choices": [
-        "About 9%",
-        "About 90%",
-        "About 50%"
+      "prompt": "A disease affects 1% of people. A test catches 90% of cases and has a 9% false-positive rate. You test positive. Roughly what percentage chance do you have it?",
+      "accept": [
+        "9.2",
+        "9%"
       ],
-      "answer": 0,
+      "tolerance": 1.5,
       "explanation": "Per 1,000: 9 true positives, about 89 false ones. 9 / 98 ≈ 9%. With a rare condition, most positives are false (base-rate neglect).",
       "food": "pie",
       "tags": [
@@ -431,16 +415,15 @@
     {
       "id": "math-expected-value",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 3,
-      "seconds": 10,
-      "prompt": "A game pays €10 with probability 0.2 and €0 otherwise. Expected payout?",
-      "choices": [
-        "€2",
-        "€10",
-        "€8"
+      "seconds": 20,
+      "prompt": "A game pays €10 with probability 0.2 and €0 otherwise. Expected payout, in euros?",
+      "accept": [
+        "2",
+        "€2"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "Expected value = Σ value × probability = 10 × 0.2 + 0 × 0.8 = €2.",
       "food": "pie",
       "tags": [
@@ -455,16 +438,16 @@
     {
       "id": "math-standard-error",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 4,
-      "seconds": 10,
-      "prompt": "To halve the standard error of a sample mean, how much bigger must the sample be?",
-      "choices": [
+      "seconds": 20,
+      "prompt": "To halve the standard error of a sample mean, how many times bigger must the sample be?",
+      "accept": [
+        "4",
         "4 times",
-        "2 times",
-        "√2 times"
+        "4x"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "Standard error = SD / √n. Halving it needs √n to double, so n must quadruple.",
       "food": "pie",
       "tags": [
@@ -721,12 +704,9 @@
       "difficulty": 3,
       "seconds": 15,
       "prompt": "In JavaScript (and Java), what is -7 % 3?",
-      "choices": [
-        "-1",
-        "2",
-        "1"
+      "accept": [
+        "-1"
       ],
-      "answer": 0,
       "explanation": "The % operator keeps the sign of the dividend, so -7 % 3 is -1. For a non-negative remainder use ((a % m) + m) % m.",
       "food": "pie",
       "tags": [
@@ -788,16 +768,14 @@
     {
       "id": "math-grid-paths",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 4,
-      "seconds": 10,
-      "prompt": "How many shortest paths go from one corner of a 3 × 3 grid of squares to the opposite corner, moving only right or down?",
-      "choices": [
-        "20",
-        "9",
-        "6"
+      "seconds": 20,
+      "prompt": "How many shortest paths go from one corner of a 3 × 3 grid of squares to the opposite corner, moving only right or up?",
+      "accept": [
+        "20"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "A path is 3 rights and 3 downs in some order: choose which 3 of the 6 moves go right, C(6, 3) = 20.",
       "food": "pie",
       "tags": [
@@ -815,12 +793,10 @@
       "difficulty": 3,
       "seconds": 20,
       "prompt": "Binary search over 1,000,000 sorted items takes at most about how many steps?",
-      "choices": [
-        "20",
-        "1,000",
-        "100"
+      "accept": [
+        "20"
       ],
-      "answer": 0,
+      "tolerance": 1,
       "explanation": "Each step halves the range, so it takes about log₂(1,000,000) ≈ 20 steps.",
       "food": "pie",
       "tags": [
@@ -834,16 +810,14 @@
     {
       "id": "math-pigeonhole",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 3,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "How many people do you need to be sure two share a birth month?",
-      "choices": [
-        "13",
-        "12",
-        "24"
+      "accept": [
+        "13"
       ],
-      "answer": 0,
+      "tolerance": 0,
       "explanation": "Pigeonhole principle: with 12 months, 13 people force at least two into the same month.",
       "food": "pie",
       "tags": [

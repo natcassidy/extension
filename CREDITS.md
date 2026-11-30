@@ -7,10 +7,11 @@ Everything Pip ships is openly licensed or original to this project.
 | Font | Authors | Licence | Files |
 | --- | --- | --- | --- |
 | [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) | The Pixelify Sans Project Authors | SIL Open Font License 1.1 | `public/fonts/pixelify-sans-latin-*.woff2`, licence in `public/fonts/OFL-PixelifySans.txt` |
-| [VT323](https://fonts.google.com/specimen/VT323) | The VT323 Project Authors (Peter Hull) | SIL Open Font License 1.1 | `public/fonts/vt323-latin-400-normal.woff2`, licence in `public/fonts/OFL-VT323.txt` |
+| [Departure Mono](https://departuremono.com/) v1.500 | Helena Zhang | SIL Open Font License 1.1 | `public/fonts/departure-mono-regular.woff2`, licence in `public/fonts/OFL-DepartureMono.txt` |
 
-The WOFF2 files come from the [Fontsource](https://fontsource.org/) npm packages
-`@fontsource/pixelify-sans` and `@fontsource/vt323`, unmodified.
+The Pixelify Sans WOFF2 files come from the [Fontsource](https://fontsource.org/) npm
+package `@fontsource/pixelify-sans`, unmodified. Departure Mono's WOFF2 file is from its
+[v1.500 release](https://github.com/rektdeckard/departure-mono/releases/tag/v1.500), unmodified.
 
 ## Palette
 

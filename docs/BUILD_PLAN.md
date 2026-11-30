@@ -19,16 +19,19 @@ _Nov 28, 2026 · Nathaniel Cassidy_
 - [Stage 3: Learning tracks and code challenges](#stage-3-learning-tracks-and-code-challenges)
 - [Stage 4: The full trait system and the game layer](#stage-4-the-full-trait-system-and-the-game-layer)
 - [Stage 5: Keeping it fresh, polish and hardening](#stage-5-keeping-it-fresh-polish-and-hardening)
+- [Stage 6: Hands-on learning](#stage-6-hands-on-learning)
 - [Content guidelines and open questions](#content-guidelines-and-open-questions)
 
 ---
 
 ## Status and next up
 
-_Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 2026._
+_Kept current by whichever agent finishes a piece of work. Last updated Nov 30, 2026._
 
 - **Done:** Stages 1 to 4 (v0.1.0 to v0.4.0), merged. Stage 5 deliverables and research (v0.5.0), see [`CHANGELOG.md`](../CHANGELOG.md) and [`docs/research/stage-5.md`](research/stage-5.md). All five stages' main deliverables are built.
-- **Next:** nothing is planned. Open options, if the user wants them: the two Stage 5 stretch goals (real Java in the browser; AI-generated cards with the user's own key), a review of the Stage 5 decisions below, and real-use tuning of the simulator's guesses. The Chrome Web Store item stays skipped.
+- **Done:** [Stage 6: Hands-on learning](#stage-6-hands-on-learning) (v0.6.0), asked for by the user on Nov 29, 2026 after trying v0.5.0 (too much multiple choice, Java far too easy, text hard to read). Research and numbers in [`docs/research/stage-6.md`](research/stage-6.md); the user's decisions are in the Stage 6 section.
+- **Next:** the user tries v0.6.0 and says what still feels like a quiz. Then, if wanted: more AWS hands-on cards (the 54 scenario cards are still picks), more Java click-the-line cards, and more SQL fix-its.
+- **Later options:** the AI-generated cards stretch goal, real Java in the browser (the user chose no Java runner for now), and real-use tuning of the simulator's guesses. The Chrome Web Store item stays skipped.
 - **Sign-off doesn't block.** The user has said not to wait for the "Stage N accepted by the user" box before starting the next stage. Never tick that box yourself.
 
 **Decisions the user has made (from the open questions at the end of this plan):**
@@ -58,6 +61,13 @@ _Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 
 - **Your own cards** live in the event log (`card_made`, `card_removed`) and never count toward AWS exam readiness.
 - **The sync backup** keeps everything that can't be recomputed plus as much recent card history as fits in about 90 kB.
 
+**Handy from Stage 6:**
+
+- Answer kinds live in `KIND_OF_TYPE` (`src/content/constants.ts`): `typed`, `line` (click the line, `lines` field), `sort` (`sort` field), `choice`, `sql`, `js`, `craft`, `quest`. A session's first card is a one-keypress kind (`ONE_KEY_KINDS`); choice cards are capped by `rules.json` `mix.choiceMaxShare`; both live in `mixed()` in `src/engine/picker.ts`.
+- `checkTyped` (`src/engine/typed.ts`) takes options: `tolerance` for numbers, `typos` for "Name it" cards (judged word by word), `loosePunctuation` for dictation.
+- After changing Java "what does this print?" cards, run `npm run check-java` (needs a JDK 21+). The runnable programs are in `content/checks/java-output.json`.
+- The SQL terminal is `src/ui/SqlTerminal.tsx`; its pure parts (tables, completion, dot-commands) are `src/engine/terminal.ts`.
+
 **Handy for whoever comes next:**
 
 - Saved data: `src/storage/migrate.ts` cleans every record as it's read and runs one-off upgrades when `DATA_VERSION` rises. Add a fixture to `tests/upgrade.test.ts` whenever an event's shape changes.
@@ -73,6 +83,9 @@ _Kept current by whichever agent finishes a piece of work. Last updated Nov 29, 
 - Network: a personal cloud environment called "extension" (created in Stage 3) allows the documentation sites the cards cite.
 
 **Known loose ends:**
+
+- **Stage 6 content is agent-written.** All Java output cards run correctly on JDK 21, every SQL query and prediction was run through sql.js, and every source link answered; no person has reviewed the new cards yet. Worth a spot-check: the Java click-the-line cards and the AWS policy cards.
+- **Old answers for removed cards no longer count.** The Java deck and the SQL concept cards got new ids, so spaced repetition starts fresh for them. AWS, maths and French cards kept their ids.
 
 - **Past two months the trait stream still thins out** (steady: trait gaps up to 37 days over six months), but weekend raids and advent doors now fill the gaps: over six months the steady profile's longest wait for something new is 7.8 days on average (worst 8), tested at 10 or less over five months. A light user's longest quiet spell is 13 days on average (worst 15), mostly before Pip is a fledgling and on weekends with no cards.
 - **Advent and letters depend on the clock.** Unit tests cover them with fixed dates; the end-to-end test can't set the date, so they were checked by hand with a fixed clock (Dec 5, 2026).
@@ -550,6 +563,51 @@ Tiers unlock at 10, 50, 150 and 400 of that skill's food.
 **Done when:** the user is still opening Pip by choice after six weeks, and the build passes the accessibility and upgrade test suites.
 
 - [ ] Stage 5 accepted by the user
+
+---
+
+## Stage 6: Hands-on learning
+
+_Added Nov 29, 2026 at the user's request, after trying v0.5.0: "multiple choice is not fun", the Java cards are far too easy for someone "nearly a senior dev", the question text is hard to read, and "the more hands-on I can be, the better"._
+
+**Goal:** most cards make you produce something (type the output, point at the bug, run a query, sort, build) instead of picking from a list, at a level that respects a near-senior developer, in text that is easy to read.
+
+**The user's decisions (Nov 29, 2026)**
+
+- **Java:** pitched at a near-senior developer. **No Java runner for now**: Java cards are read-and-reason (predict the output by typing it, click the faulty line, fill in the API), nothing executes.
+- **Multiple choice:** a small share, at most about 1 in 5 cards in a session, kept where picking really fits (AWS "which service" trade-offs, French dialogue replies), and "think first": the options stay hidden until you've thought of your answer.
+- **SQL and AWS:** intermediate. Everyday SQL and AWS basics are assumed; cards start at joins, aggregates and core services and push into window functions, query plans and Solutions Architect trade-offs.
+- **Font:** Departure Mono for questions, answers and code, at multiples of its 11 px grid. Pixelify Sans stays for short labels only.
+
+**Changes to earlier plan text** (proposed here rather than edited in place):
+
+- _Content guidelines, "a 1 should be answerable while tired":_ a 1 is now easy **for this user** (a near-senior Java developer), not for a beginner.
+- _Card types table:_ "What does this print?" is answered by typing the output; "Spot the bug" by clicking the faulty line; French vocab and listening are typed. New types: the SQL terminal replaces the plain editor, "Sort it" and "Lightning round" (sort items into buckets, one keypress each), and "Name it" (type the AWS service).
+- _Pillar 1 ("the first move is one click or keypress"):_ still holds for the **first card of a session**, which the picker keeps to one-keypress cards (pick, click a line, sort). Later cards can ask you to type.
+- _Stage 5 gradual unlocks:_ typed answers, click-the-line and the SQL terminal are open from the start. Hands-on cards are the point, so they no longer wait for a level.
+
+**Deliverables**
+
+- [x] Readable text: Departure Mono for questions, answers and code; darker hints; Pixelify Sans only for labels _(the hints already met 4.5:1 contrast, so they got bigger instead of darker)_
+- [x] Typed answers for "what does this print?", French vocab and listening, numeric answers with a tolerance for estimates
+- [x] Click the line: spot-the-bug cards show numbered code lines; click (or press the number of) the faulty one
+- [x] Sort it and lightning rounds: items one at a time, one keypress per item
+- [x] Think first: choice cards hide their options until you ask for them (not on the first card of a session, and not in exam runs)
+- [x] Card mix: choice cards capped per session (`rules.json` `mix`), and a one-keypress first card
+- [x] SQL terminal: a `sqlite>` prompt with history, `.tables`, `.schema`, box-drawn results; every query is checked against the mission _(ASCII tables like `.mode table`: Departure Mono has no box-drawing characters)_
+- [x] Java cards rewritten for a near-senior developer
+- [x] SQL cards rewritten at intermediate level, most of them in the terminal
+- [x] AWS, maths and French cards reworked: fewer choice cards, more typed, click-the-line, sort and craft cards
+
+**Research for agents**
+
+- [x] Readable pixel fonts at body size, and how to render them crisply.
+- [x] Recall versus recognition: what the research says about typed answers, "think first" and interleaving formats.
+- [x] What makes a small in-browser SQL terminal feel real (the sqlite3 shell's conventions).
+
+**Done when:** in a normal session most cards ask you to produce an answer, the Java cards feel worth a senior developer's time, and the user finds the text easy to read.
+
+- [ ] Stage 6 accepted by the user
 
 ---
 

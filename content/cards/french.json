@@ -6,14 +6,26 @@
       "type": "vocab",
       "difficulty": 1,
       "seconds": 10,
-      "prompt": "« le matin » means…",
-      "speak": { "text": "le matin", "lang": "fr-FR" },
-      "choices": ["the morning", "the evening", "the market"],
-      "answer": 0,
+      "prompt": "In French: the morning",
+      "speak": {
+        "text": "le matin",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "le matin",
+        "matin"
+      ],
       "explanation": "le matin = the morning. The evening is le soir; the market is le marché.",
       "food": "croissant",
-      "tags": ["cefr:a2", "vocab", "time"],
-      "source": { "title": "Wiktionary: matin", "url": "https://en.wiktionary.org/wiki/matin" }
+      "tags": [
+        "cefr:a2",
+        "vocab",
+        "time"
+      ],
+      "source": {
+        "title": "Wiktionary: matin",
+        "url": "https://en.wiktionary.org/wiki/matin"
+      }
     },
     {
       "id": "french-merci-beaucoup",
@@ -21,14 +33,26 @@
       "type": "vocab",
       "difficulty": 1,
       "seconds": 10,
-      "prompt": "« merci beaucoup » means…",
-      "speak": { "text": "merci beaucoup", "lang": "fr-FR" },
-      "choices": ["thank you very much", "you're welcome", "excuse me"],
-      "answer": 0,
+      "prompt": "In French: thank you very much",
+      "speak": {
+        "text": "merci beaucoup",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "merci beaucoup",
+        "merci bien"
+      ],
       "explanation": "merci beaucoup = thank you very much. You're welcome is de rien; excuse me is excusez-moi.",
       "food": "croissant",
-      "tags": ["cefr:a2", "vocab", "politeness"],
-      "source": { "title": "Wiktionary: merci beaucoup", "url": "https://en.wiktionary.org/wiki/merci_beaucoup" }
+      "tags": [
+        "cefr:a2",
+        "vocab",
+        "politeness"
+      ],
+      "source": {
+        "title": "Wiktionary: merci beaucoup",
+        "url": "https://en.wiktionary.org/wiki/merci_beaucoup"
+      }
     },
     {
       "id": "french-la-boulangerie",
@@ -36,14 +60,26 @@
       "type": "vocab",
       "difficulty": 1,
       "seconds": 10,
-      "prompt": "« la boulangerie » is…",
-      "speak": { "text": "la boulangerie", "lang": "fr-FR" },
-      "choices": ["the bakery", "the butcher's shop", "the bookshop"],
-      "answer": 0,
+      "prompt": "In French: the bakery (where you buy bread)",
+      "speak": {
+        "text": "la boulangerie",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "la boulangerie",
+        "boulangerie"
+      ],
       "explanation": "la boulangerie = the bakery, from le boulanger, the baker. The butcher's is la boucherie.",
       "food": "croissant",
-      "tags": ["cefr:a2", "vocab", "shops"],
-      "source": { "title": "Wiktionary: boulangerie", "url": "https://en.wiktionary.org/wiki/boulangerie" }
+      "tags": [
+        "cefr:a2",
+        "vocab",
+        "shops"
+      ],
+      "source": {
+        "title": "Wiktionary: boulangerie",
+        "url": "https://en.wiktionary.org/wiki/boulangerie"
+      }
     },
     {
       "id": "french-jai-faim",
@@ -51,14 +87,25 @@
       "type": "vocab",
       "difficulty": 2,
       "seconds": 10,
-      "prompt": "« J'ai faim » means…",
-      "speak": { "text": "J'ai faim", "lang": "fr-FR" },
-      "choices": ["I'm hungry", "I'm tired", "I'm cold"],
-      "answer": 0,
-      "explanation": "French says I have hunger: avoir faim. Same pattern for cold: j'ai froid. Tired uses être: je suis fatigué.",
+      "prompt": "In French: I'm hungry",
+      "speak": {
+        "text": "J'ai faim",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "j'ai faim"
+      ],
+      "explanation": "« J'ai faim » = I'm hungry. French says I have hunger: avoir faim. Same pattern for cold: j'ai froid. Tired uses être: je suis fatigué.",
       "food": "croissant",
-      "tags": ["cefr:a2", "vocab", "avoir"],
-      "source": { "title": "Wiktionary: avoir faim", "url": "https://en.wiktionary.org/wiki/avoir_faim" }
+      "tags": [
+        "cefr:a2",
+        "vocab",
+        "avoir"
+      ],
+      "source": {
+        "title": "Wiktionary: avoir faim",
+        "url": "https://en.wiktionary.org/wiki/avoir_faim"
+      }
     },
     {
       "id": "french-il-fait-beau",
@@ -66,14 +113,27 @@
       "type": "vocab",
       "difficulty": 2,
       "seconds": 10,
-      "prompt": "« Il fait beau » means…",
-      "speak": { "text": "Il fait beau", "lang": "fr-FR" },
-      "choices": ["The weather is nice", "He is handsome", "He does it well"],
-      "answer": 0,
-      "explanation": "Weather uses il fait: il fait beau, il fait froid. He is handsome would be il est beau.",
+      "prompt": "In French: the weather is nice",
+      "speak": {
+        "text": "Il fait beau",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "il fait beau",
+        "il fait beau temps",
+        "il fait bon"
+      ],
+      "explanation": "« Il fait beau » = The weather is nice. Weather uses il fait: il fait beau, il fait froid. He is handsome would be il est beau.",
       "food": "croissant",
-      "tags": ["cefr:a2", "vocab", "weather"],
-      "source": { "title": "Wiktionary: faire beau", "url": "https://en.wiktionary.org/wiki/faire_beau" }
+      "tags": [
+        "cefr:a2",
+        "vocab",
+        "weather"
+      ],
+      "source": {
+        "title": "Wiktionary: faire beau",
+        "url": "https://en.wiktionary.org/wiki/faire_beau"
+      }
     },
     {
       "id": "french-la-librairie",
@@ -81,14 +141,26 @@
       "type": "vocab",
       "difficulty": 2,
       "seconds": 10,
-      "prompt": "False friend alert: « la librairie » is…",
-      "speak": { "text": "la librairie", "lang": "fr-FR" },
-      "choices": ["the bookshop", "the library", "the bakery"],
-      "answer": 0,
-      "explanation": "une librairie sells books. A library, where you borrow them, is une bibliothèque.",
+      "prompt": "In French: the bookshop (watch out for the false friend)",
+      "speak": {
+        "text": "la librairie",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "la librairie",
+        "librairie"
+      ],
+      "explanation": "« la librairie » = the bookshop. une librairie sells books. A library, where you borrow them, is une bibliothèque.",
       "food": "croissant",
-      "tags": ["cefr:b1", "vocab", "false-friends"],
-      "source": { "title": "Wiktionary: librairie", "url": "https://en.wiktionary.org/wiki/librairie" }
+      "tags": [
+        "cefr:b1",
+        "vocab",
+        "false-friends"
+      ],
+      "source": {
+        "title": "Wiktionary: librairie",
+        "url": "https://en.wiktionary.org/wiki/librairie"
+      }
     },
     {
       "id": "french-actuellement",
@@ -96,14 +168,27 @@
       "type": "vocab",
       "difficulty": 3,
       "seconds": 10,
-      "prompt": "False friend alert: « actuellement » means…",
-      "speak": { "text": "actuellement", "lang": "fr-FR" },
-      "choices": ["currently", "actually", "eventually"],
-      "answer": 0,
+      "prompt": "In French, one word: currently, at the moment (watch out for the false friend)",
+      "speak": {
+        "text": "actuellement",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "actuellement",
+        "en ce moment",
+        "à présent"
+      ],
       "explanation": "actuellement = currently, right now. Actually is en fait; eventually is finalement.",
       "food": "croissant",
-      "tags": ["cefr:b1", "vocab", "false-friends"],
-      "source": { "title": "Wiktionary: actuellement", "url": "https://en.wiktionary.org/wiki/actuellement" }
+      "tags": [
+        "cefr:b1",
+        "vocab",
+        "false-friends"
+      ],
+      "source": {
+        "title": "Wiktionary: actuellement",
+        "url": "https://en.wiktionary.org/wiki/actuellement"
+      }
     },
     {
       "id": "french-attendre",
@@ -111,14 +196,27 @@
       "type": "vocab",
       "difficulty": 3,
       "seconds": 10,
-      "prompt": "False friend alert: « J'attends le bus » means…",
-      "speak": { "text": "J'attends le bus", "lang": "fr-FR" },
-      "choices": ["I'm waiting for the bus", "I'm attending the bus", "I'm catching the bus"],
-      "answer": 0,
-      "explanation": "attendre = to wait for, with no extra word for “for”. To attend a class is assister à.",
+      "prompt": "In French: I'm waiting for the bus",
+      "speak": {
+        "text": "J'attends le bus",
+        "lang": "fr-FR"
+      },
+      "accept": [
+        "j'attends le bus",
+        "j'attends l'autobus"
+      ],
+      "explanation": "« J'attends le bus » = I'm waiting for the bus. attendre = to wait for, with no extra word for “for”. To attend a class is assister à.",
       "food": "croissant",
-      "tags": ["cefr:b1", "vocab", "false-friends", "verbs"],
-      "source": { "title": "Wiktionary: attendre", "url": "https://en.wiktionary.org/wiki/attendre" }
+      "tags": [
+        "cefr:b1",
+        "vocab",
+        "false-friends",
+        "verbs"
+      ],
+      "source": {
+        "title": "Wiktionary: attendre",
+        "url": "https://en.wiktionary.org/wiki/attendre"
+      }
     }
   ]
 }

@@ -9,6 +9,14 @@ interface Props {
   onOutcome: (outcome: Outcome, from: HTMLElement | null) => void;
 }
 
+const PLACEHOLDER: Partial<Record<Card['type'], string>> = {
+  what_does_this_print: 'type the output exactly',
+  estimate: 'type a number',
+  name_it: 'type the name',
+  listening: 'type what you hear',
+  vocab: 'type it in French',
+};
+
 /** A short typed answer: Enter checks it. */
 export function TypedAnswer({ card, answer, onOutcome }: Props) {
   const [text, setText] = useState('');
@@ -24,7 +32,11 @@ export function TypedAnswer({ card, answer, onOutcome }: Props) {
 
   const submit = () => {
     if (answered || text.trim() === '') return;
-    const r = checkTyped(text, card.accept ?? []);
+    const r = checkTyped(text, card.accept ?? [], {
+      tolerance: card.tolerance,
+      typos: card.type === 'name_it',
+      loosePunctuation: card.type === 'listening' || card.type === 'vocab',
+    });
     onOutcome({ correct: r.correct, typed: text, accentNote: r.correct && !r.exact }, input.current);
   };
 
@@ -49,7 +61,7 @@ export function TypedAnswer({ card, answer, onOutcome }: Props) {
         autocapitalize="off"
         spellcheck={false}
         lang={card.skill === 'french' ? 'fr' : 'en'}
-        placeholder="type your answer"
+        placeholder={PLACEHOLDER[card.type] ?? 'type your answer'}
         value={text}
         readOnly={answered}
         data-testid="typed-input"

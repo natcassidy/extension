@@ -30,7 +30,7 @@ interface Props {
 }
 
 /** Only quick cards at the toll: nothing that needs a code runner or a form. */
-const tollDeck = cards.filter((c) => cardSize(c, rules) === 'tiny' && ['choice', 'typed', 'craft'].includes(KIND_OF_TYPE[c.type]));
+const tollDeck = cards.filter((c) => cardSize(c, rules) === 'tiny' && ['choice', 'typed', 'craft', 'line', 'sort'].includes(KIND_OF_TYPE[c.type]));
 
 export function TollApp({ initialEvents, settings, target }: Props) {
   const [events, setEvents] = useState(initialEvents);
@@ -142,7 +142,12 @@ export function TollApp({ initialEvents, settings, target }: Props) {
   };
   const outcome = (o: Outcome, from: HTMLElement | null) => {
     if (!shown || answer) return;
-    finish(shown.card, o.correct, -1, from, { typed: o.typed, accentNote: o.accentNote });
+    finish(shown.card, o.correct, o.choice ?? -1, from, {
+      ...(o.choice !== undefined ? { choice: o.choice } : {}),
+      typed: o.typed,
+      accentNote: o.accentNote,
+      sorted: o.sorted,
+    });
   };
 
   // Number keys answer choice cards.

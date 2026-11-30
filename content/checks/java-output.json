@@ -1,0 +1,112 @@
+{
+  "java-switch-pattern": {
+    "decls": "",
+    "body": "Object o = 42L;\nString s = switch (o) {\n    case Integer i when i > 10 -> \"big int\";\n    case Integer i -> \"int\";\n    case Long l -> \"long \" + l;\n    default -> \"other\";\n};\nSystem.out.println(s);",
+    "throws": false
+  },
+  "java-merge-sum": {
+    "decls": "",
+    "body": "Map<String, Integer> m = new HashMap<>();\nfor (String w : \"to be or not to be\".split(\" \"))\n    m.merge(w, 1, Integer::sum);\nSystem.out.println(m.get(\"to\") + m.get(\"be\") + m.get(\"or\"));",
+    "throws": false
+  },
+  "java-sublist-view": {
+    "decls": "",
+    "body": "List<Integer> base = new ArrayList<>(List.of(1, 2, 3, 4, 5));\nList<Integer> mid = base.subList(1, 4);\nmid.clear();\nSystem.out.println(base);",
+    "throws": false
+  },
+  "java-list-remove-overloads": {
+    "decls": "",
+    "body": "List<Integer> list = new ArrayList<>(List.of(10, 20, 30));\nlist.remove(Integer.valueOf(10));\nlist.remove(1);\nSystem.out.println(list);",
+    "throws": false
+  },
+  "java-integer-cache": {
+    "decls": "",
+    "body": "Integer a = 127, b = 127;\nInteger c = 128, d = 128;\nSystem.out.println((a == b) + \" \" + (c == d));",
+    "throws": false
+  },
+  "java-abs-min-value": {
+    "decls": "",
+    "body": "System.out.println(Math.abs(Integer.MIN_VALUE));",
+    "throws": false
+  },
+  "java-aslist-int-array": {
+    "decls": "",
+    "body": "int[] a = {3, 1, 2};\nSystem.out.println(Arrays.asList(a).size());",
+    "throws": false
+  },
+  "java-cf-exceptionally": {
+    "decls": "",
+    "body": "var f = CompletableFuture.supplyAsync(() -> 1 / 0)\n        .thenApply(x -> x + 1)\n        .exceptionally(e -> -1);\nSystem.out.println(f.join());",
+    "throws": false
+  },
+  "java-finally-return-value": {
+    "decls": "static int f() {\n    int x = 1;\n    try { return x; }\n    finally { x = 2; }\n}",
+    "body": "System.out.println(f());",
+    "throws": false
+  },
+  "java-stream-lazy-peek": {
+    "decls": "",
+    "body": "List<String> log = new ArrayList<>();\nStream.of(\"a\", \"b\", \"c\")\n      .peek(log::add)\n      .filter(s -> !s.equals(\"b\"))\n      .findFirst();\nSystem.out.println(log);",
+    "throws": false
+  },
+  "java-treeset-case-insensitive": {
+    "decls": "",
+    "body": "Set<String> s = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);\ns.addAll(List.of(\"b\", \"A\", \"a\", \"B\"));\nSystem.out.println(s);",
+    "throws": false
+  },
+  "java-tomap-duplicate": {
+    "decls": "",
+    "body": "var m = Stream.of(\"apple\", \"avocado\", \"banana\")\n    .collect(Collectors.toMap(w -> w.charAt(0), String::length));\nSystem.out.println(m);",
+    "throws": true
+  },
+  "java-stream-tolist-unmodifiable": {
+    "decls": "",
+    "body": "List<Integer> a = Stream.of(3, 1, 2).toList();\na.sort(null);\nSystem.out.println(a);",
+    "throws": true
+  },
+  "java-bigdecimal-scale": {
+    "decls": "",
+    "body": "var a = new BigDecimal(\"2.0\");\nvar b = new BigDecimal(\"2.00\");\nSystem.out.println(a.equals(b) + \" \" + a.compareTo(b) + \" \" + new HashSet<>(List.of(a, b)).size());",
+    "throws": false
+  },
+  "java-ternary-unboxing-npe": {
+    "decls": "",
+    "body": "Integer x = null;\nboolean flag = false;\nInteger y = flag ? 1 : x;\nSystem.out.println(y);",
+    "throws": true
+  },
+  "java-overload-widening": {
+    "decls": "static String f(long x)    { return \"long\"; }\nstatic String f(Integer x) { return \"Integer\"; }\nstatic String f(Object x)  { return \"Object\"; }",
+    "body": "System.out.println(f(5));",
+    "throws": false
+  },
+  "java-optional-orelse-eager": {
+    "decls": "static String load() { System.out.print(\"load \"); return \"db\"; }",
+    "body": "String v = Optional.of(\"cache\").orElse(load());\nSystem.out.println(v);",
+    "throws": false
+  },
+  "java-record-array-equals": {
+    "decls": "",
+    "body": "record R(int[] xs) {}\nSystem.out.println(new R(new int[]{1}).equals(new R(new int[]{1})));",
+    "throws": false
+  },
+  "java-compound-assignment-cast": {
+    "decls": "",
+    "body": "short s = 10;\ns += 70000;\nSystem.out.println(s);",
+    "throws": false
+  },
+  "java-nan-equality": {
+    "decls": "",
+    "body": "double d = 0.0 / 0.0;\nSystem.out.println((d == d) + \" \" + Double.valueOf(d).equals(d));",
+    "throws": false
+  },
+  "java-hashset-mutated-key": {
+    "decls": "",
+    "body": "record P(List<Integer> xs) {}\nvar xs = new ArrayList<>(List.of(1));\nSet<P> set = new HashSet<>();\nset.add(new P(xs));\nxs.add(2);\nSystem.out.println(set.contains(new P(xs)) + \" \" + set.size());",
+    "throws": false
+  },
+  "java-static-init-order": {
+    "decls": "class Counter {\n    static final Counter INSTANCE = new Counter();\n    static int count = 0;\n    Counter() { count++; }\n}",
+    "body": "System.out.println(Counter.count);",
+    "throws": false
+  }
+}

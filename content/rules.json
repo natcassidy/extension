@@ -104,6 +104,9 @@
     "longChance": 0.35,
     "longGap": 4
   },
+  "mix": {
+    "choiceMaxShare": 0.2
+  },
   "french": {
     "solidAccuracy": 0.8,
     "minAnswers": 2,

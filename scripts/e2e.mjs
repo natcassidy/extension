@@ -46,7 +46,14 @@ async function answerAny(page) {
     const kind = await page.getByTestId('card').getAttribute('data-kind');
     if (kind === 'choice') {
       await page.locator('body').click({ position: { x: 5, y: 5 } });
+      if (await page.getByTestId('think').count()) await page.keyboard.press(' '); // think first: show the answers
       await page.keyboard.press('1');
+    } else if (kind === 'line') {
+      await page.locator('body').click({ position: { x: 5, y: 5 } });
+      await page.keyboard.press('1');
+    } else if (kind === 'sort') {
+      await page.locator('body').click({ position: { x: 5, y: 5 } });
+      for (let i = 0; i < 12 && (await page.getByTestId('sort-item').count()); i++) await page.keyboard.press('1');
     } else if (kind === 'typed') {
       await page.getByTestId('typed-input').fill('not it');
       await page.getByTestId('typed-input').press('Enter');
@@ -54,6 +61,7 @@ async function answerAny(page) {
       await page.getByTestId('tile-1').click();
       await page.getByTestId('craft-check').click();
     } else if (kind === 'sql' || kind === 'js') {
+      if (kind === 'sql') await page.getByTestId('editor').fill('SELECT 1');
       await page.getByTestId('run').click();
       await page.getByTestId('reveal').click({ timeout: 20000 });
     } else {
@@ -364,6 +372,7 @@ try {
   assert.equal(await card.getAttribute('data-card-id'), mine[0]);
   assert.ok(await page.locator('.mine-tag').count(), 'your own card is labelled YOURS');
   await page.locator('body').click({ position: { x: 5, y: 5 } });
+  if (await page.getByTestId('think').count()) await page.keyboard.press(' '); // think first
   await page.keyboard.press('1');
   await page.getByTestId('toast').waitFor();
   step('Teach Pip: a card you write is checked, saved, dealt and labelled YOURS');
@@ -377,18 +386,24 @@ try {
   const editor = page.getByTestId('editor');
 
   await openCard('sql-live-never-ordered');
+  const terminal = page.getByTestId('terminal');
+  await editor.fill('.schema orders');
+  await editor.press('Enter');
+  await terminal.locator('.t-out', { hasText: 'CREATE TABLE orders' }).waitFor({ timeout: 20000 });
   await editor.fill('SELECT name FROM customers');
-  await page.getByTestId('run').click();
-  await page.getByTestId('check-message').waitFor({ timeout: 20000 });
-  assert.match(await page.getByTestId('check-message').textContent(), /Expected 1 row, got 12/);
-  assert.equal(await page.locator('.result caption').count(), 2, 'shows your result and the expected one');
-  await shot('7-live-sql-miss');
+  await editor.press('Enter');
+  await terminal.locator('.t-miss').waitFor({ timeout: 20000 });
+  assert.match(await terminal.locator('.t-miss').textContent(), /Expected 1 row, got 12/);
+  assert.match(await terminal.textContent(), /12 rows/, 'prints the result as a table');
+  await editor.press('ArrowUp');
+  assert.equal(await editor.inputValue(), 'SELECT name FROM customers', '↑ recalls the last command');
+  await shot('7-sql-terminal-miss');
   await editor.fill('SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)');
-  await editor.press('Control+Enter');
+  await editor.press('Enter');
   await page.getByTestId('toast').waitFor({ timeout: 5000 });
-  assert.match(await page.getByTestId('check-message').textContent(), /Matches the expected result/);
-  await shot('8-live-sql-pass');
-  step('live SQL: SQLite runs in WebAssembly, a wrong query shows expected vs actual, a right one feeds Pip');
+  assert.ok(await terminal.locator('.t-ok').count(), 'the mission result is marked');
+  await shot('8-sql-terminal-pass');
+  step('SQL terminal: .schema reads the real tables, a near miss explains itself, ↑ recalls, the mission result feeds Pip');
 
   await openCard('math-live-gcd');
   await page.getByTestId('run').click();
@@ -404,17 +419,59 @@ try {
   await shot('9-live-js');
   step('live JavaScript: runs in the sandbox, an endless loop is stopped after 2 s, passing tests feed Pip');
 
-  await openCard('java-fill-max');
-  await page.getByTestId('typed-input').fill('b');
+  await openCard('java-fill-merge');
+  await page.getByTestId('typed-input').fill('merge');
   await page.getByTestId('typed-input').press('Enter');
   await page.getByTestId('toast').waitFor();
   assert.match(await page.getByTestId('toast').textContent(), /XP/);
   assert.ok(await page.locator('.typed-input.correct').count(), 'typed answer marked right');
   step('typed answers are checked (Java fill-in)');
 
+  await openCard('java-tomap-duplicate');
+  await page.getByTestId('typed-input').fill('IllegalStateException');
+  await page.getByTestId('typed-input').press('Enter');
+  await page.getByTestId('toast').waitFor();
+  assert.ok(await page.locator('.typed-input.correct').count(), 'predicted output marked right');
+  step('what does this print: the output is typed, not picked');
+
+  await openCard('aws-guardduty');
+  await page.getByTestId('typed-input').fill('Gaurdduty');
+  await page.getByTestId('typed-input').press('Enter');
+  await page.getByTestId('toast').waitFor();
+  assert.match(await page.getByTestId('toast').textContent(), /SPELLED: Amazon GuardDuty/);
+  step('name it: a near-miss spelling counts and shows the right spelling');
+
+  await openCard('java-bug-off-by-one');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('3');
+  await page.getByTestId('toast').waitFor();
+  assert.equal(await page.locator('.code-line.correct').count(), 1);
+  assert.equal(await page.locator('.code-line.wrong').count(), 0);
+  await shot('9a-click-the-line');
+  step('click the line: pressing a line number picks it, the faulty line turns green');
+
+  await openCard('sql-rows-collapse');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  for (const k of ['1', '2', '2', '1', '2', '1']) await page.keyboard.press(k);
+  await page.getByTestId('toast').waitFor();
+  assert.match(await page.getByTestId('toast').textContent(), /6\/6 SORTED/);
+  step('sort it: one keypress per item, all six sorted');
+
+  await openCard('java-pick-lru-cache');
+  await page.getByTestId('think').waitFor();
+  assert.equal(await page.locator('[data-testid^="choice-"]').count(), 0, 'options hidden while thinking');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press(' ');
+  await page.getByTestId('choice-1').waitFor();
+  step('think first: a choice card mid-session hides its options until Space');
+
   await openCard('french-listen-heure');
   assert.match(await page.getByTestId('speak-text').textContent(), /Listen first|“/);
-  step('listening cards hide the French text until answered');
+  await page.getByTestId('typed-input').fill('Il est quelle heure');
+  await page.getByTestId('typed-input').press('Enter');
+  await page.getByTestId('toast').waitFor();
+  assert.ok(await page.locator('.typed-input.correct').count(), 'dictation ignores the missing question mark');
+  step('listening cards hide the French text until answered, and dictation is typed');
 
   await page.getByTestId('exam-button').click();
   await page.getByTestId('exam').waitFor();
@@ -530,8 +587,10 @@ try {
   await page.waitForURL(/toll\.html/);
   await page.getByTestId('card').waitFor();
   const kind = await page.getByTestId('card').getAttribute('data-kind');
-  if (kind === 'choice') await page.keyboard.press('1');
-  else if (kind === 'craft') {
+  if (kind === 'choice' || kind === 'line') await page.keyboard.press('1');
+  else if (kind === 'sort') {
+    for (let i = 0; i < 12 && (await page.getByTestId('sort-item').count()); i++) await page.keyboard.press('1');
+  } else if (kind === 'craft') {
     await page.getByTestId('tile-1').click();
     await page.getByTestId('craft-check').click();
   } else {

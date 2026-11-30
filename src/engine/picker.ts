@@ -3,6 +3,7 @@
 // cards are only offered after a win. Pure: the caller passes the session
 // state, the schedule context and an RNG.
 import type { Card, Priority, Rules, Skill } from '../content/schema.ts';
+import { KIND_OF_TYPE, ONE_KEY_KINDS } from '../content/constants.ts';
 import { pickWeighted, type Rng } from './rng.ts';
 import { cardSize, scheduleWeight, type ScheduleContext } from './schedule.ts';
 import type { SessionState } from './stats.ts';
@@ -43,7 +44,21 @@ export function pickNextCard(input: PickInput): Card | null {
   }
   if (pool.length === 0) pool = cards.filter((c) => size(c) !== 'long');
   if (pool.length === 0) pool = [...cards];
-  return pickFrom(pool, input);
+  return pickFrom(mixed(pool, session, rules), input);
+}
+
+/**
+ * The card mix: a session opens with a card answered in one keypress
+ * (pillar 1), and after that choice cards stay a small share of the session
+ * (rules.mix). Either filter steps aside when it would leave nothing.
+ */
+export function mixed(pool: readonly Card[], session: SessionState, rules: Rules): readonly Card[] {
+  const kind = (c: Card) => KIND_OF_TYPE[c.type];
+  let keep: Card[];
+  if (session.answered === 0) keep = pool.filter((c) => ONE_KEY_KINDS.includes(kind(c)));
+  else if ((session.choices + 1) / (session.answered + 1) > rules.mix.choiceMaxShare) keep = pool.filter((c) => kind(c) !== 'choice');
+  else return pool;
+  return keep.length > 0 ? keep : pool;
 }
 
 function pickFrom(pool: readonly Card[], { session, priority, rules, rng, schedule }: PickInput): Card | null {

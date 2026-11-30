@@ -3,128 +3,195 @@
     {
       "id": "math-percent-of",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 1,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "What is 15% of 80?",
-      "choices": ["12", "15", "8"],
-      "answer": 0,
+      "accept": [
+        "12"
+      ],
+      "tolerance": 0,
       "explanation": "10% of 80 is 8 and 5% is 4, so 15% is 12.",
       "food": "pie",
-      "tags": ["arithmetic", "percentages"],
-      "source": { "title": "Wikipedia: Percentage", "url": "https://en.wikipedia.org/wiki/Percentage" }
+      "tags": [
+        "arithmetic",
+        "percentages"
+      ],
+      "source": {
+        "title": "Wikipedia: Percentage",
+        "url": "https://en.wikipedia.org/wiki/Percentage"
+      }
     },
     {
       "id": "math-two-to-ten",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 1,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "2¹⁰ = ?",
-      "choices": ["1024", "1000", "512"],
-      "answer": 0,
+      "accept": [
+        "1024"
+      ],
+      "tolerance": 0,
       "explanation": "Doubling ten times: 2, 4, 8 … 512, 1024. That's why a kibibyte is 1024 bytes.",
       "food": "pie",
-      "tags": ["powers", "bits"],
-      "source": { "title": "Wikipedia: Power of two", "url": "https://en.wikipedia.org/wiki/Power_of_two" }
+      "tags": [
+        "powers",
+        "bits"
+      ],
+      "source": {
+        "title": "Wikipedia: Power of two",
+        "url": "https://en.wikipedia.org/wiki/Power_of_two"
+      }
     },
     {
       "id": "math-mod-basic",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 1,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "17 mod 5 = ?",
-      "choices": ["2", "3", "12"],
-      "answer": 0,
+      "accept": [
+        "2"
+      ],
+      "tolerance": 0,
       "explanation": "5 goes into 17 three times (15), leaving 2.",
       "food": "pie",
-      "tags": ["modular-arithmetic"],
-      "source": { "title": "Wikipedia: Modulo", "url": "https://en.wikipedia.org/wiki/Modulo" }
+      "tags": [
+        "modular-arithmetic"
+      ],
+      "source": {
+        "title": "Wikipedia: Modulo",
+        "url": "https://en.wikipedia.org/wiki/Modulo"
+      }
     },
     {
       "id": "math-gcd",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 2,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "What is the greatest common divisor of 12 and 18?",
-      "choices": ["6", "3", "36"],
-      "answer": 0,
+      "accept": [
+        "6"
+      ],
+      "tolerance": 0,
       "explanation": "Divisors of 12: 1, 2, 3, 4, 6, 12. Of 18: 1, 2, 3, 6, 9, 18. The biggest shared one is 6. 36 is the least common multiple.",
       "food": "pie",
-      "tags": ["number-theory"],
-      "source": { "title": "Wikipedia: Greatest common divisor", "url": "https://en.wikipedia.org/wiki/Greatest_common_divisor" }
+      "tags": [
+        "number-theory"
+      ],
+      "source": {
+        "title": "Wikipedia: Greatest common divisor",
+        "url": "https://en.wikipedia.org/wiki/Greatest_common_divisor"
+      }
     },
     {
       "id": "math-median-outlier",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 2,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "What is the median of 1, 2, 3, 4, 100?",
-      "choices": ["3", "22", "50"],
-      "answer": 0,
+      "accept": [
+        "3"
+      ],
+      "tolerance": 0,
       "explanation": "The median is the middle value once sorted: 3. The mean is 22, pulled up by the outlier 100.",
       "food": "pie",
-      "tags": ["statistics"],
-      "source": { "title": "Wikipedia: Median", "url": "https://en.wikipedia.org/wiki/Median" }
+      "tags": [
+        "statistics"
+      ],
+      "source": {
+        "title": "Wikipedia: Median",
+        "url": "https://en.wikipedia.org/wiki/Median"
+      }
     },
     {
       "id": "math-two-heads",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 2,
-      "seconds": 10,
-      "prompt": "Flip a fair coin twice. Probability of two heads?",
-      "choices": ["1/4", "1/2", "1/3"],
-      "answer": 0,
+      "seconds": 20,
+      "prompt": "Flip a fair coin twice. Probability of two heads? A fraction or a decimal.",
+      "accept": [
+        "0.25",
+        "1/4",
+        "25%"
+      ],
+      "tolerance": 0.001,
       "explanation": "Four equally likely outcomes: HH, HT, TH, TT. One of them is HH, so 1/4. Equivalently ½ × ½.",
       "food": "pie",
-      "tags": ["probability"],
-      "source": { "title": "Wikipedia: Independence (probability theory)", "url": "https://en.wikipedia.org/wiki/Independence_(probability_theory)" }
+      "tags": [
+        "probability"
+      ],
+      "source": {
+        "title": "Wikipedia: Independence (probability theory)",
+        "url": "https://en.wikipedia.org/wiki/Independence_(probability_theory)"
+      }
     },
     {
       "id": "math-log2-64",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 3,
-      "seconds": 10,
+      "seconds": 20,
       "prompt": "log₂(64) = ?",
-      "choices": ["6", "8", "32"],
-      "answer": 0,
+      "accept": [
+        "6"
+      ],
+      "tolerance": 0,
       "explanation": "2⁶ = 64, so log₂ 64 = 6. It's also how many times you can halve 64 before reaching 1.",
       "food": "pie",
-      "tags": ["logarithms"],
-      "source": { "title": "Wikipedia: Binary logarithm", "url": "https://en.wikipedia.org/wiki/Binary_logarithm" }
+      "tags": [
+        "logarithms"
+      ],
+      "source": {
+        "title": "Wikipedia: Binary logarithm",
+        "url": "https://en.wikipedia.org/wiki/Binary_logarithm"
+      }
     },
     {
       "id": "math-choose-two",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 3,
-      "seconds": 15,
+      "seconds": 20,
       "prompt": "How many ways to pick 2 people from 5 when order doesn't matter?",
-      "choices": ["10", "20", "25"],
-      "answer": 0,
+      "accept": [
+        "10"
+      ],
+      "tolerance": 0,
       "explanation": "5 × 4 = 20 ordered pairs, but each pair is counted twice, so 20 / 2 = 10. That's C(5, 2).",
       "food": "pie",
-      "tags": ["combinatorics"],
-      "source": { "title": "Wikipedia: Combination", "url": "https://en.wikipedia.org/wiki/Combination" }
+      "tags": [
+        "combinatorics"
+      ],
+      "source": {
+        "title": "Wikipedia: Combination",
+        "url": "https://en.wikipedia.org/wiki/Combination"
+      }
     },
     {
       "id": "math-sum-to-100",
       "skill": "math",
-      "type": "multiple_choice",
+      "type": "estimate",
       "difficulty": 4,
       "seconds": 20,
       "prompt": "1 + 2 + 3 + … + 100 = ?",
-      "choices": ["5050", "5000", "10100"],
-      "answer": 0,
+      "accept": [
+        "5050"
+      ],
+      "tolerance": 0,
       "explanation": "Pair 1 with 100, 2 with 99, and so on: 50 pairs of 101. In general n(n+1)/2.",
       "food": "pie",
-      "tags": ["series"],
-      "source": { "title": "Wikipedia: Triangular number", "url": "https://en.wikipedia.org/wiki/Triangular_number" }
+      "tags": [
+        "series"
+      ],
+      "source": {
+        "title": "Wikipedia: Triangular number",
+        "url": "https://en.wikipedia.org/wiki/Triangular_number"
+      }
     }
   ]
 }

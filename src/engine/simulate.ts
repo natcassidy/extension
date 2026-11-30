@@ -36,20 +36,23 @@ export const PROFILES: Record<string, Profile> = {
   binge: { name: 'binge', cardsPerDay: 40, activeChance: 0.9, accuracy: 0.75, researchShare: 0.06, lifeWinChance: 0.5, bossChance: 0.25, tollPerDay: 1, hours: [8, 12, 13, 19, 20, 21, 22] },
 };
 
-/** Card types with rough shares and sizes, so habit traits see a realistic mix. */
+/** Card types with rough shares and sizes, so habit traits see a realistic mix (Stage 6: mostly hands-on, choice capped near 1 in 5). */
 const TYPES: readonly [type: string, weight: number, seconds: number][] = [
-  ['multiple_choice', 30, 10],
-  ['scenario', 15, 30],
-  ['lookalike', 14, 15],
-  ['what_does_this_print', 7, 20],
-  ['vocab', 6, 10],
-  ['spot_the_bug', 5, 45],
+  ['multiple_choice', 6, 15],
+  ['scenario', 9, 30],
+  ['lookalike', 5, 15],
+  ['what_does_this_print', 12, 25],
+  ['spot_the_bug', 12, 30],
+  ['fill_in', 8, 20],
+  ['name_it', 6, 15],
+  ['sort_it', 5, 30],
+  ['lightning', 4, 25],
+  ['vocab', 5, 10],
   ['conjugation', 3, 15],
-  ['fill_in', 3, 20],
-  ['listening', 2, 10],
+  ['listening', 2, 15],
   ['dialogue', 2, 15],
-  ['craft', 3, 60],
-  ['sql_query', 5, 180],
+  ['craft', 4, 60],
+  ['sql_query', 12, 90],
   ['js_function', 3, 240],
 ];
 

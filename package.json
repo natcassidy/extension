@@ -1,6 +1,6 @@
 {
   "name": "pip-extension",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Pip: a pixel-art bird on your new tab, fed by answering tiny learning cards.",
   "type": "module",
@@ -16,7 +16,8 @@
     "icons": "node --experimental-strip-types scripts/make-icons.ts",
     "simulate": "node --experimental-strip-types scripts/simulate.ts",
     "sprites": "node --experimental-strip-types scripts/preview-sprites.ts",
-    "check-links": "node --experimental-strip-types scripts/check-links.ts"
+    "check-links": "node --experimental-strip-types scripts/check-links.ts",
+    "check-java": "node --experimental-strip-types scripts/check-java.ts"
   },
   "dependencies": {
     "preact": "^11.2.0",
@@ -25,7 +26,6 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@fontsource/pixelify-sans": "^5.3.0",
-    "@fontsource/vt323": "^5.3.0",
     "@types/chrome": "^0.3.9",
     "@types/node": "^22.19.0",
     "@types/sql.js": "^1.16.1",

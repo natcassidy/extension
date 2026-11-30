@@ -54,7 +54,7 @@ export const cardSchema = z
     /** Optional code shown under the prompt, verbatim. */
     code: z
       .object({
-        language: z.enum(['java', 'sql', 'javascript', 'text']),
+        language: z.enum(['java', 'sql', 'javascript', 'json', 'text']),
         text: z.string().min(1).max(1200),
       })
       .optional(),
@@ -64,7 +64,22 @@ export const cardSchema = z
     choices: z.array(z.string().min(1).max(160)).min(2).max(4).optional(),
     answer: z.number().int().min(0).optional(),
     /** Typed cards: accepted answers. The first is shown as the answer. */
-    accept: z.array(z.string().min(1).max(120)).min(1).optional(),
+    accept: z.array(z.string().min(1).max(160)).min(1).optional(),
+    /** Typed cards with a numeric answer: a typed number within this distance of accept[0] counts. */
+    tolerance: z.number().nonnegative().optional(),
+    /** Click-the-line cards: the 1-based line numbers of `code` that count as the faulty line. */
+    lines: z.array(z.number().int().min(1)).min(1).max(3).optional(),
+    /** Sort and lightning cards: 2-4 buckets, and items that each belong in one. */
+    sort: z
+      .object({
+        buckets: z.array(z.string().min(1).max(24)).min(2).max(4),
+        items: z
+          .array(z.object({ text: z.string().min(1).max(120), bucket: z.number().int().min(0) }).strict())
+          .min(3)
+          .max(10),
+      })
+      .strict()
+      .optional(),
     /** Live SQL cards. */
     sql: z
       .object({
@@ -110,7 +125,9 @@ export const cardSchema = z
     const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
     const only: Record<CardKind, string[]> = {
       choice: ['choices', 'answer'],
-      typed: ['accept'],
+      typed: ['accept', 'tolerance'],
+      line: ['lines'],
+      sort: ['sort'],
       sql: ['sql'],
       js: ['js'],
       quest: [],
@@ -130,6 +147,24 @@ export const cardSchema = z
       }
     }
     if (kind === 'typed' && !card.accept) issue('accept', `"${card.type}" cards need accepted answers`);
+    if (card.tolerance !== undefined && !Number.isFinite(Number(card.accept?.[0]))) issue('tolerance', 'a tolerance needs a number as the first accepted answer');
+    if (kind === 'line') {
+      if (!card.code || !card.lines) issue('lines', 'click-the-line cards need code and the faulty line numbers');
+      else {
+        const n = card.code.text.split('\n').length;
+        if (card.lines.some((l) => l > n)) issue('lines', `line number out of range (the code has ${n} lines)`);
+        if (n < 3) issue('code', 'click-the-line code needs at least 3 lines to choose from');
+      }
+    }
+    if (kind === 'sort') {
+      if (!card.sort) issue('sort', 'sort cards need buckets and items');
+      else {
+        const { buckets, items } = card.sort;
+        if (items.some((i) => i.bucket >= buckets.length)) issue('sort', 'item bucket index is out of range');
+        if (new Set(items.map((i) => i.bucket)).size < 2) issue('sort', 'items should land in at least two buckets');
+        if (new Set(items.map((i) => i.text.trim())).size !== items.length) issue('sort', 'items must be distinct');
+      }
+    }
     if (kind === 'sql' && !card.sql) issue('sql', 'live SQL cards need a dataset and a solution');
     if (kind === 'js' && !card.js) issue('js', 'live JavaScript cards need a function name, starter, solution and tests');
     if (kind === 'craft') {
@@ -143,7 +178,8 @@ export const cardSchema = z
       }
     }
     if (card.type === 'listening' && !card.speak) issue('speak', 'listening cards need a speak entry');
-    if ((kind === 'sql' || kind === 'js') && card.seconds < 60) issue('seconds', 'live code cards take at least a minute');
+    if (kind === 'js' && card.seconds < 60) issue('seconds', 'live code cards take at least a minute');
+    if (kind === 'sql' && card.seconds < 20) issue('seconds', 'terminal cards take at least 20 seconds');
     if (card.food !== FOOD_FOR_SKILL[card.skill]) {
       issue('food', `skill "${card.skill}" eats "${FOOD_FOR_SKILL[card.skill]}", not "${card.food}"`);
     }
@@ -171,8 +207,9 @@ export interface QuestInfo {
   questionId: string | null;
   kind: 'source' | 'answer' | 'quote';
 }
-export type Card = Omit<ParsedCard, 'sql' | 'craft'> & {
+export type Card = Omit<ParsedCard, 'sql' | 'craft' | 'sort'> & {
   craft?: { tiles: string[]; answer: number[] };
+  sort?: { buckets: string[]; items: { text: string; bucket: number }[] };
   sql?: { dataset: 'shop' | 'history'; starter: string; solution: string; ordered: boolean };
   quest?: QuestInfo;
 };
@@ -281,6 +318,8 @@ export const rulesSchema = z
         longGap: z.number().int().nonnegative(),
       })
       .strict(),
+    /** Card mix: choice cards are at most this share of a session's answered cards (the first card may still be one). */
+    mix: z.object({ choiceMaxShare: z.number().min(0).max(1) }).strict(),
     /** French reactivation: a level counts as solid at this accuracy over the last `window` answers. */
     french: z
       .object({

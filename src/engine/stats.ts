@@ -1,7 +1,7 @@
 // Pure functions from the event log to everything the UI shows.
 // No side effects, no clock reads: callers pass `now`.
-import type { Food, LifeWin, Rules, Skill } from '../content/schema.ts';
-import { FOOD_FOR_SKILL, LIFE_WINS, SKILLS } from '../content/constants.ts';
+import type { CardType, Food, LifeWin, Rules, Skill } from '../content/schema.ts';
+import { FOOD_FOR_SKILL, KIND_OF_TYPE, LIFE_WINS, SKILLS } from '../content/constants.ts';
 import { isCardEvent, repOf, type PipEvent } from './events.ts';
 import { dayKey } from './habits.ts';
 
@@ -58,11 +58,13 @@ export interface SessionState {
   lastWasWin: boolean;
   /** Cards answered since the last long card was shown or declined (or since the session began). */
   sinceLong: number;
+  /** Choice cards answered in this session (they're capped to a small share, rules.mix). */
+  choices: number;
 }
 
 /** A fresh session: nothing seen, easy first card. */
 export function emptySession(rules: Rules): SessionState {
-  return { seen: new Set(), target: rules.warmup.start, combo: 0, answered: 0, lastCardId: null, lastWasWin: false, sinceLong: 0 };
+  return { seen: new Set(), target: rules.warmup.start, combo: 0, answered: 0, lastCardId: null, lastWasWin: false, sinceLong: 0, choices: 0 };
 }
 
 /**
@@ -102,6 +104,7 @@ export function sessionState(
     }
     if (!rep) continue;
     state.answered += 1;
+    if (e.type === 'card_answered' && e.cardType && KIND_OF_TYPE[e.cardType as CardType] === 'choice') state.choices += 1;
     state.sinceLong = e.type === 'research_logged' || isLong(id) ? 0 : state.sinceLong + 1;
     state.lastWasWin = rep.correct;
     if (rep.correct) {

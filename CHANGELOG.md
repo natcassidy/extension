@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.6.0: Stage 6, hands-on learning (Nov 30, 2026)
+
+Most cards now ask you to produce something instead of picking from a list,
+the Java cards are written for a near-senior developer, and the text is much
+easier to read.
+
+What's different when you open a tab:
+
+- **Easier to read.** Questions, answers and code are set in Departure Mono, a
+  pixel font made for reading, at sizes that keep its pixels crisp. The
+  chunky pixel font is now only used for short labels and buttons.
+- **Far less multiple choice.** Picks went from 80% of the deck to under a
+  third, and a session holds at most about one pick in five. The first card
+  of a session is still a single keypress.
+- **Think first.** When a pick does come up mid-session, its options stay
+  hidden until you press Space, so you recall the answer before you see it.
+- **A real SQL terminal.** SQL cards open a `sqlite>` prompt on the dataset.
+  Run any query you like: `.tables`, `.schema orders`, ↑ for history, Tab to
+  complete names. Every result is checked against the mission, a near miss
+  tells you what's off ("Expected 1 row, got 3"), and the first right result
+  feeds Pip. Short cards hand you a broken query to fix; the longer missions
+  are still there.
+- **Type the output.** "What does this print?" cards (Java and SQL) want the
+  exact output typed in, or the exception's name if it throws.
+- **Click the bug.** Bug cards show numbered code: click the faulty line, or
+  press its number. This covers Java concurrency and collections bugs, broken
+  SQL, and AWS IAM policies and CloudFormation snippets.
+- **Name it.** AWS cards that used to offer four service names now ask you to
+  type the service. A small typo still counts and shows the right spelling;
+  short names like EKS and SQS have to be exact.
+- **Sort it and lightning rounds.** Items come one at a time and you drop each
+  into a bucket with one key: Global, Regional or one AZ; SQS, SNS,
+  EventBridge or Kinesis; true or false.
+- **Java, rewritten.** 56 new cards on the memory model, locks and races,
+  streams, collections, boxing, records, sealed types and virtual threads.
+  Every output card was run on a real JDK 21.
+- **French, the other way round.** Vocab cards give the English and you type
+  the French (accents get a gentle note). Listening cards are dictation: hear
+  it, type it. The speaker button on vocab cards waits until you've answered.
+- **Maths with numbers.** Numeric questions take a typed number, and estimates
+  accept anything close enough. Fractions such as 1/4 work too.
+- **Hands-on from day one.** Typed answers, bug clicking, sorting and the SQL
+  terminal are open from the start; only the Exam screen, listening, crafting
+  and live JavaScript still wait for a level.
+
+Good to know:
+
+- The old Java cards and the SQL concept cards were replaced, so their review
+  history starts fresh. Everything else, including XP, traits and the AWS exam
+  meters, carries over.
+- `npm run check-java` runs every Java output card on a local JDK (21 or
+  later) and checks its answer.
+
 ## 0.5.0: Stage 5, keeping it fresh, polish and hardening (Nov 29, 2026)
 
 What's new when you open a tab:

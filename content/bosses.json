@@ -4,12 +4,14 @@
       "id": "aws-mini-exam",
       "name": "AWS mini-exam",
       "skill": "aws",
-      "blurb": "Five exam-style AWS questions in a row. Get four right to win.",
+      "blurb": "Five AWS questions in a row: scenarios, names to recall, policies to fix. Get four right to win.",
       "types": [
         "scenario",
         "lookalike",
         "multiple_choice",
-        "craft"
+        "craft",
+        "name_it",
+        "spot_the_bug"
       ],
       "count": 5,
       "pass": 4,

@@ -1,165 +1,1395 @@
 {
   "cards": [
     {
-      "id": "java-int-division",
+      "id": "java-switch-pattern",
       "skill": "java",
       "type": "what_does_this_print",
       "difficulty": 1,
-      "seconds": 10,
-      "prompt": "What does this print?",
-      "code": { "language": "java", "text": "System.out.println(7 / 2);" },
-      "choices": ["3", "3.5", "4"],
-      "answer": 0,
-      "explanation": "Two ints give integer division, which rounds toward zero. 7.0 / 2 would print 3.5.",
-      "food": "coffee",
-      "tags": ["operators"],
-      "source": {
-        "title": "Java Language Specification 15.17.2: Division Operator /",
-        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.2"
-      }
-    },
-    {
-      "id": "java-string-concat-left",
-      "skill": "java",
-      "type": "what_does_this_print",
-      "difficulty": 1,
-      "seconds": 10,
-      "prompt": "What does this print?",
-      "code": { "language": "java", "text": "System.out.println(\"1\" + 2 + 3);" },
-      "choices": ["123", "6", "15"],
-      "answer": 0,
-      "explanation": "+ runs left to right. \"1\" + 2 is the String \"12\", then \"12\" + 3 is \"123\".",
-      "food": "coffee",
-      "tags": ["strings", "operators"],
-      "source": {
-        "title": "Java Language Specification 15.18.1: String Concatenation Operator +",
-        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.18.1"
-      }
-    },
-    {
-      "id": "java-string-immutable",
-      "skill": "java",
-      "type": "what_does_this_print",
-      "difficulty": 1,
-      "seconds": 10,
-      "prompt": "What does this print?",
-      "code": { "language": "java", "text": "String s = \"pip\";\ns.toUpperCase();\nSystem.out.println(s);" },
-      "choices": ["pip", "PIP", "Pip"],
-      "answer": 0,
-      "explanation": "Strings are immutable. toUpperCase() returns a new String, and this code throws it away. Write s = s.toUpperCase();",
-      "food": "coffee",
-      "tags": ["strings"],
-      "source": {
-        "title": "Java SE 21 API: String",
-        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
-      }
-    },
-    {
-      "id": "java-concat-sum-first",
-      "skill": "java",
-      "type": "what_does_this_print",
-      "difficulty": 2,
-      "seconds": 10,
-      "prompt": "What does this print?",
-      "code": { "language": "java", "text": "System.out.println(1 + 2 + \"3\");" },
-      "choices": ["33", "123", "6"],
-      "answer": 0,
-      "explanation": "Left to right: 1 + 2 is the int 3, then 3 + \"3\" becomes the String \"33\".",
-      "food": "coffee",
-      "tags": ["strings", "operators"],
-      "source": {
-        "title": "Java Language Specification 15.18.1: String Concatenation Operator +",
-        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.18.1"
-      }
-    },
-    {
-      "id": "java-array-default",
-      "skill": "java",
-      "type": "what_does_this_print",
-      "difficulty": 2,
-      "seconds": 10,
-      "prompt": "What does this print?",
-      "code": { "language": "java", "text": "int[] arr = new int[3];\nSystem.out.println(arr[1]);" },
-      "choices": ["0", "null", "It throws an exception"],
-      "answer": 0,
-      "explanation": "New arrays are filled with default values: 0 for int, false for boolean, null for objects. Index 1 is inside the bounds of a length-3 array.",
-      "food": "coffee",
-      "tags": ["arrays"],
-      "source": {
-        "title": "Java Language Specification 4.12.5: Initial Values of Variables",
-        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.5"
-      }
-    },
-    {
-      "id": "java-new-string-equals",
-      "skill": "java",
-      "type": "what_does_this_print",
-      "difficulty": 2,
-      "seconds": 15,
-      "prompt": "What does this print?",
-      "code": { "language": "java", "text": "String a = new String(\"hi\");\nString b = new String(\"hi\");\nSystem.out.println(a == b);" },
-      "choices": ["false", "true", "It doesn't compile"],
-      "answer": 0,
-      "explanation": "== compares references, and new String always makes a new object. a.equals(b) compares the text and would be true.",
-      "food": "coffee",
-      "tags": ["strings", "equality"],
-      "source": {
-        "title": "Java Language Specification 15.21.3: Reference Equality Operators",
-        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.21.3"
-      }
-    },
-    {
-      "id": "java-remainder-sign",
-      "skill": "java",
-      "type": "what_does_this_print",
-      "difficulty": 3,
-      "seconds": 15,
-      "prompt": "What does this print?",
-      "code": { "language": "java", "text": "System.out.println(10 % 3 + \" \" + (-10 % 3));" },
-      "choices": ["1 -1", "1 2", "1 1"],
-      "answer": 0,
-      "explanation": "In Java the remainder takes the sign of the left operand, so -10 % 3 is -1. Math.floorMod(-10, 3) gives 2.",
-      "food": "coffee",
-      "tags": ["operators", "math"],
-      "source": {
-        "title": "Java Language Specification 15.17.3: Remainder Operator %",
-        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.3"
-      }
-    },
-    {
-      "id": "java-post-pre-increment",
-      "skill": "java",
-      "type": "what_does_this_print",
-      "difficulty": 3,
       "seconds": 20,
       "prompt": "What does this print?",
-      "code": { "language": "java", "text": "int x = 5;\nSystem.out.println(x++ + ++x);" },
-      "choices": ["12", "11", "10"],
-      "answer": 0,
-      "explanation": "x++ yields 5, then x becomes 6. ++x makes x 7 and yields 7. Operands run left to right: 5 + 7 = 12.",
+      "code": {
+        "language": "java",
+        "text": "Object o = 42L;\nString s = switch (o) {\n    case Integer i when i > 10 -> \"big int\";\n    case Integer i -> \"int\";\n    case Long l -> \"long \" + l;\n    default -> \"other\";\n};\nSystem.out.println(s);"
+      },
+      "accept": [
+        "long 42"
+      ],
+      "explanation": "42L is a Long, so neither Integer case matches; the Long pattern binds l and prints \"long 42\". Cases are tried top to bottom.",
       "food": "coffee",
-      "tags": ["operators"],
+      "tags": [
+        "pattern-matching",
+        "switch"
+      ],
       "source": {
-        "title": "Java Language Specification 15.14.2: Postfix Increment Operator ++",
-        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.14.2"
+        "title": "JLS 14.11.1: switch blocks and patterns",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.1"
+      }
+    },
+    {
+      "id": "java-merge-sum",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 1,
+      "seconds": 20,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "Map<String, Integer> m = new HashMap<>();\nfor (String w : \"to be or not to be\".split(\" \"))\n    m.merge(w, 1, Integer::sum);\nSystem.out.println(m.get(\"to\") + m.get(\"be\") + m.get(\"or\"));"
+      },
+      "accept": [
+        "5"
+      ],
+      "explanation": "merge adds 1 per word, so to=2, be=2, or=1. Three Integers added together unbox to int arithmetic: 5, not the string \"221\".",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "map"
+      ],
+      "source": {
+        "title": "Map.merge (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#merge(K,V,java.util.function.BiFunction)"
+      }
+    },
+    {
+      "id": "java-sublist-view",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 1,
+      "seconds": 20,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "List<Integer> base = new ArrayList<>(List.of(1, 2, 3, 4, 5));\nList<Integer> mid = base.subList(1, 4);\nmid.clear();\nSystem.out.println(base);"
+      },
+      "accept": [
+        "[1, 5]"
+      ],
+      "explanation": "subList is a view, not a copy. Clearing indexes 1 to 3 of the view removes them from the backing list.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "views"
+      ],
+      "source": {
+        "title": "List.subList (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#subList(int,int)"
+      }
+    },
+    {
+      "id": "java-list-remove-overloads",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 25,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "List<Integer> list = new ArrayList<>(List.of(10, 20, 30));\nlist.remove(Integer.valueOf(10));\nlist.remove(1);\nSystem.out.println(list);"
+      },
+      "accept": [
+        "[20]"
+      ],
+      "explanation": "remove(Object) drops the value 10, leaving [20, 30]. remove(int) then drops index 1, which is 30.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "overloading"
+      ],
+      "source": {
+        "title": "List.remove(int) (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#remove(int)"
       }
     },
     {
       "id": "java-integer-cache",
       "skill": "java",
       "type": "what_does_this_print",
-      "difficulty": 4,
+      "difficulty": 2,
       "seconds": 20,
-      "prompt": "With default JVM settings, what does this print?",
-      "code": { "language": "java", "text": "Integer a = 127, b = 127;\nInteger c = 128, d = 128;\nSystem.out.println((a == b) + \" \" + (c == d));" },
-      "choices": ["true false", "true true", "false false"],
-      "answer": 0,
-      "explanation": "Autoboxing reuses cached Integer objects for -128 to 127, so a == b. 128 makes two separate objects, so c == d is false. Compare boxed values with equals().",
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "Integer a = 127, b = 127;\nInteger c = 128, d = 128;\nSystem.out.println((a == b) + \" \" + (c == d));"
+      },
+      "accept": [
+        "true false"
+      ],
+      "explanation": "Autoboxing goes through Integer.valueOf, which caches -128 to 127. 128 gives two different objects, and == compares references.",
       "food": "coffee",
-      "tags": ["autoboxing", "equality"],
+      "tags": [
+        "boxing",
+        "equality"
+      ],
       "source": {
-        "title": "Java Language Specification 5.1.7: Boxing Conversion",
+        "title": "JLS 5.1.7: boxing conversion",
         "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7"
+      }
+    },
+    {
+      "id": "java-abs-min-value",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "System.out.println(Math.abs(Integer.MIN_VALUE));"
+      },
+      "accept": [
+        "-2147483648"
+      ],
+      "explanation": "There is no positive int for 2^31. Negating MIN_VALUE overflows back to itself, so abs returns a negative number.",
+      "food": "coffee",
+      "tags": [
+        "numbers",
+        "overflow"
+      ],
+      "source": {
+        "title": "Math.abs(int) (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#abs(int)"
+      }
+    },
+    {
+      "id": "java-aslist-int-array",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "int[] a = {3, 1, 2};\nSystem.out.println(Arrays.asList(a).size());"
+      },
+      "accept": [
+        "1"
+      ],
+      "explanation": "T can't be a primitive, so T becomes int[] and you get a List<int[]> holding one array. Use Arrays.stream(a).boxed() for a List<Integer>.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "generics"
+      ],
+      "source": {
+        "title": "Arrays.asList (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html#asList(T...)"
+      }
+    },
+    {
+      "id": "java-cf-exceptionally",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 25,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "var f = CompletableFuture.supplyAsync(() -> 1 / 0)\n        .thenApply(x -> x + 1)\n        .exceptionally(e -> -1);\nSystem.out.println(f.join());"
+      },
+      "accept": [
+        "-1"
+      ],
+      "explanation": "The ArithmeticException skips thenApply and completes the chain exceptionally; exceptionally recovers with -1, so join returns normally.",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "completablefuture"
+      ],
+      "source": {
+        "title": "CompletableFuture.exceptionally (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html#exceptionally(java.util.function.Function)"
+      }
+    },
+    {
+      "id": "java-finally-return-value",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 25,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "static int f() {\n    int x = 1;\n    try { return x; }\n    finally { x = 2; }\n}\n// ...\nSystem.out.println(f());"
+      },
+      "accept": [
+        "1"
+      ],
+      "explanation": "The return value is evaluated and saved before finally runs. Changing the local x afterwards doesn't change what was returned. (A return inside finally would.)",
+      "food": "coffee",
+      "tags": [
+        "exceptions",
+        "finally"
+      ],
+      "source": {
+        "title": "JLS 14.20.2: try-finally",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.2"
+      }
+    },
+    {
+      "id": "java-stream-lazy-peek",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "List<String> log = new ArrayList<>();\nStream.of(\"a\", \"b\", \"c\")\n      .peek(log::add)\n      .filter(s -> !s.equals(\"b\"))\n      .findFirst();\nSystem.out.println(log);"
+      },
+      "accept": [
+        "[a]"
+      ],
+      "explanation": "Streams are lazy and pull one element at a time. \"a\" passes the filter, findFirst short-circuits, and \"b\" and \"c\" are never pulled.",
+      "food": "coffee",
+      "tags": [
+        "streams",
+        "laziness"
+      ],
+      "source": {
+        "title": "java.util.stream package: laziness",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html"
+      }
+    },
+    {
+      "id": "java-treeset-case-insensitive",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "Set<String> s = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);\ns.addAll(List.of(\"b\", \"A\", \"a\", \"B\"));\nSystem.out.println(s);"
+      },
+      "accept": [
+        "[A, b]"
+      ],
+      "explanation": "A TreeSet decides duplicates with its comparator, not equals. \"a\" ties with \"A\" and \"B\" with \"b\", so the first of each pair stays.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "comparators"
+      ],
+      "source": {
+        "title": "TreeSet (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeSet.html"
+      }
+    },
+    {
+      "id": "java-tomap-duplicate",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "What does this print? If it throws, type the exception's name.",
+      "code": {
+        "language": "java",
+        "text": "var m = Stream.of(\"apple\", \"avocado\", \"banana\")\n    .collect(Collectors.toMap(w -> w.charAt(0), String::length));\nSystem.out.println(m);"
+      },
+      "accept": [
+        "IllegalStateException",
+        "java.lang.IllegalStateException",
+        "IllegalStateException: Duplicate key a (attempted merging values 5 and 7)"
+      ],
+      "explanation": "Two words start with 'a'. toMap without a merge function throws IllegalStateException on a duplicate key; pass (x, y) -> x to keep the first.",
+      "food": "coffee",
+      "tags": [
+        "streams",
+        "collectors"
+      ],
+      "source": {
+        "title": "Collectors.toMap (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html#toMap(java.util.function.Function,java.util.function.Function)"
+      }
+    },
+    {
+      "id": "java-stream-tolist-unmodifiable",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "What does this print? If it throws, type the exception's name.",
+      "code": {
+        "language": "java",
+        "text": "List<Integer> a = Stream.of(3, 1, 2).toList();\na.sort(null);\nSystem.out.println(a);"
+      },
+      "accept": [
+        "UnsupportedOperationException",
+        "java.lang.UnsupportedOperationException"
+      ],
+      "explanation": "Stream.toList() (Java 16+) returns an unmodifiable list, so sort throws. collect(Collectors.toList()) happens to return an ArrayList, but that isn't promised either.",
+      "food": "coffee",
+      "tags": [
+        "streams",
+        "immutability"
+      ],
+      "source": {
+        "title": "Stream.toList (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html#toList()"
+      }
+    },
+    {
+      "id": "java-bigdecimal-scale",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "var a = new BigDecimal(\"2.0\");\nvar b = new BigDecimal(\"2.00\");\nSystem.out.println(a.equals(b) + \" \" + a.compareTo(b) + \" \" + new HashSet<>(List.of(a, b)).size());"
+      },
+      "accept": [
+        "false 0 2"
+      ],
+      "explanation": "BigDecimal.equals compares value and scale (2.0 vs 2.00), while compareTo compares value only. So a HashSet keeps both; a TreeSet would keep one.",
+      "food": "coffee",
+      "tags": [
+        "numbers",
+        "equality"
+      ],
+      "source": {
+        "title": "BigDecimal.equals (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html#equals(java.lang.Object)"
+      }
+    },
+    {
+      "id": "java-ternary-unboxing-npe",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "What does this print? If it throws, type the exception's name.",
+      "code": {
+        "language": "java",
+        "text": "Integer x = null;\nboolean flag = false;\nInteger y = flag ? 1 : x;\nSystem.out.println(y);"
+      },
+      "accept": [
+        "NullPointerException",
+        "NPE",
+        "java.lang.NullPointerException"
+      ],
+      "explanation": "With an int and an Integer operand the conditional has type int, so x is unboxed, and unboxing null throws. Write flag ? Integer.valueOf(1) : x.",
+      "food": "coffee",
+      "tags": [
+        "boxing",
+        "operators"
+      ],
+      "source": {
+        "title": "JLS 15.25: conditional operator",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.25"
+      }
+    },
+    {
+      "id": "java-overload-widening",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "static String f(long x)    { return \"long\"; }\nstatic String f(Integer x) { return \"Integer\"; }\nstatic String f(Object x)  { return \"Object\"; }\n// ...\nSystem.out.println(f(5));"
+      },
+      "accept": [
+        "long"
+      ],
+      "explanation": "Overload resolution tries phases in order: widening without boxing first. int to long is a widening, so f(long) wins before boxing to Integer is even considered.",
+      "food": "coffee",
+      "tags": [
+        "overloading"
+      ],
+      "source": {
+        "title": "JLS 15.12.2: choosing the method",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    {
+      "id": "java-optional-orelse-eager",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "static String load() { System.out.print(\"load \"); return \"db\"; }\n// ...\nString v = Optional.of(\"cache\").orElse(load());\nSystem.out.println(v);"
+      },
+      "accept": [
+        "load cache"
+      ],
+      "explanation": "orElse takes a value, so load() runs before orElse is even called. orElseGet(() -> load()) only runs it when the Optional is empty.",
+      "food": "coffee",
+      "tags": [
+        "optional"
+      ],
+      "source": {
+        "title": "Optional.orElseGet (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html#orElseGet(java.util.function.Supplier)"
+      }
+    },
+    {
+      "id": "java-record-array-equals",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 20,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "record R(int[] xs) {}\nSystem.out.println(new R(new int[]{1}).equals(new R(new int[]{1})));"
+      },
+      "accept": [
+        "false"
+      ],
+      "explanation": "A record's equals compares components with equals, and arrays inherit identity equals from Object. Two different arrays are never equal, whatever they hold.",
+      "food": "coffee",
+      "tags": [
+        "records",
+        "equality"
+      ],
+      "source": {
+        "title": "Record (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html#equals(java.lang.Object)"
+      }
+    },
+    {
+      "id": "java-compound-assignment-cast",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "short s = 10;\ns += 70000;\nSystem.out.println(s);"
+      },
+      "accept": [
+        "4474"
+      ],
+      "explanation": "Compound assignment hides a cast: s = (short) (s + 70000). 70010 doesn't fit in 16 bits; 70010 - 65536 = 4474. Plain s = s + 70000 wouldn't compile.",
+      "food": "coffee",
+      "tags": [
+        "numbers",
+        "operators"
+      ],
+      "source": {
+        "title": "JLS 15.26.2: compound assignment",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.26.2"
+      }
+    },
+    {
+      "id": "java-nan-equality",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "double d = 0.0 / 0.0;\nSystem.out.println((d == d) + \" \" + Double.valueOf(d).equals(d));"
+      },
+      "accept": [
+        "false true"
+      ],
+      "explanation": "NaN is never == anything, itself included. Double.equals compares bit patterns instead, so a boxed NaN equals NaN, which keeps NaN usable as a map key.",
+      "food": "coffee",
+      "tags": [
+        "numbers",
+        "equality"
+      ],
+      "source": {
+        "title": "Double.equals (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Double.html#equals(java.lang.Object)"
+      }
+    },
+    {
+      "id": "java-hashset-mutated-key",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 4,
+      "seconds": 35,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "record P(List<Integer> xs) {}\nvar xs = new ArrayList<>(List.of(1));\nSet<P> set = new HashSet<>();\nset.add(new P(xs));\nxs.add(2);\nSystem.out.println(set.contains(new P(xs)) + \" \" + set.size());"
+      },
+      "accept": [
+        "false 1"
+      ],
+      "explanation": "The record's hash comes from the list, which changed after insertion. contains looks in the bucket for the new hash and misses; the entry is stranded.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "hashing"
+      ],
+      "source": {
+        "title": "Set (Java 21 API): mutable elements",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+      }
+    },
+    {
+      "id": "java-static-init-order",
+      "skill": "java",
+      "type": "what_does_this_print",
+      "difficulty": 4,
+      "seconds": 35,
+      "prompt": "What does this print?",
+      "code": {
+        "language": "java",
+        "text": "class Counter {\n    static final Counter INSTANCE = new Counter();\n    static int count = 0;\n    Counter() { count++; }\n}\n// ...\nSystem.out.println(Counter.count);"
+      },
+      "accept": [
+        "0"
+      ],
+      "explanation": "Static initializers run in text order. INSTANCE is built first and bumps count to 1, then count = 0 runs and resets it.",
+      "food": "coffee",
+      "tags": [
+        "initialization"
+      ],
+      "source": {
+        "title": "JLS 12.4.2: class initialization",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.4.2"
+      }
+    },
+    {
+      "id": "java-bug-string-identity",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "Users who type \"admin\" into the form never get admin rights. Which line is wrong?",
+      "code": {
+        "language": "java",
+        "text": "String role = request.getParameter(\"role\");\nif (role == \"admin\") {\n    grantAdmin(user);\n}"
+      },
+      "lines": [
+        2
+      ],
+      "explanation": "== compares references. A string built from a request is a new object, so it never matches the literal. Use \"admin\".equals(role).",
+      "food": "coffee",
+      "tags": [
+        "strings",
+        "equality"
+      ],
+      "source": {
+        "title": "String.equals (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#equals(java.lang.Object)"
+      }
+    },
+    {
+      "id": "java-bug-off-by-one",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "This throws ArrayIndexOutOfBoundsException on every call. Which line?",
+      "code": {
+        "language": "java",
+        "text": "int[] scores = loadScores();\nint max = scores[0];\nfor (int i = 1; i <= scores.length; i++) {\n    max = Math.max(max, scores[i]);\n}\nreturn max;"
+      },
+      "lines": [
+        3
+      ],
+      "explanation": "The last valid index is length - 1, so i <= length reads one past the end. Use i < scores.length, or Arrays.stream(scores).max().",
+      "food": "coffee",
+      "tags": [
+        "arrays"
+      ],
+      "source": {
+        "title": "JLS 10.4: array access",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.4"
+      }
+    },
+    {
+      "id": "java-bug-integer-ratio",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "The progress bar shows 0% until every task is done. Which line?",
+      "code": {
+        "language": "java",
+        "text": "int done = 3, total = 4;\ndouble ratio = done / total;\nString pct = String.format(\"%.0f%%\", ratio * 100);\nSystem.out.println(pct);"
+      },
+      "lines": [
+        2
+      ],
+      "explanation": "done / total is int division (3 / 4 = 0) before it is widened to double. Cast first: (double) done / total.",
+      "food": "coffee",
+      "tags": [
+        "numbers"
+      ],
+      "source": {
+        "title": "JLS 15.17.2: division",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.2"
+      }
+    },
+    {
+      "id": "java-bug-optional-null-check",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 1,
+      "seconds": 20,
+      "prompt": "Unknown emails throw NoSuchElementException. Which line is the mistake?",
+      "code": {
+        "language": "java",
+        "text": "Optional<User> user = repo.findByEmail(email);\nif (user != null) {\n    return user.get().name();\n}\nreturn \"guest\";"
+      },
+      "lines": [
+        2
+      ],
+      "explanation": "An Optional is never null; it is empty. Check user.isPresent(), or better: return user.map(User::name).orElse(\"guest\").",
+      "food": "coffee",
+      "tags": [
+        "optional"
+      ],
+      "source": {
+        "title": "Optional (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    {
+      "id": "java-bug-split-dot",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "Parsing \"21.0.2\" throws ArrayIndexOutOfBoundsException. Which line?",
+      "code": {
+        "language": "java",
+        "text": "String version = \"21.0.2\";\nString[] parts = version.split(\".\");\nint major = Integer.parseInt(parts[0]);"
+      },
+      "lines": [
+        2
+      ],
+      "explanation": "split takes a regex, and . matches every character. All the pieces are empty and trailing empties are dropped, leaving a zero-length array. Use split(\"\\\\.\").",
+      "food": "coffee",
+      "tags": [
+        "strings",
+        "regex"
+      ],
+      "source": {
+        "title": "String.split (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#split(java.lang.String)"
+      }
+    },
+    {
+      "id": "java-bug-cme-foreach-remove",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 25,
+      "prompt": "This throws ConcurrentModificationException. Which line?",
+      "code": {
+        "language": "java",
+        "text": "List<String> names = new ArrayList<>(List.of(\"\", \"ann\", \"bo\"));\nfor (String n : names) {\n    if (n.isEmpty()) {\n        names.remove(n);\n    }\n}"
+      },
+      "lines": [
+        4
+      ],
+      "explanation": "Removing through the list while a for-each iterator walks it trips the iterator's modCount check. Use names.removeIf(String::isEmpty).",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "iterators"
+      ],
+      "source": {
+        "title": "ArrayList: fail-fast iterators (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html"
+      }
+    },
+    {
+      "id": "java-bug-stream-reuse",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "This throws IllegalStateException. Which line?",
+      "code": {
+        "language": "java",
+        "text": "Stream<String> names = users.stream().map(User::name);\nlong count = names.count();\nList<String> sorted = names.sorted().toList();"
+      },
+      "lines": [
+        3
+      ],
+      "explanation": "A stream can be consumed once; count() was its terminal operation. Collect to a list first, or call users.stream() again.",
+      "food": "coffee",
+      "tags": [
+        "streams"
+      ],
+      "source": {
+        "title": "Stream (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    {
+      "id": "java-bug-bigdecimal-double",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "The invoice total prints 0.3000000000000000166533453693773481063544750213623046875. Which line?",
+      "code": {
+        "language": "java",
+        "text": "BigDecimal price = new BigDecimal(0.1);\nBigDecimal qty = BigDecimal.valueOf(3);\nBigDecimal total = price.multiply(qty);\nSystem.out.println(total);"
+      },
+      "lines": [
+        1
+      ],
+      "explanation": "new BigDecimal(0.1) captures the exact binary value of the double 0.1, which isn't 0.1. Use new BigDecimal(\"0.1\") or BigDecimal.valueOf(0.1).",
+      "food": "coffee",
+      "tags": [
+        "numbers",
+        "money"
+      ],
+      "source": {
+        "title": "BigDecimal(double) (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html#%3Cinit%3E(double)"
+      }
+    },
+    {
+      "id": "java-bug-reader-leak",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 25,
+      "prompt": "Under load the service runs out of file handles. Which line should change?",
+      "code": {
+        "language": "java",
+        "text": "static String firstLine(Path p) throws IOException {\n    BufferedReader r = Files.newBufferedReader(p);\n    try {\n        return r.readLine();\n    } catch (IOException e) {\n        throw new UncheckedIOException(e);\n    }\n}"
+      },
+      "lines": [
+        2,
+        3
+      ],
+      "explanation": "The reader is never closed. Open it in try-with-resources, try (var r = Files.newBufferedReader(p)) { ... }, so it closes on every path.",
+      "food": "coffee",
+      "tags": [
+        "resources",
+        "io"
+      ],
+      "source": {
+        "title": "JLS 14.20.3: try-with-resources",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    {
+      "id": "java-bug-lock-not-released",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 25,
+      "prompt": "After one failed reload, every thread that touches the cache hangs. Which line?",
+      "code": {
+        "language": "java",
+        "text": "lock.lock();\nif (cache.isStale()) {\n    cache.reload();   // may throw\n}\nlock.unlock();"
+      },
+      "lines": [
+        5
+      ],
+      "explanation": "If reload throws, unlock never runs and the lock is held forever. Put unlock() in a finally block right after lock().",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "locks"
+      ],
+      "source": {
+        "title": "Lock (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Lock.html"
+      }
+    },
+    {
+      "id": "java-bug-check-then-act",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Many threads call hit(). The counts come out too low. Which line starts the bug?",
+      "code": {
+        "language": "java",
+        "text": "class Stats {\n    private final Map<String, Integer> hits = new ConcurrentHashMap<>();\n    void hit(String page) {\n        Integer n = hits.get(page);\n        hits.put(page, n == null ? 1 : n + 1);\n    }\n}"
+      },
+      "lines": [
+        4,
+        5
+      ],
+      "explanation": "A concurrent map makes each call safe, not the get-then-put pair. Two threads read the same n and both write n + 1. Use hits.merge(page, 1, Integer::sum).",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "collections"
+      ],
+      "source": {
+        "title": "ConcurrentHashMap.merge (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html#merge(K,V,java.util.function.BiFunction)"
+      }
+    },
+    {
+      "id": "java-bug-volatile-increment",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "Under load the request counter reads lower than the real number of requests. Which line?",
+      "code": {
+        "language": "java",
+        "text": "class Metrics {\n    private volatile long requests;\n    void onRequest() { requests++; }\n    long requests() { return requests; }\n}"
+      },
+      "lines": [
+        3
+      ],
+      "explanation": "volatile makes reads and writes visible, not ++ atomic: it is read, add, write. Use an AtomicLong or a LongAdder.",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "memory-model"
+      ],
+      "source": {
+        "title": "LongAdder (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html"
+      }
+    },
+    {
+      "id": "java-bug-comparator-overflow",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "With very large positive and negative balances, the \"smallest\" account is sometimes wrong. Which line?",
+      "code": {
+        "language": "java",
+        "text": "record Account(String id, int balance) {}\n\nList<Account> accounts = load();\naccounts.sort((a, b) -> a.balance() - b.balance());\nreturn accounts.get(0);"
+      },
+      "lines": [
+        4
+      ],
+      "explanation": "Subtraction overflows when the values are far apart, flipping the sign. Use Comparator.comparingInt(Account::balance) or Integer.compare.",
+      "food": "coffee",
+      "tags": [
+        "comparators",
+        "overflow"
+      ],
+      "source": {
+        "title": "Integer.compare (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#compare(int,int)"
+      }
+    },
+    {
+      "id": "java-bug-mutated-map-key",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "The lookup prints null even though 42 was cached under [\"eu\", \"prod\"]. Which line breaks it?",
+      "code": {
+        "language": "java",
+        "text": "Map<List<String>, Integer> cache = new HashMap<>();\nList<String> key = new ArrayList<>(List.of(\"eu\", \"prod\"));\ncache.put(key, 42);\nkey.add(\"blue\");\nSystem.out.println(cache.get(List.of(\"eu\", \"prod\")));"
+      },
+      "lines": [
+        4
+      ],
+      "explanation": "Mutating a key after put changes its hashCode and equals. The entry sits under the old hash but no longer equals the probe. Use immutable keys, like List.of.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "hashing"
+      ],
+      "source": {
+        "title": "Map (Java 21 API): mutable keys",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html"
+      }
+    },
+    {
+      "id": "java-bug-parallel-side-effect",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "This prints a different number below 10000 on each run, and sometimes throws. Which line?",
+      "code": {
+        "language": "java",
+        "text": "List<Integer> out = new ArrayList<>();\nIntStream.range(0, 10_000)\n         .parallel()\n         .forEach(out::add);\nSystem.out.println(out.size());"
+      },
+      "lines": [
+        4
+      ],
+      "explanation": "Parallel workers call ArrayList.add at the same time, and ArrayList isn't thread-safe. Let the stream build the list: .boxed().toList().",
+      "food": "coffee",
+      "tags": [
+        "streams",
+        "concurrency"
+      ],
+      "source": {
+        "title": "java.util.stream: side effects",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html#SideEffects"
+      }
+    },
+    {
+      "id": "java-bug-dcl-volatile",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Under load a thread now and then sees a Config whose fields are still zero. Which line needs to change?",
+      "code": {
+        "language": "java",
+        "text": "class Config {\n    private static Config instance;\n    static Config get() {\n        if (instance == null) {\n            synchronized (Config.class) {\n                if (instance == null) instance = new Config();\n            }\n        }\n        return instance;\n    }\n}"
+      },
+      "lines": [
+        2
+      ],
+      "explanation": "Without volatile, another thread can see the reference before the constructor's writes. Make the field volatile, or use a holder class.",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "memory-model"
+      ],
+      "source": {
+        "title": "JLS 17.4: memory model",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4"
+      }
+    },
+    {
+      "id": "java-bug-lock-order",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Two threads transfer A to B and B to A at the same moment, and both freeze forever. Which lines cause it?",
+      "code": {
+        "language": "java",
+        "text": "void transfer(Account from, Account to, long amount) {\n    synchronized (from) {\n        synchronized (to) {\n            from.debit(amount);\n            to.credit(amount);\n        }\n    }\n}"
+      },
+      "lines": [
+        2,
+        3
+      ],
+      "explanation": "Each thread holds its first lock and waits for the other's: a deadlock. Always lock in one global order, for example by account id.",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "deadlock"
+      ],
+      "source": {
+        "title": "Java tutorial: deadlock",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/deadlock.html"
+      }
+    },
+    {
+      "id": "java-bug-shared-dateformat",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "A report formatted from many threads at once shows garbled dates. Which line?",
+      "code": {
+        "language": "java",
+        "text": "private static final SimpleDateFormat FMT = new SimpleDateFormat(\"yyyy-MM-dd\");\n\nString format(Date d) {\n    return FMT.format(d);\n}"
+      },
+      "lines": [
+        1
+      ],
+      "explanation": "SimpleDateFormat keeps mutable state and isn't thread-safe. java.time's DateTimeFormatter is immutable and safe to share.",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "dates"
+      ],
+      "source": {
+        "title": "SimpleDateFormat: synchronization (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/SimpleDateFormat.html"
+      }
+    },
+    {
+      "id": "java-bug-sync-on-boxed",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Two threads calling take() still oversell the stock. Which line?",
+      "code": {
+        "language": "java",
+        "text": "class Inventory {\n    private Integer stock = 100;\n    void take() {\n        synchronized (stock) {\n            stock--;\n        }\n    }\n}"
+      },
+      "lines": [
+        4
+      ],
+      "explanation": "stock-- reassigns the field to a new Integer, so threads lock different objects, and cached Integers are shared JVM-wide. Lock a private final Object.",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "boxing"
+      ],
+      "source": {
+        "title": "JLS 14.19: synchronized",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.19"
+      }
+    },
+    {
+      "id": "java-bug-equals-no-hashcode",
+      "skill": "java",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 25,
+      "prompt": "seen.contains(new Point(1, 2)) returns false right after adding one. Which line is missing its partner?",
+      "code": {
+        "language": "java",
+        "text": "final class Point {\n    final int x, y;\n    Point(int x, int y) { this.x = x; this.y = y; }\n    @Override public boolean equals(Object o) {\n        return o instanceof Point p && p.x == x && p.y == y;\n    }\n}"
+      },
+      "lines": [
+        4
+      ],
+      "explanation": "equals is overridden without hashCode, so equal points hash differently and HashSet looks in the wrong bucket. Override both, or make it a record.",
+      "food": "coffee",
+      "tags": [
+        "equality",
+        "hashing"
+      ],
+      "source": {
+        "title": "Object.hashCode (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()"
+      }
+    },
+    {
+      "id": "java-fill-merge",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "Count words in one call per word. Fill in the Map method.",
+      "code": {
+        "language": "java",
+        "text": "for (String w : words) {\n    counts.____(w, 1, Integer::sum);\n}"
+      },
+      "accept": [
+        "merge"
+      ],
+      "explanation": "merge(key, value, fn) puts value when the key is absent, otherwise stores fn(old, value). One call, and atomic on a ConcurrentHashMap.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "map"
+      ],
+      "source": {
+        "title": "Map.merge (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#merge(K,V,java.util.function.BiFunction)"
+      }
+    },
+    {
+      "id": "java-fill-removeif",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "Drop the blank names in place, with no explicit iterator.",
+      "code": {
+        "language": "java",
+        "text": "names.____(String::isBlank);"
+      },
+      "accept": [
+        "removeIf"
+      ],
+      "explanation": "Collection.removeIf removes every element matching the predicate, safely, in one pass. No ConcurrentModificationException.",
+      "food": "coffee",
+      "tags": [
+        "collections"
+      ],
+      "source": {
+        "title": "Collection.removeIf (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html#removeIf(java.util.function.Predicate)"
+      }
+    },
+    {
+      "id": "java-fill-computeifabsent",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "Group orders by customer: create the list the first time a customer appears.",
+      "code": {
+        "language": "java",
+        "text": "Map<String, List<Order>> byCustomer = new HashMap<>();\nfor (Order o : orders) {\n    byCustomer.____(o.customerId(), k -> new ArrayList<>()).add(o);\n}"
+      },
+      "accept": [
+        "computeIfAbsent"
+      ],
+      "explanation": "computeIfAbsent returns the existing value, or computes, stores and returns a new one. Grouping in a single line.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "map"
+      ],
+      "source": {
+        "title": "Map.computeIfAbsent (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#computeIfAbsent(K,java.util.function.Function)"
+      }
+    },
+    {
+      "id": "java-fill-groupingby-counting",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "Users per city, as a Map<String, Long>. Fill in the downstream collector.",
+      "code": {
+        "language": "java",
+        "text": "Map<String, Long> perCity = users.stream()\n    .collect(Collectors.groupingBy(User::city, Collectors.____()));"
+      },
+      "accept": [
+        "counting"
+      ],
+      "explanation": "Collectors.counting() is the downstream collector that counts each group, giving Long values.",
+      "food": "coffee",
+      "tags": [
+        "streams",
+        "collectors"
+      ],
+      "source": {
+        "title": "Collectors.counting (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html#counting()"
+      }
+    },
+    {
+      "id": "java-fill-permits",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Only Circle and Square may implement Shape. Fill in the keyword.",
+      "code": {
+        "language": "java",
+        "text": "sealed interface Shape ____ Circle, Square {}\nrecord Circle(double r) implements Shape {}\nrecord Square(double side) implements Shape {}"
+      },
+      "accept": [
+        "permits"
+      ],
+      "explanation": "A sealed type lists its allowed subtypes after permits. A switch over a sealed type can then be exhaustive without a default.",
+      "food": "coffee",
+      "tags": [
+        "sealed",
+        "types"
+      ],
+      "source": {
+        "title": "JLS 8.1.1.2: sealed classes",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.1.2"
+      }
+    },
+    {
+      "id": "java-fill-thencomparing",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "Sort by last name, then by first name. Fill in the method.",
+      "code": {
+        "language": "java",
+        "text": "users.sort(Comparator.comparing(User::lastName)\n                     .____(User::firstName));"
+      },
+      "accept": [
+        "thenComparing"
+      ],
+      "explanation": "thenComparing adds a tie-breaker used only when the first comparator returns 0.",
+      "food": "coffee",
+      "tags": [
+        "comparators"
+      ],
+      "source": {
+        "title": "Comparator.thenComparing (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html#thenComparing(java.util.function.Function)"
+      }
+    },
+    {
+      "id": "java-fill-allof",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 3,
+      "seconds": 20,
+      "prompt": "Wait until all three calls finish. Fill in the static method.",
+      "code": {
+        "language": "java",
+        "text": "CompletableFuture<Price> p = pricing(id);\nCompletableFuture<Stock> s = stock(id);\nCompletableFuture<Rating> r = rating(id);\nCompletableFuture.____(p, s, r).join();"
+      },
+      "accept": [
+        "allOf"
+      ],
+      "explanation": "allOf returns a CompletableFuture<Void> that completes when all of them do. anyOf completes on the first.",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "completablefuture"
+      ],
+      "source": {
+        "title": "CompletableFuture.allOf (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html#allOf(java.util.concurrent.CompletableFuture...)"
+      }
+    },
+    {
+      "id": "java-fill-pecs-extends",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 3,
+      "seconds": 20,
+      "prompt": "Make copy accept a List<Integer> as the source for a List<Number>. Fill in the wildcard bound.",
+      "code": {
+        "language": "java",
+        "text": "static <T> void copy(List<? super T> dst, List<? ____ T> src) {\n    for (T t : src) dst.add(t);\n}"
+      },
+      "accept": [
+        "extends"
+      ],
+      "explanation": "Producer extends, consumer super: you read Ts out of src, so ? extends T; you write Ts into dst, so ? super T.",
+      "food": "coffee",
+      "tags": [
+        "generics"
+      ],
+      "source": {
+        "title": "JLS 4.5.1: wildcards",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.5.1"
+      }
+    },
+    {
+      "id": "java-fill-virtual-executor",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 3,
+      "seconds": 20,
+      "prompt": "One virtual thread per task, closed automatically. Fill in the factory method.",
+      "code": {
+        "language": "java",
+        "text": "try (var exec = Executors.____()) {\n    for (var url : urls) exec.submit(() -> fetch(url));\n}   // close() waits for the tasks"
+      },
+      "accept": [
+        "newVirtualThreadPerTaskExecutor"
+      ],
+      "explanation": "Since Java 21 this executor starts a new virtual thread per task, and ExecutorService is AutoCloseable: close() waits for submitted tasks.",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "virtual-threads"
+      ],
+      "source": {
+        "title": "Executors.newVirtualThreadPerTaskExecutor (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html#newVirtualThreadPerTaskExecutor()"
+      }
+    },
+    {
+      "id": "java-fill-interrupt",
+      "skill": "java",
+      "type": "fill_in",
+      "difficulty": 4,
+      "seconds": 25,
+      "prompt": "Don't swallow the interrupt. Fill in the call that restores it.",
+      "code": {
+        "language": "java",
+        "text": "try {\n    queue.take();\n} catch (InterruptedException e) {\n    Thread.currentThread().____();\n    return;\n}"
+      },
+      "accept": [
+        "interrupt"
+      ],
+      "explanation": "Catching InterruptedException clears the interrupt flag. Re-set it with interrupt() so code further up can still see that the thread was asked to stop.",
+      "food": "coffee",
+      "tags": [
+        "concurrency"
+      ],
+      "source": {
+        "title": "Thread.interrupt (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html#interrupt()"
+      }
+    },
+    {
+      "id": "java-pick-lru-cache",
+      "skill": "java",
+      "type": "scenario",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "You need a single-threaded LRU cache of the 1,000 most recent entries, with no library. What gets you there in about five lines?",
+      "choices": [
+        "LinkedHashMap with access order on, overriding removeEldestEntry",
+        "A TreeMap keyed by last-access time",
+        "A WeakHashMap, which drops old entries on its own"
+      ],
+      "answer": 0,
+      "explanation": "new LinkedHashMap<>(16, 0.75f, true) keeps access order, and removeEldestEntry returning size() > 1000 evicts the least recently used entry.",
+      "food": "coffee",
+      "tags": [
+        "collections",
+        "design"
+      ],
+      "source": {
+        "title": "LinkedHashMap.removeEldestEntry (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html#removeEldestEntry(java.util.Map.Entry)"
+      }
+    },
+    {
+      "id": "java-pick-virtual-threads",
+      "skill": "java",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "A service makes thousands of concurrent blocking HTTP calls on a fixed thread pool. What does switching to virtual threads change?",
+      "choices": [
+        "Each blocked call stops holding an OS thread, so thousands can wait cheaply",
+        "CPU-heavy work in each request runs faster",
+        "You no longer need timeouts on the HTTP calls"
+      ],
+      "answer": 0,
+      "explanation": "Virtual threads make blocking cheap by unmounting from the carrier thread while waiting. They don't make computation faster or remove the need for timeouts.",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "virtual-threads"
+      ],
+      "source": {
+        "title": "Virtual threads (Java 21 core libraries guide)",
+        "url": "https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html"
+      }
+    },
+    {
+      "id": "java-pick-hashmap-race",
+      "skill": "java",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Several threads put into a plain HashMap with no locking. What is the realistic failure on a current JDK?",
+      "choices": [
+        "Lost or overwritten entries, and reads of a half-resized table",
+        "A ConcurrentModificationException on the second put",
+        "Nothing: HashMap.put is atomic for a single key"
+      ],
+      "answer": 0,
+      "explanation": "HashMap has no thread-safety at all. Concurrent puts can lose entries or corrupt a resize. ConcurrentModificationException only comes from iterators.",
+      "food": "coffee",
+      "tags": [
+        "concurrency",
+        "collections"
+      ],
+      "source": {
+        "title": "HashMap: synchronization (Java 21 API)",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html"
+      }
+    },
+    {
+      "id": "java-pick-records-vs-lombok",
+      "skill": "java",
+      "type": "lookalike",
+      "difficulty": 2,
+      "seconds": 25,
+      "prompt": "Which of these does a Java record NOT give you?",
+      "choices": [
+        "Setters for its fields",
+        "equals and hashCode over all components",
+        "A canonical constructor and accessor methods"
+      ],
+      "answer": 0,
+      "explanation": "Record components are final: you get accessors, equals, hashCode, toString and a canonical constructor, but no setters. \"Withers\" have to be written by hand.",
+      "food": "coffee",
+      "tags": [
+        "records"
+      ],
+      "source": {
+        "title": "JLS 8.10: record classes",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10"
       }
     }
   ]

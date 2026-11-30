@@ -3,16 +3,17 @@
     {
       "id": "aws-sqs-fifo",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
       "prompt": "Payment events must be processed exactly once and in the order sent. Which queue type?",
-      "choices": [
+      "accept": [
         "SQS FIFO queue",
-        "SQS standard queue",
-        "SNS standard topic"
+        "FIFO queue",
+        "SQS FIFO",
+        "FIFO",
+        "Amazon SQS FIFO queue"
       ],
-      "answer": 0,
       "explanation": "FIFO queues preserve order within a message group and deduplicate, giving exactly-once processing. Standard queues are at-least-once with best-effort order.",
       "food": "cloud",
       "tags": [
@@ -28,16 +29,15 @@
     {
       "id": "aws-sqs-visibility",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 10,
       "prompt": "A worker takes 5 minutes per message, and messages get processed twice. Which setting is most likely too short?",
-      "choices": [
+      "accept": [
         "The visibility timeout",
-        "The retention period",
-        "The delivery delay"
+        "visibility timeout",
+        "VisibilityTimeout"
       ],
-      "answer": 0,
       "explanation": "While a message is being handled it is hidden for the visibility timeout. If processing outlasts it, the message reappears and another worker takes it.",
       "food": "cloud",
       "tags": [
@@ -77,16 +77,15 @@
     {
       "id": "aws-sqs-long-polling",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 10,
       "prompt": "Workers poll an often-empty queue and you pay for many empty responses. What reduces them?",
-      "choices": [
-        "Long polling (ReceiveMessageWaitTimeSeconds up to 20)",
-        "Short polling every second",
-        "A bigger visibility timeout"
+      "accept": [
+        "Long polling",
+        "SQS long polling",
+        "ReceiveMessageWaitTimeSeconds"
       ],
-      "answer": 0,
       "explanation": "Long polling waits up to 20 seconds for a message before returning, cutting empty responses and cost.",
       "food": "cloud",
       "tags": [
@@ -128,16 +127,15 @@
     {
       "id": "aws-eventbridge",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
-      "prompt": "Route events by content (for example, only orders over €100) from SaaS apps and AWS services to targets.",
-      "choices": [
+      "prompt": "Route events by content (for example, only orders over €100) from SaaS apps and AWS services to targets. Which service?",
+      "accept": [
         "Amazon EventBridge",
-        "Amazon SQS",
-        "Amazon Kinesis Data Streams"
+        "EventBridge",
+        "EventBridge rules"
       ],
-      "answer": 0,
       "explanation": "EventBridge rules match event patterns on content and route to targets, with built-in SaaS partner sources and scheduling.",
       "food": "cloud",
       "tags": [
@@ -179,16 +177,14 @@
     {
       "id": "aws-lambda-reserved-concurrency",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 4,
       "seconds": 10,
       "prompt": "A Lambda function overloads a small database when traffic spikes. Which setting caps how many copies run at once?",
-      "choices": [
+      "accept": [
         "Reserved concurrency",
-        "Provisioned concurrency",
-        "Memory size"
+        "reserved concurrency limit"
       ],
-      "answer": 0,
       "explanation": "Reserved concurrency sets a maximum number of concurrent executions for a function. Provisioned concurrency keeps environments warm.",
       "food": "cloud",
       "tags": [
@@ -254,16 +250,14 @@
     {
       "id": "aws-alb-vs-nlb",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
-      "prompt": "A game server needs millions of TCP/UDP connections at very low latency with a static IP per AZ.",
-      "choices": [
+      "prompt": "A game server needs millions of TCP/UDP connections at very low latency with a static IP per AZ. Which load balancer?",
+      "accept": [
         "Network Load Balancer",
-        "Application Load Balancer",
-        "Classic Load Balancer"
+        "NLB"
       ],
-      "answer": 0,
       "explanation": "NLB works at layer 4, handles TCP and UDP at very high scale, and gives a static IP per Availability Zone. ALB is layer 7 HTTP.",
       "food": "cloud",
       "tags": [
@@ -329,16 +323,16 @@
     {
       "id": "aws-asg-target-tracking",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
-      "prompt": "Keep average CPU of a fleet near 50%, adding and removing instances as needed.",
-      "choices": [
+      "prompt": "Keep average CPU of a fleet near 50%, adding and removing instances as needed. Which kind of scaling policy?",
+      "accept": [
         "Target tracking scaling policy",
-        "Scheduled scaling",
-        "Simple scaling with one alarm"
+        "target tracking",
+        "target tracking policy",
+        "target tracking scaling"
       ],
-      "answer": 0,
       "explanation": "Target tracking adjusts capacity to hold a metric at a target value, like a thermostat. Scheduled scaling changes capacity at set times.",
       "food": "cloud",
       "tags": [
@@ -403,16 +397,15 @@
     {
       "id": "aws-read-replica-vs-multiaz",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
       "prompt": "Reports slow down the main database with heavy reads. Which RDS feature takes that load off the primary?",
-      "choices": [
+      "accept": [
         "Read replicas",
-        "Multi-AZ standby",
-        "Automated backups"
+        "read replica",
+        "RDS read replicas"
       ],
-      "answer": 0,
       "explanation": "Read replicas serve read traffic asynchronously. A Multi-AZ single-standby instance exists for failover and serves no reads.",
       "food": "cloud",
       "tags": [
@@ -429,16 +422,15 @@
     {
       "id": "aws-aurora-replicas",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 10,
-      "prompt": "How many Aurora Replicas can one Aurora DB cluster have, sharing the same storage volume?",
-      "choices": [
-        "Up to 15",
-        "Up to 5",
-        "Exactly 1"
+      "prompt": "How many Aurora Replicas can one Aurora DB cluster have, sharing the same storage volume? Type a number.",
+      "accept": [
+        "15",
+        "up to 15",
+        "fifteen"
       ],
-      "answer": 0,
       "explanation": "An Aurora cluster has one writer and up to 15 Aurora Replicas that read from the shared cluster volume and can be promoted on failover.",
       "food": "cloud",
       "tags": [
@@ -530,16 +522,16 @@
     {
       "id": "aws-r53-failover",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
-      "prompt": "Send users to a standby site only when health checks show the primary is down.",
-      "choices": [
+      "prompt": "Send users to a standby site only when health checks show the primary is down. Which Route 53 routing policy?",
+      "accept": [
         "Route 53 failover routing",
-        "Route 53 weighted routing",
-        "Route 53 geolocation routing"
+        "failover routing",
+        "failover",
+        "failover routing policy"
       ],
-      "answer": 0,
       "explanation": "Failover routing answers with the primary record while it is healthy and switches to the secondary when its health check fails.",
       "food": "cloud",
       "tags": [
@@ -556,16 +548,16 @@
     {
       "id": "aws-r53-latency",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
-      "prompt": "Users should reach whichever Region gives them the lowest network latency.",
-      "choices": [
+      "prompt": "Users should reach whichever Region gives them the lowest network latency. Which Route 53 routing policy?",
+      "accept": [
         "Latency-based routing",
-        "Geolocation routing",
-        "Simple routing"
+        "latency routing",
+        "latency",
+        "latency based routing"
       ],
-      "answer": 0,
       "explanation": "Latency routing answers with the Region that has the lowest latency for the user. Geolocation routes by the user's location, regardless of latency.",
       "food": "cloud",
       "tags": [
@@ -629,16 +621,15 @@
     {
       "id": "aws-dr-backup-restore",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
       "prompt": "Which DR strategy costs least but has the longest recovery time?",
-      "choices": [
+      "accept": [
         "Backup and restore",
-        "Pilot light",
-        "Multi-site active/active"
+        "backup & restore",
+        "backup/restore"
       ],
-      "answer": 0,
       "explanation": "Backup and restore keeps only backups, so it is cheapest, with RTO and RPO measured in hours. Active/active is the most expensive and fastest.",
       "food": "cloud",
       "tags": [
@@ -654,16 +645,13 @@
     {
       "id": "aws-dr-pilot-light",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
       "prompt": "Data is replicated live to a second Region, but servers are off until a disaster. Which strategy?",
-      "choices": [
-        "Pilot light",
-        "Warm standby",
-        "Backup and restore"
+      "accept": [
+        "Pilot light"
       ],
-      "answer": 0,
       "explanation": "In pilot light the core (data) runs in the recovery Region, while app servers are provisioned only when needed. Warm standby runs a scaled-down full copy.",
       "food": "cloud",
       "tags": [
@@ -679,16 +667,13 @@
     {
       "id": "aws-dr-warm-standby",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
-      "prompt": "A scaled-down but fully working copy of production runs in another Region and can take traffic right away.",
-      "choices": [
-        "Warm standby",
-        "Pilot light",
-        "Backup and restore"
+      "prompt": "A scaled-down but fully working copy of production runs in another Region and can take traffic right away. Which DR strategy?",
+      "accept": [
+        "Warm standby"
       ],
-      "answer": 0,
       "explanation": "Warm standby is always running at reduced capacity and is scaled up on failover, giving a shorter RTO than pilot light.",
       "food": "cloud",
       "tags": [
@@ -704,16 +689,15 @@
     {
       "id": "aws-rpo-rto",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 10,
       "prompt": "\"We can lose at most 15 minutes of data.\" Which metric is that?",
-      "choices": [
+      "accept": [
         "Recovery point objective (RPO)",
-        "Recovery time objective (RTO)",
-        "Mean time between failures"
+        "RPO",
+        "recovery point objective"
       ],
-      "answer": 0,
       "explanation": "RPO is the maximum acceptable data loss, measured back in time. RTO is how long recovery may take.",
       "food": "cloud",
       "tags": [
@@ -804,16 +788,14 @@
     {
       "id": "aws-fargate",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
-      "prompt": "Run containers without managing any EC2 instances or clusters of servers.",
-      "choices": [
+      "prompt": "Run containers without managing any EC2 instances or clusters of servers. Which service?",
+      "accept": [
         "AWS Fargate",
-        "Amazon EC2 with Docker",
-        "AWS Outposts"
+        "Fargate"
       ],
-      "answer": 0,
       "explanation": "Fargate is serverless compute for ECS and EKS: you define tasks or pods and AWS runs them without servers to manage.",
       "food": "cloud",
       "tags": [
@@ -830,16 +812,15 @@
     {
       "id": "aws-ecs-vs-eks",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
-      "prompt": "The team already runs Kubernetes on premises and wants the same tooling on AWS.",
-      "choices": [
+      "prompt": "The team already runs Kubernetes on premises and wants the same tooling on AWS. Which service?",
+      "accept": [
         "Amazon EKS",
-        "Amazon ECS",
-        "AWS Elastic Beanstalk"
+        "EKS",
+        "Elastic Kubernetes Service"
       ],
-      "answer": 0,
       "explanation": "EKS runs upstream Kubernetes, so existing manifests and tools carry over. ECS is AWS's own container orchestrator.",
       "food": "cloud",
       "tags": [
@@ -857,16 +838,15 @@
     {
       "id": "aws-xray",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 10,
       "prompt": "Which service traces requests across microservices to show where latency comes from?",
-      "choices": [
+      "accept": [
         "AWS X-Ray",
-        "AWS CloudTrail",
-        "AWS Config"
+        "X-Ray",
+        "XRay"
       ],
-      "answer": 0,
       "explanation": "X-Ray collects traces across services and builds a service map with latency and errors per segment.",
       "food": "cloud",
       "tags": [
@@ -907,16 +887,14 @@
     {
       "id": "aws-cloudformation-immutable",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 10,
       "prompt": "Which service rebuilds the same infrastructure from a template, for repeatable environments?",
-      "choices": [
+      "accept": [
         "AWS CloudFormation",
-        "AWS Config",
-        "AWS Systems Manager Inventory"
+        "CloudFormation"
       ],
-      "answer": 0,
       "explanation": "CloudFormation provisions resources from templates as stacks, making environments reproducible and easy to recreate.",
       "food": "cloud",
       "tags": [
@@ -932,16 +910,14 @@
     {
       "id": "aws-global-accelerator-failover",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 4,
       "seconds": 15,
-      "prompt": "A TCP app needs two static anycast IPs and fast failover between Regions without DNS caching delays.",
-      "choices": [
+      "prompt": "A TCP app needs two static anycast IPs and fast failover between Regions without DNS caching delays. Which service?",
+      "accept": [
         "AWS Global Accelerator",
-        "Amazon CloudFront",
-        "Route 53 latency routing"
+        "Global Accelerator"
       ],
-      "answer": 0,
       "explanation": "Global Accelerator gives static anycast IPs and reroutes to healthy endpoints in seconds, independent of client DNS caching.",
       "food": "cloud",
       "tags": [

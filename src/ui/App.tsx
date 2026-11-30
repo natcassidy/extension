@@ -64,6 +64,8 @@ interface Shown {
   boss?: string;
   /** A gift-wrapped advent card: answering it opens this door. */
   advent?: { door: number; cost: number };
+  /** Think first: a choice card's options stay hidden until the user asks (never on a session's first card or in a boss run). */
+  thinking: boolean;
 }
 
 /** Long cards and research quests reset the "since last long card" count. */
@@ -143,6 +145,7 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
         shownAt: t,
         accepted,
         rare: false,
+        thinking: KIND_OF_TYPE[card.type] === 'choice' && !extra.boss && sessionState(log, t).answered > 0,
         ...extra,
       });
       const lookup = deckLookup(log);
@@ -178,7 +181,7 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
       const card = pick(open) ?? pick(full);
       if (!card) return null;
       const kind = KIND_OF_TYPE[card.type];
-      const rare = (kind === 'choice' || kind === 'typed' || kind === 'craft') && rng() < rules.loot.rareCard;
+      const rare = (kind === 'choice' || kind === 'typed' || kind === 'craft' || kind === 'line' || kind === 'sort') && rng() < rules.loot.rareCard;
       return make(card, cardSize(card, rules) !== 'long', { rare });
     },
     [settings.priority, rng, now, drill],
@@ -352,13 +355,18 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
     [shown, answer, finish],
   );
 
+  /** Think first: show a choice card's options. */
+  const think = useCallback(() => setShown((s) => (s && s.thinking ? { ...s, thinking: false } : s)), []);
+
   const outcome = useCallback(
     (o: Outcome, from: HTMLElement | null) => {
       if (!shown || answer) return;
-      finish(answeredInput(shown.card, o.correct, -1, o), o.correct, from, {
+      finish(answeredInput(shown.card, o.correct, o.choice ?? -1, o), o.correct, from, {
+        ...(o.choice !== undefined ? { choice: o.choice } : {}),
         typed: o.typed,
         accentNote: o.accentNote,
         revealed: o.revealed,
+        sorted: o.sorted,
       });
     },
     [shown, answer, finish],
@@ -659,8 +667,8 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
 
   // Keyboard first: 1–4 answer, Enter continues, Escape skips.
   const openKeys = () => setDialog('keys');
-  const keys = useRef({ choose, next, skip, shown, answer, revealing, continueReveal, dialog, acceptOffer, declineOffer, bossOffer, startBoss, declineBoss, bossOutcome, leaveBossResult, onboarding, openKeys });
-  keys.current = { choose, next, skip, shown, answer, revealing, continueReveal, dialog, acceptOffer, declineOffer, bossOffer, startBoss, declineBoss, bossOutcome, leaveBossResult, onboarding, openKeys };
+  const keys = useRef({ choose, think, next, skip, shown, answer, revealing, continueReveal, dialog, acceptOffer, declineOffer, bossOffer, startBoss, declineBoss, bossOutcome, leaveBossResult, onboarding, openKeys });
+  keys.current = { choose, think, next, skip, shown, answer, revealing, continueReveal, dialog, acceptOffer, declineOffer, bossOffer, startBoss, declineBoss, bossOutcome, leaveBossResult, onboarding, openKeys };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -702,6 +710,12 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
           e.preventDefault();
           k.declineOffer();
         }
+        return;
+      }
+      if (k.shown.thinking && !k.answer && (e.key === ' ' || e.key === 'Enter' || /^[1-4]$/.test(e.key))) {
+        if (onButton && e.key === 'Enter') return; // native activation handles it
+        e.preventDefault();
+        k.think();
         return;
       }
       if (/^[1-4]$/.test(e.key) && !k.answer && k.shown.order.length > 0) {
@@ -776,6 +790,8 @@ export function App({ initialEvents, initialSettings, rng = Math.random, now = D
         onLog={logQuest}
         onNext={next}
         onSkip={skip}
+        thinking={shown.thinking}
+        onThink={think}
       />
     );
   } else {

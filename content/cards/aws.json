@@ -3,49 +3,49 @@
     {
       "id": "aws-ec2-role-credentials",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 1,
       "seconds": 10,
-      "prompt": "An app on EC2 needs to read from S3. What's the safest way to give it credentials?",
-      "choices": ["Attach an IAM role to the instance", "Put an IAM user's access keys in a config file", "Open the bucket to the public"],
-      "answer": 0,
+      "prompt": "An app on EC2 needs to read from S3. What's the safest thing to give it, instead of access keys?",
+      "accept": [
+        "An IAM role attached to the instance",
+        "IAM role",
+        "an IAM role",
+        "instance profile",
+        "role",
+        "instance role"
+      ],
       "explanation": "An IAM role, attached through an instance profile, hands the instance temporary credentials that rotate automatically. Long-lived keys in files can leak.",
       "food": "cloud",
-      "tags": ["aws-domain:1", "iam", "ec2"],
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "ec2"
+      ],
       "source": {
         "title": "IAM User Guide: Use an IAM role to grant permissions to applications running on EC2",
         "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html"
       }
     },
     {
-      "id": "aws-dynamodb-what",
-      "skill": "aws",
-      "type": "multiple_choice",
-      "difficulty": 1,
-      "seconds": 10,
-      "prompt": "Which AWS service is a fully managed NoSQL key-value and document database?",
-      "choices": ["Amazon DynamoDB", "Amazon RDS", "Amazon Redshift"],
-      "answer": 0,
-      "explanation": "DynamoDB is serverless NoSQL. RDS runs relational engines like MySQL and PostgreSQL; Redshift is a columnar data warehouse for analytics.",
-      "food": "cloud",
-      "tags": ["aws-domain:3", "dynamodb", "databases"],
-      "source": {
-        "title": "Amazon DynamoDB Developer Guide: What is Amazon DynamoDB?",
-        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
-      }
-    },
-    {
       "id": "aws-s3-deep-archive",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 1,
       "seconds": 10,
       "prompt": "Old logs are kept for compliance and almost never read. Waiting 12 hours for a restore is fine. Cheapest S3 storage class?",
-      "choices": ["S3 Glacier Deep Archive", "S3 Standard-Infrequent Access", "S3 Intelligent-Tiering"],
-      "answer": 0,
+      "accept": [
+        "S3 Glacier Deep Archive",
+        "Glacier Deep Archive",
+        "Deep Archive"
+      ],
       "explanation": "Deep Archive is S3's lowest-cost class, with standard retrievals finishing within 12 hours. Standard-IA costs more to store because it returns data in milliseconds.",
       "food": "cloud",
-      "tags": ["aws-domain:4", "s3", "storage-classes"],
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "storage-classes"
+      ],
       "source": {
         "title": "Amazon S3 storage classes",
         "url": "https://aws.amazon.com/s3/storage-classes/"
@@ -54,15 +54,22 @@
     {
       "id": "aws-sg-stateful",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 10,
-      "prompt": "Which one is stateful, so return traffic is allowed automatically?",
-      "choices": ["Security group", "Network ACL", "Both of them"],
-      "answer": 0,
+      "prompt": "Security group or network ACL: which one is stateful, so return traffic is allowed automatically?",
+      "accept": [
+        "Security group",
+        "SG",
+        "security groups"
+      ],
       "explanation": "Security groups are stateful: if a request is allowed out, the response comes back in. Network ACLs are stateless, so return traffic needs its own rule.",
       "food": "cloud",
-      "tags": ["aws-domain:1", "vpc", "lookalikes"],
+      "tags": [
+        "aws-domain:1",
+        "vpc",
+        "lookalikes"
+      ],
       "source": {
         "title": "Amazon VPC User Guide: Control traffic to your AWS resources using security groups",
         "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
@@ -71,15 +78,23 @@
     {
       "id": "aws-kms-keys",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 10,
       "prompt": "Which service creates and controls the keys used to encrypt EBS volumes and S3 objects?",
-      "choices": ["AWS Key Management Service (KMS)", "AWS Secrets Manager", "AWS Certificate Manager"],
-      "answer": 0,
+      "accept": [
+        "AWS Key Management Service (KMS)",
+        "KMS",
+        "AWS KMS",
+        "Key Management Service"
+      ],
       "explanation": "KMS manages encryption keys and is integrated with EBS, S3 and most other services. Secrets Manager stores secrets like passwords; ACM issues TLS certificates.",
       "food": "cloud",
-      "tags": ["aws-domain:1", "kms", "encryption"],
+      "tags": [
+        "aws-domain:1",
+        "kms",
+        "encryption"
+      ],
       "source": {
         "title": "AWS KMS Developer Guide: AWS Key Management Service",
         "url": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html"
@@ -88,15 +103,21 @@
     {
       "id": "aws-alb-path-routing",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
       "prompt": "Send /api/* to one target group and /images/* to another. Which load balancer can route on the URL path?",
-      "choices": ["Application Load Balancer", "Network Load Balancer", "Gateway Load Balancer"],
-      "answer": 0,
+      "accept": [
+        "Application Load Balancer",
+        "ALB"
+      ],
       "explanation": "The Application Load Balancer works at layer 7 and routes on paths, hosts and headers. The Network Load Balancer works at layer 4 and only sees IPs and ports.",
       "food": "cloud",
-      "tags": ["aws-domain:2", "elb", "lookalikes"],
+      "tags": [
+        "aws-domain:2",
+        "elb",
+        "lookalikes"
+      ],
       "source": {
         "title": "Elastic Load Balancing: What is an Application Load Balancer?",
         "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html"
@@ -105,15 +126,22 @@
     {
       "id": "aws-efs-shared",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
-      "prompt": "Ten Linux EC2 instances across two Availability Zones must mount the same file system at once. Which storage fits?",
-      "choices": ["Amazon EFS", "An Amazon EBS gp3 volume", "EC2 instance store"],
-      "answer": 0,
+      "prompt": "Ten Linux EC2 instances across two Availability Zones must mount the same file system at once. Which service?",
+      "accept": [
+        "Amazon EFS",
+        "EFS",
+        "Elastic File System"
+      ],
       "explanation": "EFS is a managed NFS file system that many instances in many AZs can mount together. A gp3 volume attaches to one instance in one AZ; instance store is local and temporary.",
       "food": "cloud",
-      "tags": ["aws-domain:3", "efs", "storage"],
+      "tags": [
+        "aws-domain:3",
+        "efs",
+        "storage"
+      ],
       "source": {
         "title": "Amazon EFS User Guide: What is Amazon Elastic File System?",
         "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
@@ -122,15 +150,22 @@
     {
       "id": "aws-spot-batch",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
-      "prompt": "A nightly batch job can be stopped and restarted without harm. Cheapest way to run its EC2 capacity?",
-      "choices": ["Spot Instances", "On-Demand Instances", "Dedicated Hosts"],
-      "answer": 0,
+      "prompt": "A nightly batch job can be stopped and restarted without harm. Cheapest EC2 purchase option?",
+      "accept": [
+        "Spot Instances",
+        "Spot",
+        "Spot Instance"
+      ],
       "explanation": "Spot uses spare EC2 capacity at a steep discount, but AWS can reclaim it with a two-minute warning. That suits interruptible work like this batch job.",
       "food": "cloud",
-      "tags": ["aws-domain:4", "ec2", "pricing"],
+      "tags": [
+        "aws-domain:4",
+        "ec2",
+        "pricing"
+      ],
       "source": {
         "title": "Amazon EC2 User Guide: Spot Instances",
         "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html"
@@ -151,7 +186,11 @@
       "answer": 0,
       "explanation": "The standby is kept in sync and takes over if the primary fails, but it serves no reads. For read scaling, use read replicas.",
       "food": "cloud",
-      "tags": ["aws-domain:2", "rds", "high-availability"],
+      "tags": [
+        "aws-domain:2",
+        "rds",
+        "high-availability"
+      ],
       "source": {
         "title": "Amazon RDS User Guide: Multi-AZ DB instance deployments",
         "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html"
@@ -160,15 +199,23 @@
     {
       "id": "aws-sqs-buffer",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
-      "prompt": "Orders arrive in bursts. Workers should pull them at their own pace without losing any. What sits in between?",
-      "choices": ["An Amazon SQS queue", "An Amazon SNS topic", "Amazon API Gateway"],
-      "answer": 0,
+      "prompt": "Orders arrive in bursts. Workers should pull them at their own pace without losing any. Which service sits in between?",
+      "accept": [
+        "An Amazon SQS queue",
+        "SQS",
+        "Amazon SQS",
+        "SQS queue"
+      ],
       "explanation": "SQS keeps messages until a consumer polls and deletes them, so slow workers just fall behind safely. SNS pushes each message to subscribers straight away.",
       "food": "cloud",
-      "tags": ["aws-domain:2", "sqs", "decoupling"],
+      "tags": [
+        "aws-domain:2",
+        "sqs",
+        "decoupling"
+      ],
       "source": {
         "title": "Amazon SQS Developer Guide: What is Amazon Simple Queue Service?",
         "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
@@ -177,15 +224,23 @@
     {
       "id": "aws-nat-gateway",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
       "prompt": "Instances in a private subnet must download OS updates, but nothing on the internet may connect to them. What do you add?",
-      "choices": ["A NAT gateway in a public subnet", "An internet gateway route in the private subnet", "A gateway VPC endpoint"],
-      "answer": 0,
+      "accept": [
+        "A NAT gateway in a public subnet",
+        "NAT gateway",
+        "a NAT gateway",
+        "NAT"
+      ],
       "explanation": "A NAT gateway lets private instances start outbound connections while blocking inbound ones. Gateway endpoints only reach S3 and DynamoDB.",
       "food": "cloud",
-      "tags": ["aws-domain:1", "vpc", "networking"],
+      "tags": [
+        "aws-domain:1",
+        "vpc",
+        "networking"
+      ],
       "source": {
         "title": "Amazon VPC User Guide: NAT gateways",
         "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
@@ -194,15 +249,22 @@
     {
       "id": "aws-cloudfront-latency",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
-      "prompt": "Users around the world load images from one S3 bucket and it feels slow far from its Region. Simplest fix?",
-      "choices": ["Put Amazon CloudFront in front of the bucket", "Turn on S3 Versioning", "Move the bucket to a larger Region"],
-      "answer": 0,
+      "prompt": "Users around the world load images from one S3 bucket and it feels slow far from its Region. Simplest fix: put which service in front?",
+      "accept": [
+        "Amazon CloudFront",
+        "CloudFront",
+        "a CDN"
+      ],
       "explanation": "CloudFront caches content at edge locations near users, so repeat requests skip the long trip to the bucket's Region.",
       "food": "cloud",
-      "tags": ["aws-domain:3", "cloudfront", "caching"],
+      "tags": [
+        "aws-domain:3",
+        "cloudfront",
+        "caching"
+      ],
       "source": {
         "title": "Amazon CloudFront Developer Guide: What is Amazon CloudFront?",
         "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
@@ -211,15 +273,26 @@
     {
       "id": "aws-s3-lifecycle",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 4,
       "seconds": 15,
-      "prompt": "Objects are read a lot for a month, then rarely. How do you move them to a cheaper class automatically?",
-      "choices": ["An S3 Lifecycle transition rule", "S3 Object Lock", "S3 Cross-Region Replication"],
-      "answer": 0,
+      "prompt": "Objects are read a lot for a month, then rarely. What S3 feature moves them to a cheaper class automatically?",
+      "accept": [
+        "An S3 Lifecycle transition rule",
+        "Lifecycle rule",
+        "S3 Lifecycle",
+        "lifecycle policy",
+        "lifecycle configuration",
+        "lifecycle transition",
+        "Intelligent-Tiering"
+      ],
       "explanation": "Lifecycle rules transition objects between storage classes, or expire them, after a set number of days. Object Lock prevents deletion; replication copies objects.",
       "food": "cloud",
-      "tags": ["aws-domain:4", "s3", "lifecycle"],
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "lifecycle"
+      ],
       "source": {
         "title": "Amazon S3 User Guide: Managing the lifecycle of objects",
         "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"

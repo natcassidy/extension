@@ -3,16 +3,17 @@
     {
       "id": "aws-s3-standard-ia",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
       "prompt": "Backups are read about once a month but must come back in milliseconds. Cheapest fitting class?",
-      "choices": [
+      "accept": [
         "S3 Standard-Infrequent Access",
-        "S3 Glacier Deep Archive",
-        "S3 Standard"
+        "S3 Standard-IA",
+        "Standard-IA",
+        "Standard IA",
+        "S3 Standard IA"
       ],
-      "answer": 0,
       "explanation": "Standard-IA costs less to store than Standard, keeps millisecond access, and charges a retrieval fee, which suits monthly reads.",
       "food": "cloud",
       "tags": [
@@ -79,16 +80,14 @@
     {
       "id": "aws-s3-glacier-instant",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
       "prompt": "Medical images are accessed once a quarter but need millisecond retrieval when they are. Cheapest fit?",
-      "choices": [
+      "accept": [
         "S3 Glacier Instant Retrieval",
-        "S3 Glacier Flexible Retrieval",
-        "S3 Glacier Deep Archive"
+        "Glacier Instant Retrieval"
       ],
-      "answer": 0,
       "explanation": "Glacier Instant Retrieval is for long-lived data accessed about once a quarter with millisecond retrieval. Flexible and Deep Archive take minutes to hours.",
       "food": "cloud",
       "tags": [
@@ -231,16 +230,14 @@
     {
       "id": "aws-savings-plans-compute",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
-      "prompt": "Commit to a steady spend for 1 year, keeping freedom to switch between EC2 families, Regions, Fargate and Lambda.",
-      "choices": [
+      "prompt": "Commit to a steady spend for 1 year, keeping freedom to switch between EC2 families, Regions, Fargate and Lambda. Which purchase option?",
+      "accept": [
         "Compute Savings Plans",
-        "EC2 Instance Savings Plans",
-        "Standard Reserved Instances"
+        "Compute Savings Plan"
       ],
-      "answer": 0,
       "explanation": "Compute Savings Plans apply across instance families, sizes, Regions, OS, Fargate and Lambda. EC2 Instance Savings Plans lock you to a family in a Region.",
       "food": "cloud",
       "tags": [
@@ -308,16 +305,15 @@
     {
       "id": "aws-dedicated-host-licensing",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 4,
       "seconds": 15,
-      "prompt": "Software licensed per physical core or socket must move to EC2 (bring your own license).",
-      "choices": [
+      "prompt": "Software licensed per physical core or socket must move to EC2 (bring your own license). Which EC2 option?",
+      "accept": [
         "Dedicated Hosts",
-        "Dedicated Instances",
-        "Spot Instances"
+        "Dedicated Host",
+        "EC2 Dedicated Hosts"
       ],
-      "answer": 0,
       "explanation": "Dedicated Hosts give visibility of sockets and physical cores for per-core or per-socket licences. Dedicated Instances don't expose the host.",
       "food": "cloud",
       "tags": [
@@ -359,16 +355,15 @@
     {
       "id": "aws-ec2-hibernate",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 4,
       "seconds": 10,
       "prompt": "A dev instance takes 10 minutes to warm its in-memory caches after a stop. What keeps RAM contents across stops?",
-      "choices": [
+      "accept": [
         "Hibernation",
-        "A bigger instance",
-        "An Elastic IP"
+        "hibernate",
+        "EC2 hibernation"
       ],
-      "answer": 0,
       "explanation": "Hibernation saves RAM to the encrypted EBS root volume and restores it on start, so apps resume where they left off. You don't pay for instance hours while hibernated.",
       "food": "cloud",
       "tags": [
@@ -409,16 +404,13 @@
     {
       "id": "aws-fargate-spot",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 10,
       "prompt": "Fault-tolerant container tasks on ECS could run cheaper. Which capacity option?",
-      "choices": [
-        "Fargate Spot",
-        "Fargate with a larger task size",
-        "EC2 Dedicated Instances"
+      "accept": [
+        "Fargate Spot"
       ],
-      "answer": 0,
       "explanation": "Fargate Spot runs interruption-tolerant ECS tasks on spare capacity at a discount from Fargate prices.",
       "food": "cloud",
       "tags": [
@@ -562,16 +554,14 @@
     {
       "id": "aws-budgets-alert",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
-      "prompt": "Email the team when forecast monthly spend will exceed $500.",
-      "choices": [
+      "prompt": "Email the team when forecast monthly spend will exceed $500. Which service?",
+      "accept": [
         "AWS Budgets",
-        "AWS Cost Explorer",
-        "AWS Cost and Usage Report"
+        "Budgets"
       ],
-      "answer": 0,
       "explanation": "Budgets sends alerts on actual or forecast cost and usage thresholds. Cost Explorer is for exploring spend; the CUR is the detailed raw data.",
       "food": "cloud",
       "tags": [
@@ -588,16 +578,14 @@
     {
       "id": "aws-cost-explorer",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
-      "prompt": "Chart the last six months of spend by service and spot the trend.",
-      "choices": [
+      "prompt": "Chart the last six months of spend by service and spot the trend. Which tool?",
+      "accept": [
         "AWS Cost Explorer",
-        "AWS Budgets",
-        "AWS Config"
+        "Cost Explorer"
       ],
-      "answer": 0,
       "explanation": "Cost Explorer visualises cost and usage over time with filters and grouping, and offers forecasts and RI or Savings Plans recommendations.",
       "food": "cloud",
       "tags": [
@@ -689,16 +677,17 @@
     {
       "id": "aws-tape-gateway",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 4,
       "seconds": 15,
-      "prompt": "Replace physical backup tapes while keeping the existing backup software unchanged.",
-      "choices": [
+      "prompt": "Replace physical backup tapes while keeping the existing backup software unchanged. Which service, and which type?",
+      "accept": [
         "Tape Gateway (Storage Gateway)",
-        "S3 File Gateway",
-        "AWS Backup only"
+        "Tape Gateway",
+        "Storage Gateway",
+        "Virtual Tape Library",
+        "VTL"
       ],
-      "answer": 0,
       "explanation": "Tape Gateway presents a virtual tape library to backup software and stores virtual tapes in S3 and Glacier classes.",
       "food": "cloud",
       "tags": [

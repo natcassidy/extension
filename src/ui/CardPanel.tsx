@@ -4,13 +4,15 @@ import { KIND_OF_TYPE } from '../content/constants.ts';
 import { skillInfo } from '../content/data.ts';
 import { canSpeak, speak } from './fx.ts';
 import { LiveJs } from './LiveJs.tsx';
-import { LiveSql } from './LiveSql.tsx';
+import { SqlTerminal } from './SqlTerminal.tsx';
 import { QuestForm, type QuestLog } from './QuestForm.tsx';
 import { TypedAnswer } from './TypedAnswer.tsx';
 import { CraftAnswer } from './CraftAnswer.tsx';
+import { LineAnswer } from './LineAnswer.tsx';
+import { SortAnswer } from './SortAnswer.tsx';
 
 export interface Answer {
-  /** Index into the card's original choices; -1 for typed, live and quest cards. */
+  /** Index into the card's original choices; the line picked on click-the-line cards; -1 otherwise. */
   choice: number;
   correct: boolean;
   xp: number;
@@ -19,11 +21,17 @@ export interface Answer {
   accentNote?: boolean;
   /** Live code cards: the solution was revealed. */
   revealed?: boolean;
+  /** Sort cards: items sorted right. */
+  sorted?: number;
 }
 
-/** What a typed, live or quest card reports when it is done. */
+/** What a typed, line, sort, live or quest card reports when it is done. */
 export interface Outcome {
   correct: boolean;
+  /** Click-the-line cards: the line picked. */
+  choice?: number;
+  /** Sort cards: items sorted right. */
+  sorted?: number;
   typed?: string;
   accentNote?: boolean;
   attempts?: number;
@@ -47,31 +55,37 @@ interface Props {
   gift?: boolean;
   /** Part of a boss run. */
   boss?: { name: string; index: number; total: number };
+  /** Think first: a choice card's options stay hidden until onThink. */
+  thinking?: boolean;
+  onThink?: () => void;
 }
 
 export const TYPE_LABEL: Record<CardType, string> = {
   multiple_choice: 'QUICK PICK',
   what_does_this_print: 'WHAT DOES THIS PRINT?',
   vocab: 'VOCAB',
-  spot_the_bug: 'SPOT THE BUG',
+  spot_the_bug: 'FIND THE BUG',
   scenario: 'SCENARIO',
   lookalike: 'LOOKALIKES',
   listening: 'LISTENING',
   dialogue: 'MINI DIALOGUE',
-  estimate: 'ESTIMATE',
+  estimate: 'WORK IT OUT',
   fill_in: 'FILL IT IN',
   conjugation: 'CONJUGATE',
   sql_query: 'LIVE SQL',
   js_function: 'LIVE CODE',
   research_quest: 'RESEARCH QUEST',
   craft: 'CRAFT IT',
+  name_it: 'NAME IT',
+  sort_it: 'SORT IT',
+  lightning: 'LIGHTNING ROUND',
 };
 
 export function timeLabel(seconds: number): string {
   return seconds < 60 ? `~${seconds} SEC` : `~${Math.round(seconds / 60)} MIN`;
 }
 
-export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onLog, onNext, onSkip, rare, gift, boss }: Props) {
+export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onLog, onNext, onSkip, rare, gift, boss, thinking, onThink }: Props) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const answered = answer !== null;
   const kind = KIND_OF_TYPE[card.type];
@@ -83,7 +97,14 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
   }, [answered]);
 
   const rightAnswer =
-    kind === 'choice' ? card.choices![card.answer!]! : kind === 'typed' ? (card.accept?.[0] ?? '') : '';
+    kind === 'choice'
+      ? card.choices![card.answer!]!
+      : kind === 'typed'
+        ? (card.accept?.[0] ?? '')
+        : kind === 'line'
+          ? `line ${(card.lines ?? []).join(' or ')}`
+          : '';
+  const hideChoices = kind === 'choice' && thinking && !answered;
 
   return (
     <section
@@ -111,12 +132,12 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
 
       <div class="card-body">
         <h2 class="prompt">{card.prompt}</h2>
-        {card.code && (
+        {card.code && kind !== 'line' && (
           <pre class="code" aria-label={`${card.code.language} code`}>
             <code>{card.code.text}</code>
           </pre>
         )}
-        {card.speak && (
+        {card.speak && (card.type !== 'vocab' || answered) && (
           <div class="speak-row">
             {canSpeak() && (
               <button type="button" class="btn speak" onClick={() => speak(card.speak!.text, card.speak!.lang)} data-testid="speak">
@@ -131,7 +152,15 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
           </div>
         )}
 
-        {kind === 'choice' && (
+        {hideChoices && (
+          <div class="think" data-testid="think">
+            <p>Think of your answer first. Saying it in your head is what makes it stick.</p>
+            <button type="button" class="btn go" onClick={() => onThink?.()} data-testid="show-answers">
+              SHOW ANSWERS
+            </button>
+          </div>
+        )}
+        {kind === 'choice' && !hideChoices && (
           <ol class="choices" aria-label="Answers">
             {order.map((original, pos) => {
               const isAnswer = original === card.answer;
@@ -161,10 +190,12 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
           </ol>
         )}
         {kind === 'typed' && <TypedAnswer key={card.id} card={card} answer={answer} onOutcome={onOutcome} />}
-        {kind === 'sql' && <LiveSql key={card.id} card={card} answered={answered} onOutcome={onOutcome} />}
+        {kind === 'sql' && <SqlTerminal key={card.id} card={card} answered={answered} onOutcome={onOutcome} />}
         {kind === 'js' && <LiveJs key={card.id} card={card} answered={answered} onOutcome={onOutcome} />}
         {kind === 'quest' && <QuestForm key={card.id} card={card} answered={answered} onLog={onLog} />}
         {kind === 'craft' && <CraftAnswer key={card.id} card={card} answered={answered} onOutcome={onOutcome} />}
+        {kind === 'line' && <LineAnswer key={card.id} card={card} answer={answer} onOutcome={onOutcome} />}
+        {kind === 'sort' && <SortAnswer key={card.id} card={card} answered={answered} onOutcome={onOutcome} />}
 
         <div class="feedback" aria-live="polite" data-testid="feedback">
           {answer && (
@@ -190,11 +221,11 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
             </button>
           ) : (
             <button type="button" class="btn" onClick={onSkip} data-testid="skip">
-              {boss ? 'PASS ON THIS ONE' : kind === 'choice' || kind === 'typed' || kind === 'craft' ? 'SKIP' : 'NOT NOW'}
+              {boss ? 'PASS ON THIS ONE' : kind === 'sql' || kind === 'js' || kind === 'quest' ? 'NOT NOW' : 'SKIP'}
             </button>
           )}
           <span class="hint" aria-hidden="true">
-            {answered ? 'ENTER for the next one' : hintFor(kind, order.length)}
+            {answered ? 'ENTER for the next one' : hideChoices ? 'SPACE to show the answers · ESC to skip' : hintFor(card, order.length)}
           </span>
         </div>
       </div>
@@ -202,8 +233,8 @@ export function CardPanel({ card, order, answer, combo, onChoose, onOutcome, onL
   );
 }
 
-function hintFor(kind: string, n: number): string {
-  switch (kind) {
+function hintFor(card: Card, n: number): string {
+  switch (KIND_OF_TYPE[card.type]) {
     case 'choice':
       return `press 1–${n} to answer · ESC to skip`;
     case 'typed':
@@ -212,6 +243,12 @@ function hintFor(kind: string, n: number): string {
       return 'fill in, then LOG IT';
     case 'craft':
       return 'press numbers to pick · ENTER to build';
+    case 'line':
+      return 'click the line, or press its number · ESC to skip';
+    case 'sort':
+      return card.sort!.buckets.length === 2 ? 'press 1 or 2 (or ◂ ▸) for each' : `press 1–${card.sort!.buckets.length} for each`;
+    case 'sql':
+      return 'ENTER runs · ↑ history · TAB completes';
     default:
       return 'CTRL+ENTER to run';
   }
@@ -223,10 +260,13 @@ function toast(card: Card, answer: Answer, right: string): string {
   if (kind === 'quest') return `+${answer.xp} XP · ${food} INTO THE PANTRY · LOGGED`;
   if (answer.correct) {
     if (kind === 'craft') return `+${answer.xp} XP · BUILT IT · ${food} INTO THE PANTRY`;
-    const accent = answer.accentNote ? ` · WATCH THE ACCENTS: ${right}` : '';
+    if (kind === 'sort') return `+${answer.xp} XP · ${answer.sorted}/${card.sort!.items.length} SORTED · ${food} INTO THE PANTRY`;
+    const accent = answer.accentNote ? ` · ${card.skill === 'french' ? 'WATCH THE ACCENTS' : 'SPELLED'}: ${right}` : '';
     return `+${answer.xp} XP · ${food} INTO THE PANTRY${accent}`;
   }
   if (kind === 'sql' || kind === 'js') return `SOLUTION SHOWN · +${answer.xp} XP FOR TRYING`;
   if (kind === 'craft') return `THE GREEN TILES BUILD IT · +${answer.xp} XP FOR TRYING`;
+  if (kind === 'sort') return `${answer.sorted}/${card.sort!.items.length} SORTED · +${answer.xp} XP FOR TRYING`;
+  if (kind === 'line') return `IT'S ${right.toUpperCase()} · +${answer.xp} XP FOR TRYING`;
   return `IT'S “${right}” · +${answer.xp} XP FOR TRYING`;
 }

@@ -1,0 +1,640 @@
+{
+  "cards": [
+    {
+      "id": "aws-bug-policy-s3-star",
+      "skill": "aws",
+      "type": "spot_the_bug",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "This policy should let the app read objects in reports-bucket, nothing more. Which line gives it more?",
+      "code": {
+        "language": "json",
+        "text": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": \"s3:*\",\n    \"Resource\": \"arn:aws:s3:::reports-bucket/*\"\n  }]\n}"
+      },
+      "lines": [
+        5
+      ],
+      "explanation": "s3:* on the objects also allows PutObject and DeleteObject. Least privilege here is \"Action\": \"s3:GetObject\".",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "s3",
+        "least-privilege"
+      ],
+      "source": {
+        "title": "IAM: grant least privilege",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+      }
+    },
+    {
+      "id": "aws-bug-sg-open-ssh",
+      "skill": "aws",
+      "type": "spot_the_bug",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "Which line of this security group would any security review flag?",
+      "code": {
+        "language": "json",
+        "text": "\"WebSG\": {\n  \"Type\": \"AWS::EC2::SecurityGroup\",\n  \"Properties\": {\n    \"GroupDescription\": \"web tier\",\n    \"SecurityGroupIngress\": [\n      { \"IpProtocol\": \"tcp\", \"FromPort\": 443, \"ToPort\": 443, \"CidrIp\": \"0.0.0.0/0\" },\n      { \"IpProtocol\": \"tcp\", \"FromPort\": 22, \"ToPort\": 22, \"CidrIp\": \"0.0.0.0/0\" }\n    ]\n  }\n}"
+      },
+      "lines": [
+        7
+      ],
+      "explanation": "SSH open to the whole internet invites brute-force attempts. Use Systems Manager Session Manager, or allow port 22 only from a known range.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "vpc",
+        "security-groups"
+      ],
+      "source": {
+        "title": "Amazon VPC: security group rules",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+      }
+    },
+    {
+      "id": "aws-bug-rds-public",
+      "skill": "aws",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "Which line of this database would a review flag first?",
+      "code": {
+        "language": "json",
+        "text": "\"Db\": {\n  \"Type\": \"AWS::RDS::DBInstance\",\n  \"Properties\": {\n    \"Engine\": \"postgres\",\n    \"MultiAZ\": true,\n    \"StorageEncrypted\": true,\n    \"PubliclyAccessible\": true,\n    \"DBSubnetGroupName\": { \"Ref\": \"PrivateSubnets\" }\n  }\n}"
+      },
+      "lines": [
+        7
+      ],
+      "explanation": "A database should not get a public endpoint. Keep PubliclyAccessible false and reach it from inside the VPC.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "rds",
+        "vpc"
+      ],
+      "source": {
+        "title": "Amazon RDS: hiding a DB instance from the internet",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html"
+      }
+    },
+    {
+      "id": "aws-bug-trust-any-principal",
+      "skill": "aws",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "A security scan flags this role's trust policy. Which line?",
+      "code": {
+        "language": "json",
+        "text": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Principal\": { \"AWS\": \"*\" },\n    \"Action\": \"sts:AssumeRole\"\n  }]\n}"
+      },
+      "lines": [
+        5
+      ],
+      "explanation": "A trust policy says who may assume the role. \"AWS\": \"*\" with no conditions lets principals in any AWS account try. Name the account or role ARN.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "roles"
+      ],
+      "source": {
+        "title": "IAM: AWS JSON policy elements: Principal",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html"
+      }
+    },
+    {
+      "id": "aws-bug-listbucket-arn",
+      "skill": "aws",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "ListObjects fails with AccessDenied, but GetObject works. Which line is wrong?",
+      "code": {
+        "language": "json",
+        "text": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": [\"s3:ListBucket\", \"s3:GetObject\"],\n    \"Resource\": \"arn:aws:s3:::reports-bucket/*\"\n  }]\n}"
+      },
+      "lines": [
+        6
+      ],
+      "explanation": "s3:ListBucket acts on the bucket, arn:aws:s3:::reports-bucket, not on objects (/*). List both ARNs, or split into two statements.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "s3"
+      ],
+      "source": {
+        "title": "Amazon S3: how S3 works with IAM (resources)",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security_iam_service-with-iam.html"
+      }
+    },
+    {
+      "id": "aws-bug-securetransport",
+      "skill": "aws",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "This bucket policy should refuse plain-HTTP requests. Instead it refuses every HTTPS request. Which line?",
+      "code": {
+        "language": "json",
+        "text": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Deny\",\n    \"Principal\": \"*\",\n    \"Action\": \"s3:*\",\n    \"Resource\": [\"arn:aws:s3:::data\", \"arn:aws:s3:::data/*\"],\n    \"Condition\": { \"Bool\": { \"aws:SecureTransport\": \"true\" } }\n  }]\n}"
+      },
+      "lines": [
+        8
+      ],
+      "explanation": "The deny should apply when SecureTransport is \"false\". As written it denies exactly the encrypted requests.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "s3",
+        "encryption"
+      ],
+      "source": {
+        "title": "Amazon S3: enforce encryption in transit",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+      }
+    },
+    {
+      "id": "aws-bug-sqs-visibility",
+      "skill": "aws",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "Messages are processed twice whenever the worker is slow. Which line should change?",
+      "code": {
+        "language": "json",
+        "text": "\"Queue\": {\n  \"Type\": \"AWS::SQS::Queue\",\n  \"Properties\": { \"VisibilityTimeout\": 30 }\n},\n\"Worker\": {\n  \"Type\": \"AWS::Lambda::Function\",\n  \"Properties\": { \"Timeout\": 120, \"MemorySize\": 512 }\n}"
+      },
+      "lines": [
+        3
+      ],
+      "explanation": "A message reappears after 30 seconds while the function may still run for 120. Set the queue's visibility timeout to at least six times the function timeout.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "sqs",
+        "lambda"
+      ],
+      "source": {
+        "title": "AWS Lambda: using Lambda with Amazon SQS",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html"
+      }
+    },
+    {
+      "id": "aws-bug-dynamodb-hot-key",
+      "skill": "aws",
+      "type": "spot_the_bug",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "Nearly all writes are for today's orders, and this on-demand table throttles. Which line is the design flaw?",
+      "code": {
+        "language": "json",
+        "text": "\"Orders\": {\n  \"Type\": \"AWS::DynamoDB::Table\",\n  \"Properties\": {\n    \"BillingMode\": \"PAY_PER_REQUEST\",\n    \"KeySchema\": [\n      { \"AttributeName\": \"order_date\", \"KeyType\": \"HASH\" },\n      { \"AttributeName\": \"order_id\", \"KeyType\": \"RANGE\" }\n    ]\n  }\n}"
+      },
+      "lines": [
+        6
+      ],
+      "explanation": "Every write today lands on one partition key value, a hot partition that hits per-partition limits. Use a high-cardinality key such as order_id, or shard the date.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "dynamodb",
+        "performance"
+      ],
+      "source": {
+        "title": "Amazon DynamoDB: partition key design",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html"
+      }
+    },
+    {
+      "id": "aws-bug-passrole-star",
+      "skill": "aws",
+      "type": "spot_the_bug",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "This developer policy lets them launch EC2 instances. Which line lets them escalate to any role's permissions?",
+      "code": {
+        "language": "json",
+        "text": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Effect\": \"Allow\", \"Action\": [\"ec2:RunInstances\", \"ec2:Describe*\"], \"Resource\": \"*\" },\n    { \"Effect\": \"Allow\", \"Action\": \"iam:PassRole\", \"Resource\": \"*\" }\n  ]\n}"
+      },
+      "lines": [
+        5
+      ],
+      "explanation": "With PassRole on every role they can launch an instance with an admin role attached and use its credentials. Limit Resource to the specific role ARNs.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "iam",
+        "privilege-escalation"
+      ],
+      "source": {
+        "title": "IAM: granting permission to pass a role",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html"
+      }
+    },
+    {
+      "id": "aws-bug-lifecycle-ia-too-soon",
+      "skill": "aws",
+      "type": "spot_the_bug",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "This lifecycle rule costs more than it saves on small objects that live about a week. Which line?",
+      "code": {
+        "language": "json",
+        "text": "{\n  \"Rules\": [{\n    \"ID\": \"tmp-objects\",\n    \"Filter\": { \"Prefix\": \"tmp/\" },\n    \"Status\": \"Enabled\",\n    \"Transitions\": [{ \"Days\": 0, \"StorageClass\": \"GLACIER_IR\" }],\n    \"Expiration\": { \"Days\": 7 }\n  }]\n}"
+      },
+      "lines": [
+        6
+      ],
+      "explanation": "Glacier Instant Retrieval bills a 90-day minimum and a 128 KB minimum size, so objects deleted after a week pay for 90 days. Just expire them from Standard.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "s3",
+        "cost"
+      ],
+      "source": {
+        "title": "Amazon S3: lifecycle transition constraints",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html"
+      }
+    },
+    {
+      "id": "aws-sort-scope",
+      "skill": "aws",
+      "type": "sort_it",
+      "difficulty": 1,
+      "seconds": 30,
+      "prompt": "Global, Regional, or tied to one Availability Zone?",
+      "sort": {
+        "buckets": [
+          "Global",
+          "Regional",
+          "One AZ"
+        ],
+        "items": [
+          {
+            "text": "IAM users and roles",
+            "bucket": 0
+          },
+          {
+            "text": "Route 53 hosted zone",
+            "bucket": 0
+          },
+          {
+            "text": "CloudFront distribution",
+            "bucket": 0
+          },
+          {
+            "text": "S3 bucket",
+            "bucket": 1
+          },
+          {
+            "text": "VPC",
+            "bucket": 1
+          },
+          {
+            "text": "DynamoDB table",
+            "bucket": 1
+          },
+          {
+            "text": "Lambda function",
+            "bucket": 1
+          },
+          {
+            "text": "EBS volume",
+            "bucket": 2
+          },
+          {
+            "text": "Subnet",
+            "bucket": 2
+          }
+        ]
+      },
+      "explanation": "IAM, Route 53 and CloudFront are global. Most services are Regional. Subnets and EBS volumes live in one AZ, which is why a volume can't attach across AZs.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "global-infrastructure"
+      ],
+      "source": {
+        "title": "Amazon EC2: Regions and Zones",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
+      }
+    },
+    {
+      "id": "aws-sort-storage-kind",
+      "skill": "aws",
+      "type": "sort_it",
+      "difficulty": 1,
+      "seconds": 25,
+      "prompt": "Block, file or object storage?",
+      "sort": {
+        "buckets": [
+          "Block",
+          "File",
+          "Object"
+        ],
+        "items": [
+          {
+            "text": "Amazon EBS",
+            "bucket": 0
+          },
+          {
+            "text": "EC2 instance store",
+            "bucket": 0
+          },
+          {
+            "text": "Amazon EFS",
+            "bucket": 1
+          },
+          {
+            "text": "FSx for Windows File Server",
+            "bucket": 1
+          },
+          {
+            "text": "Amazon S3",
+            "bucket": 2
+          },
+          {
+            "text": "S3 Glacier Deep Archive",
+            "bucket": 2
+          }
+        ]
+      },
+      "explanation": "Block storage attaches to one instance like a disk. File systems are shared over NFS or SMB. Objects are whole files fetched by key over HTTP.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:3",
+        "storage"
+      ],
+      "source": {
+        "title": "AWS: choosing a storage service",
+        "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html"
+      }
+    },
+    {
+      "id": "aws-sort-sg-vs-nacl",
+      "skill": "aws",
+      "type": "sort_it",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "Security group or network ACL?",
+      "sort": {
+        "buckets": [
+          "Security group",
+          "Network ACL"
+        ],
+        "items": [
+          {
+            "text": "Stateful: return traffic is allowed automatically",
+            "bucket": 0
+          },
+          {
+            "text": "Can have explicit deny rules",
+            "bucket": 1
+          },
+          {
+            "text": "Applies to a whole subnet",
+            "bucket": 1
+          },
+          {
+            "text": "Attached to an instance's network interface",
+            "bucket": 0
+          },
+          {
+            "text": "Rules are checked in number order",
+            "bucket": 1
+          },
+          {
+            "text": "All rules are evaluated before deciding",
+            "bucket": 0
+          }
+        ]
+      },
+      "explanation": "Security groups are stateful allow-lists on ENIs. NACLs are stateless, subnet-wide, numbered and can deny, so they need rules for return traffic too.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "vpc",
+        "security-groups"
+      ],
+      "source": {
+        "title": "Amazon VPC: compare security groups and network ACLs",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html"
+      }
+    },
+    {
+      "id": "aws-sort-messaging",
+      "skill": "aws",
+      "type": "sort_it",
+      "difficulty": 2,
+      "seconds": 35,
+      "prompt": "Which service fits each job best?",
+      "sort": {
+        "buckets": [
+          "SQS",
+          "SNS",
+          "EventBridge",
+          "Kinesis"
+        ],
+        "items": [
+          {
+            "text": "Buffer work for a pool of workers",
+            "bucket": 0
+          },
+          {
+            "text": "Fan one message out to many subscribers at once",
+            "bucket": 1
+          },
+          {
+            "text": "Route events to targets by matching their content",
+            "bucket": 2
+          },
+          {
+            "text": "An ordered, replayable stream for real-time analytics",
+            "bucket": 3
+          },
+          {
+            "text": "Absorb bursty orders so none are lost",
+            "bucket": 0
+          },
+          {
+            "text": "Run a task every night at 2 AM with no server",
+            "bucket": 2
+          }
+        ]
+      },
+      "explanation": "Queues hold work, topics fan out, EventBridge routes and schedules, and Kinesis keeps an ordered stream that several consumers can replay.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "decoupling",
+        "messaging"
+      ],
+      "source": {
+        "title": "AWS: choosing a messaging service",
+        "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/sns-or-sqs-or-eventbridge.html"
+      }
+    },
+    {
+      "id": "aws-sort-purchase-options",
+      "skill": "aws",
+      "type": "sort_it",
+      "difficulty": 2,
+      "seconds": 35,
+      "prompt": "Cheapest sensible purchase option for each workload?",
+      "sort": {
+        "buckets": [
+          "On-Demand",
+          "Savings Plan or RI",
+          "Spot"
+        ],
+        "items": [
+          {
+            "text": "A web tier that runs 24/7 for the next three years",
+            "bucket": 1
+          },
+          {
+            "text": "Nightly batch jobs that can restart from a checkpoint",
+            "bucket": 2
+          },
+          {
+            "text": "A two-week marketing spike you can't predict",
+            "bucket": 0
+          },
+          {
+            "text": "CI build runners that retry failed jobs",
+            "bucket": 2
+          },
+          {
+            "text": "A brand-new app with no usage history yet",
+            "bucket": 0
+          },
+          {
+            "text": "A production database running all year",
+            "bucket": 1
+          }
+        ]
+      },
+      "explanation": "Commit only to the steady baseline. Interruptible work goes to Spot. Short or unknown usage stays On-Demand until you can see a pattern.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:4",
+        "ec2",
+        "cost"
+      ],
+      "source": {
+        "title": "Amazon EC2: purchasing options",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html"
+      }
+    },
+    {
+      "id": "aws-lightning-resilience",
+      "skill": "aws",
+      "type": "lightning",
+      "difficulty": 3,
+      "seconds": 35,
+      "prompt": "Resilience: true or false?",
+      "sort": {
+        "buckets": [
+          "True",
+          "False"
+        ],
+        "items": [
+          {
+            "text": "An RDS Multi-AZ DB instance's standby serves read traffic",
+            "bucket": 1
+          },
+          {
+            "text": "S3 Standard stores data across at least three AZs",
+            "bucket": 0
+          },
+          {
+            "text": "An EBS volume survives the loss of its Availability Zone",
+            "bucket": 1
+          },
+          {
+            "text": "An Application Load Balancer must be enabled in at least two AZs",
+            "bucket": 0
+          },
+          {
+            "text": "One NAT gateway keeps working if its own AZ goes down",
+            "bucket": 1
+          },
+          {
+            "text": "DynamoDB replicates table data across multiple AZs automatically",
+            "bucket": 0
+          },
+          {
+            "text": "Lambda runs your function across multiple AZs for you",
+            "bucket": 0
+          }
+        ]
+      },
+      "explanation": "A Multi-AZ instance's standby is passive. EBS and a NAT gateway live in one AZ, so use one per AZ. S3, DynamoDB, ALB and Lambda spread across AZs by design.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:2",
+        "high-availability"
+      ],
+      "source": {
+        "title": "AWS Well-Architected Framework: reliability",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html"
+      }
+    },
+    {
+      "id": "aws-lightning-encryption",
+      "skill": "aws",
+      "type": "lightning",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "Encryption: true or false?",
+      "sort": {
+        "buckets": [
+          "True",
+          "False"
+        ],
+        "items": [
+          {
+            "text": "New S3 objects are encrypted at rest by default",
+            "bucket": 0
+          },
+          {
+            "text": "A snapshot of an encrypted EBS volume is encrypted",
+            "bucket": 0
+          },
+          {
+            "text": "You can turn on encryption for an existing unencrypted RDS instance in place",
+            "bucket": 1
+          },
+          {
+            "text": "A KMS key policy can allow another account to use the key",
+            "bucket": 0
+          },
+          {
+            "text": "Rotating a KMS key re-encrypts all your old data",
+            "bucket": 1
+          },
+          {
+            "text": "Traffic over Direct Connect is encrypted by default",
+            "bucket": 1
+          }
+        ]
+      },
+      "explanation": "S3 has applied SSE-S3 by default since 2023. RDS needs a snapshot, an encrypted copy and a restore. Rotation keeps old key material for decrypting. Direct Connect is private, not encrypted.",
+      "food": "cloud",
+      "tags": [
+        "aws-domain:1",
+        "encryption",
+        "kms"
+      ],
+      "source": {
+        "title": "AWS KMS: rotating keys",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+      }
+    }
+  ]
+}

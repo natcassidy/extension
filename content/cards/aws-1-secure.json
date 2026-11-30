@@ -1,56 +1,6 @@
 {
   "cards": [
     {
-      "id": "aws-root-user-mfa",
-      "skill": "aws",
-      "type": "multiple_choice",
-      "difficulty": 1,
-      "seconds": 10,
-      "prompt": "What should you do with the AWS account root user day to day?",
-      "choices": [
-        "Turn on MFA and use it only for tasks that need root",
-        "Use it for admin work, since it has every permission",
-        "Share its password with the ops team"
-      ],
-      "answer": 0,
-      "explanation": "Protect the root user with MFA and keep it for the few tasks only root can do. Everyday admin work uses IAM roles or Identity Center users.",
-      "food": "cloud",
-      "tags": [
-        "aws-domain:1",
-        "iam",
-        "root"
-      ],
-      "source": {
-        "title": "IAM User Guide: AWS account root user",
-        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
-      }
-    },
-    {
-      "id": "aws-least-privilege",
-      "skill": "aws",
-      "type": "multiple_choice",
-      "difficulty": 1,
-      "seconds": 10,
-      "prompt": "Which principle says to grant only the permissions a task needs?",
-      "choices": [
-        "Least privilege",
-        "Defense in depth",
-        "Separation of duties"
-      ],
-      "answer": 0,
-      "explanation": "Least privilege means starting from no access and adding only what is required. Defense in depth layers controls; separation of duties splits responsibilities.",
-      "food": "cloud",
-      "tags": [
-        "aws-domain:1",
-        "iam",
-        "best-practices"
-      ],
-      "source": {
-        "title": "IAM User Guide: Security best practices in IAM",
-        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
-      }
-    },
-    {
       "id": "aws-explicit-deny",
       "skill": "aws",
       "type": "multiple_choice",
@@ -64,31 +14,6 @@
       ],
       "answer": 0,
       "explanation": "In IAM policy evaluation an explicit Deny in any applicable policy overrides every Allow.",
-      "food": "cloud",
-      "tags": [
-        "aws-domain:1",
-        "iam",
-        "policies"
-      ],
-      "source": {
-        "title": "IAM User Guide: Policy evaluation logic",
-        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
-      }
-    },
-    {
-      "id": "aws-implicit-deny",
-      "skill": "aws",
-      "type": "multiple_choice",
-      "difficulty": 1,
-      "seconds": 10,
-      "prompt": "A new IAM user has no policies attached. What can it do?",
-      "choices": [
-        "Nothing: everything is implicitly denied",
-        "Read-only access to all services",
-        "Anything its account can do"
-      ],
-      "answer": 0,
-      "explanation": "IAM starts from an implicit deny. A request is allowed only when some policy explicitly allows it and nothing denies it.",
       "food": "cloud",
       "tags": [
         "aws-domain:1",
@@ -154,16 +79,16 @@
     {
       "id": "aws-sts-temporary",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 10,
       "prompt": "Which service issues the temporary credentials returned when a role is assumed?",
-      "choices": [
+      "accept": [
         "AWS STS",
-        "AWS KMS",
-        "Amazon Cognito user pools"
+        "STS",
+        "Security Token Service",
+        "AWS Security Token Service"
       ],
-      "answer": 0,
       "explanation": "AWS Security Token Service (STS) returns temporary access keys and a session token from AssumeRole and related calls.",
       "food": "cloud",
       "tags": [
@@ -229,16 +154,14 @@
     {
       "id": "aws-control-tower",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
       "prompt": "You want a multi-account landing zone with preconfigured guardrails, set up for you. Which service?",
-      "choices": [
+      "accept": [
         "AWS Control Tower",
-        "AWS Organizations alone",
-        "AWS Config"
+        "Control Tower"
       ],
-      "answer": 0,
       "explanation": "Control Tower builds a landing zone on top of Organizations with account factory and preventive and detective controls. Organizations alone is the account structure.",
       "food": "cloud",
       "tags": [
@@ -330,30 +253,6 @@
       }
     },
     {
-      "id": "aws-shared-responsibility-patching",
-      "skill": "aws",
-      "type": "multiple_choice",
-      "difficulty": 1,
-      "seconds": 10,
-      "prompt": "Under the shared responsibility model, who patches the guest OS on an EC2 instance?",
-      "choices": [
-        "The customer",
-        "AWS",
-        "Both, alternating each month"
-      ],
-      "answer": 0,
-      "explanation": "AWS secures the cloud itself (hardware, facilities, hypervisor). Customers secure what they run in it, including the EC2 guest OS.",
-      "food": "cloud",
-      "tags": [
-        "aws-domain:1",
-        "shared-responsibility"
-      ],
-      "source": {
-        "title": "AWS: Shared Responsibility Model",
-        "url": "https://aws.amazon.com/compliance/shared-responsibility-model/"
-      }
-    },
-    {
       "id": "aws-shared-responsibility-rds",
       "skill": "aws",
       "type": "multiple_choice",
@@ -381,16 +280,18 @@
     {
       "id": "aws-lambda-exec-role",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 10,
-      "prompt": "How does a Lambda function get permission to write to a DynamoDB table?",
-      "choices": [
-        "Through its execution role",
-        "With access keys in environment variables",
-        "Lambda functions have full access by default"
+      "prompt": "How does a Lambda function get permission to write to a DynamoDB table? Name the thing you configure.",
+      "accept": [
+        "Its execution role",
+        "execution role",
+        "an execution role",
+        "IAM execution role",
+        "Lambda execution role",
+        "IAM role"
       ],
-      "answer": 0,
       "explanation": "Lambda assumes the function's execution role and gets temporary credentials. Keys in environment variables are long-lived and can leak.",
       "food": "cloud",
       "tags": [
@@ -406,16 +307,17 @@
     {
       "id": "aws-cognito-user-pools",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
       "prompt": "A mobile app needs sign-up and sign-in for its customers. Which service?",
-      "choices": [
+      "accept": [
         "Amazon Cognito user pools",
-        "AWS IAM Identity Center",
-        "IAM users"
+        "Cognito user pools",
+        "Cognito user pool",
+        "Cognito",
+        "Amazon Cognito"
       ],
-      "answer": 0,
       "explanation": "Cognito user pools are a user directory for app customers. Identity Center is for your workforce; IAM users are for AWS access, not app users.",
       "food": "cloud",
       "tags": [
@@ -456,16 +358,14 @@
     {
       "id": "aws-guardduty",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
       "prompt": "Which service detects threats such as an EC2 instance talking to known malicious IPs, using logs it reads itself?",
-      "choices": [
+      "accept": [
         "Amazon GuardDuty",
-        "Amazon Inspector",
-        "Amazon Macie"
+        "GuardDuty"
       ],
-      "answer": 0,
       "explanation": "GuardDuty analyses VPC Flow Logs, DNS logs and CloudTrail events for threats. Inspector scans for vulnerabilities; Macie finds sensitive data in S3.",
       "food": "cloud",
       "tags": [
@@ -507,16 +407,14 @@
     {
       "id": "aws-inspector",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
       "prompt": "Which service scans EC2 instances and container images for software vulnerabilities (CVEs)?",
-      "choices": [
+      "accept": [
         "Amazon Inspector",
-        "Amazon GuardDuty",
-        "AWS Shield"
+        "Inspector"
       ],
-      "answer": 0,
       "explanation": "Inspector continuously scans EC2, ECR images and Lambda functions for known vulnerabilities and network exposure.",
       "food": "cloud",
       "tags": [
@@ -558,16 +456,14 @@
     {
       "id": "aws-shield-advanced",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
-      "prompt": "You need DDoS protection with 24/7 access to the AWS response team and cost protection for scaling during an attack.",
-      "choices": [
+      "prompt": "You need DDoS protection with 24/7 access to the AWS response team and cost protection for scaling during an attack. Which service and tier?",
+      "accept": [
         "AWS Shield Advanced",
-        "AWS Shield Standard",
-        "AWS WAF alone"
+        "Shield Advanced"
       ],
-      "answer": 0,
       "explanation": "Shield Standard is automatic and free for common network attacks. Shield Advanced adds the Shield Response Team, extra detection and DDoS cost protection.",
       "food": "cloud",
       "tags": [
@@ -609,16 +505,16 @@
     {
       "id": "aws-parameter-store-vs-secrets",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
-      "prompt": "Store plain config values (feature flags, endpoints) cheaply, with no rotation needed. Best fit?",
-      "choices": [
+      "prompt": "Store plain config values (feature flags, endpoints) cheaply, with no rotation needed. Which service, or feature of one?",
+      "accept": [
         "Systems Manager Parameter Store",
-        "AWS Secrets Manager",
-        "AWS KMS"
+        "Parameter Store",
+        "SSM Parameter Store",
+        "AWS Systems Manager Parameter Store"
       ],
-      "answer": 0,
       "explanation": "Parameter Store holds config and SecureString values; standard parameters cost nothing extra. Secrets Manager adds rotation and is priced per secret.",
       "food": "cloud",
       "tags": [
@@ -812,16 +708,16 @@
     {
       "id": "aws-vpn-vs-dx",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
       "prompt": "You need an encrypted link from the office to a VPC this week, over the internet. Which option?",
-      "choices": [
+      "accept": [
         "AWS Site-to-Site VPN",
-        "AWS Direct Connect",
-        "VPC peering"
+        "Site-to-Site VPN",
+        "VPN",
+        "site to site VPN"
       ],
-      "answer": 0,
       "explanation": "A Site-to-Site VPN uses IPsec over the internet and is quick to set up. Direct Connect is a dedicated private line that takes longer to provision.",
       "food": "cloud",
       "tags": [
@@ -889,16 +785,15 @@
     {
       "id": "aws-kms-key-policy",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 10,
       "prompt": "Which policy is the primary way to control access to a KMS key?",
-      "choices": [
+      "accept": [
         "The key policy",
-        "An S3 bucket policy",
-        "A VPC endpoint policy"
+        "key policy",
+        "KMS key policy"
       ],
-      "answer": 0,
       "explanation": "Every KMS key has a key policy. Without it allowing access (directly or by enabling IAM policies), no one can use the key.",
       "food": "cloud",
       "tags": [
@@ -914,16 +809,14 @@
     {
       "id": "aws-cloudhsm",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 4,
       "seconds": 15,
       "prompt": "Compliance requires single-tenant hardware security modules that only you control. Which service?",
-      "choices": [
+      "accept": [
         "AWS CloudHSM",
-        "AWS KMS with AWS managed keys",
-        "AWS Secrets Manager"
+        "CloudHSM"
       ],
-      "answer": 0,
       "explanation": "CloudHSM gives you dedicated FIPS-validated HSMs in your VPC that you manage. KMS is multi-tenant and AWS-managed.",
       "food": "cloud",
       "tags": [
@@ -940,16 +833,16 @@
     {
       "id": "aws-acm-tls",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 10,
       "prompt": "Which service provides free public TLS certificates for an ALB or CloudFront and renews them?",
-      "choices": [
+      "accept": [
         "AWS Certificate Manager (ACM)",
-        "AWS KMS",
-        "AWS Secrets Manager"
+        "AWS Certificate Manager",
+        "Certificate Manager",
+        "ACM"
       ],
-      "answer": 0,
       "explanation": "ACM issues public certificates at no extra cost for integrated services and renews them automatically.",
       "food": "cloud",
       "tags": [
@@ -990,16 +883,14 @@
     {
       "id": "aws-s3-block-public",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 1,
       "seconds": 10,
       "prompt": "Which S3 feature stops any bucket in the account from being made public by mistake?",
-      "choices": [
+      "accept": [
         "S3 Block Public Access",
-        "S3 Versioning",
-        "S3 Transfer Acceleration"
+        "Block Public Access"
       ],
-      "answer": 0,
       "explanation": "Block Public Access settings at account or bucket level override policies and ACLs that would grant public access.",
       "food": "cloud",
       "tags": [
@@ -1090,16 +981,14 @@
     {
       "id": "aws-cloudtrail-vs-config",
       "skill": "aws",
-      "type": "lookalike",
+      "type": "name_it",
       "difficulty": 2,
       "seconds": 15,
-      "prompt": "Who deleted that security group yesterday, and from which IP?",
-      "choices": [
+      "prompt": "Who deleted that security group yesterday, and from which IP? Which service tells you?",
+      "accept": [
         "AWS CloudTrail",
-        "AWS Config",
-        "Amazon CloudWatch metrics"
+        "CloudTrail"
       ],
-      "answer": 0,
       "explanation": "CloudTrail records API calls with the caller, time and source IP. Config records resource configuration history and compliance.",
       "food": "cloud",
       "tags": [
@@ -1191,16 +1080,14 @@
     {
       "id": "aws-artifact",
       "skill": "aws",
-      "type": "multiple_choice",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 10,
       "prompt": "Where do you download AWS compliance reports such as SOC 2 and ISO certifications?",
-      "choices": [
+      "accept": [
         "AWS Artifact",
-        "AWS Audit Manager",
-        "AWS Trusted Advisor"
+        "Artifact"
       ],
-      "answer": 0,
       "explanation": "AWS Artifact is the self-service portal for AWS security and compliance reports and agreements.",
       "food": "cloud",
       "tags": [

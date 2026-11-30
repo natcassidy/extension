@@ -1,162 +1,1640 @@
 {
   "cards": [
     {
-      "id": "sql-where-before-group",
+      "id": "sql-rows-collapse",
       "skill": "sql",
-      "type": "multiple_choice",
+      "type": "sort_it",
       "difficulty": 1,
-      "seconds": 10,
-      "prompt": "Which clause filters individual rows before they are grouped?",
-      "choices": ["WHERE", "HAVING", "ORDER BY"],
-      "answer": 0,
-      "explanation": "WHERE runs on rows before GROUP BY. HAVING runs afterwards, on the groups.",
+      "seconds": 25,
+      "prompt": "Does each of these collapse rows into fewer rows, or keep every row?",
+      "sort": {
+        "buckets": [
+          "Collapses rows",
+          "Keeps every row"
+        ],
+        "items": [
+          {
+            "text": "SUM(amount) with GROUP BY customer_id",
+            "bucket": 0
+          },
+          {
+            "text": "SUM(amount) OVER (PARTITION BY customer_id)",
+            "bucket": 1
+          },
+          {
+            "text": "ROW_NUMBER() OVER (ORDER BY created_at)",
+            "bucket": 1
+          },
+          {
+            "text": "SELECT DISTINCT city",
+            "bucket": 0
+          },
+          {
+            "text": "LAG(price) OVER (ORDER BY day)",
+            "bucket": 1
+          },
+          {
+            "text": "COUNT(*) with no GROUP BY",
+            "bucket": 0
+          }
+        ]
+      },
+      "explanation": "Aggregates with GROUP BY (or none at all) fold rows into one per group. Window functions compute across rows but keep every row.",
       "food": "cracker",
-      "tags": ["filtering", "aggregation"],
+      "tags": [
+        "window-functions",
+        "aggregates"
+      ],
       "source": {
-        "title": "PostgreSQL docs: Aggregate Functions (tutorial)",
-        "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        "title": "PostgreSQL docs: window functions",
+        "url": "https://www.postgresql.org/docs/current/tutorial-window.html"
       }
     },
     {
-      "id": "sql-distinct",
+      "id": "sql-bug-update-semicolon",
       "skill": "sql",
-      "type": "multiple_choice",
+      "type": "spot_the_bug",
       "difficulty": 1,
-      "seconds": 10,
-      "prompt": "Which keyword removes duplicate rows from a query's result?",
-      "code": { "language": "sql", "text": "SELECT ____ city FROM customers;" },
-      "choices": ["DISTINCT", "UNIQUE", "SINGLE"],
-      "answer": 0,
-      "explanation": "SELECT DISTINCT keeps one copy of each row. UNIQUE is a table constraint, not a SELECT keyword in standard SQL.",
-      "food": "cracker",
-      "tags": ["select"],
-      "source": {
-        "title": "PostgreSQL docs: SELECT, DISTINCT clause",
-        "url": "https://www.postgresql.org/docs/current/sql-select.html#SQL-DISTINCT"
-      }
-    },
-    {
-      "id": "sql-count-column-nulls",
-      "skill": "sql",
-      "type": "what_does_this_print",
-      "difficulty": 2,
       "seconds": 15,
-      "prompt": "users has 5 rows. 2 of them have email = NULL. What does this return?",
-      "code": { "language": "sql", "text": "SELECT COUNT(email) FROM users;" },
-      "choices": ["3", "5", "2"],
-      "answer": 0,
-      "explanation": "COUNT(column) counts only non-NULL values. COUNT(*) would count all 5 rows.",
+      "prompt": "This was meant to raise prices in category 3 only. Every price went up. Which line?",
+      "code": {
+        "language": "sql",
+        "text": "BEGIN;\nUPDATE products SET price = price * 1.1;\nWHERE category_id = 3;\nCOMMIT;"
+      },
+      "lines": [
+        2
+      ],
+      "explanation": "The semicolon ends the UPDATE before WHERE, so it runs on every row; the stray WHERE line is then a syntax error. Always run the SELECT version first.",
       "food": "cracker",
-      "tags": ["aggregation", "nulls"],
+      "tags": [
+        "dml",
+        "transactions"
+      ],
       "source": {
-        "title": "PostgreSQL docs: Aggregate Functions",
+        "title": "SQLite: UPDATE",
+        "url": "https://www.sqlite.org/lang_update.html"
+      }
+    },
+    {
+      "id": "sql-bug-where-aggregate",
+      "skill": "sql",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "This fails with \"misuse of aggregate\". Which line?",
+      "code": {
+        "language": "sql",
+        "text": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nWHERE COUNT(*) >= 3\nGROUP BY customer_id;"
+      },
+      "lines": [
+        3
+      ],
+      "explanation": "WHERE filters rows before grouping, so no aggregate exists yet. Filter groups with HAVING COUNT(*) >= 3 after GROUP BY.",
+      "food": "cracker",
+      "tags": [
+        "aggregates",
+        "having"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: GROUP BY and HAVING",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUP"
+      }
+    },
+    {
+      "id": "sql-bug-count-star-left-join",
+      "skill": "sql",
+      "type": "spot_the_bug",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "Customers who never ordered show 1 order instead of 0. Which line?",
+      "code": {
+        "language": "sql",
+        "text": "SELECT c.name, COUNT(*) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name;"
+      },
+      "lines": [
+        1
+      ],
+      "explanation": "A customer with no orders still gets one row from the LEFT JOIN, with NULLs. COUNT(*) counts that row; COUNT(o.id) skips the NULL and gives 0.",
+      "food": "cracker",
+      "tags": [
+        "joins",
+        "aggregates",
+        "nulls"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: aggregate functions",
         "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
       }
     },
     {
-      "id": "sql-left-join",
+      "id": "sql-bug-left-join-where",
       "skill": "sql",
-      "type": "multiple_choice",
-      "difficulty": 2,
-      "seconds": 10,
-      "prompt": "List every customer, including those with no orders. Which join from customers to orders?",
-      "choices": ["LEFT JOIN", "INNER JOIN", "CROSS JOIN"],
-      "answer": 0,
-      "explanation": "A LEFT JOIN keeps every row from the left table and fills the right side with NULLs when nothing matches. INNER JOIN drops customers without orders.",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "Customers with no orders vanish from this list. Which line turns the LEFT JOIN into an inner join?",
+      "code": {
+        "language": "sql",
+        "text": "SELECT c.name, o.id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.status <> 'cancelled';"
+      },
+      "lines": [
+        4
+      ],
+      "explanation": "For customers without orders o.status is NULL, and NULL <> 'cancelled' is not true, so WHERE drops them. Move the condition into the ON clause.",
       "food": "cracker",
-      "tags": ["joins"],
+      "tags": [
+        "joins",
+        "nulls"
+      ],
       "source": {
-        "title": "PostgreSQL docs: Table Expressions, joined tables",
-        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+        "title": "PostgreSQL docs: joined tables",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN"
       }
     },
     {
-      "id": "sql-equals-null",
+      "id": "sql-bug-window-in-where",
       "skill": "sql",
-      "type": "what_does_this_print",
-      "difficulty": 2,
-      "seconds": 15,
-      "prompt": "Some users have no email (NULL). What does this query return?",
-      "code": { "language": "sql", "text": "SELECT * FROM users WHERE email = NULL;" },
-      "choices": ["No rows", "The users with no email", "A syntax error"],
-      "answer": 0,
-      "explanation": "Comparing anything to NULL with = gives NULL, never true, so no row passes. Use WHERE email IS NULL.",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "An AI wrote this to keep each customer's latest order. It errors. Which line?",
+      "code": {
+        "language": "sql",
+        "text": "SELECT customer_id, order_date,\n       ROW_NUMBER() OVER (PARTITION BY customer_id\n                          ORDER BY order_date DESC) AS rn\nFROM orders\nWHERE rn = 1;"
+      },
+      "lines": [
+        5
+      ],
+      "explanation": "WHERE runs before window functions are computed, so rn doesn't exist there. Compute rn in a CTE or subquery, then filter rn = 1 outside it.",
       "food": "cracker",
-      "tags": ["nulls", "filtering"],
+      "tags": [
+        "window-functions"
+      ],
       "source": {
-        "title": "PostgreSQL docs: Comparison Functions and Operators",
+        "title": "SQLite: window functions",
+        "url": "https://www.sqlite.org/windowfunctions.html"
+      }
+    },
+    {
+      "id": "sql-bug-fan-out",
+      "skill": "sql",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "spent comes out several times too big for customers who log in a lot. Which line?",
+      "code": {
+        "language": "sql",
+        "text": "SELECT o.customer_id,\n       SUM(i.quantity * i.unit_price) AS spent\nFROM orders o\nJOIN order_items i ON i.order_id = o.id\nJOIN logins l ON l.customer_id = o.customer_id\nGROUP BY o.customer_id;"
+      },
+      "lines": [
+        5
+      ],
+      "explanation": "Each item row is repeated once per login, so the sum is multiplied. Joining two one-to-many tables fans out; drop the logins join or aggregate it separately.",
+      "food": "cracker",
+      "tags": [
+        "joins",
+        "aggregates"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: joined tables",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN"
+      }
+    },
+    {
+      "id": "sql-bug-text-dates",
+      "skill": "sql",
+      "type": "spot_the_bug",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "This should count orders placed in March 2026 but returns 0. Dates are stored as 'YYYY-MM-DD' text. Which lines?",
+      "code": {
+        "language": "sql",
+        "text": "SELECT COUNT(*)\nFROM orders\nWHERE order_date >= '2026-3-01'\n  AND order_date <  '2026-4-01';"
+      },
+      "lines": [
+        3,
+        4
+      ],
+      "explanation": "Text compares character by character: '2026-03-15' < '2026-3-01' because '0' < '3'. Zero-pad the bounds: '2026-03-01' and '2026-04-01'.",
+      "food": "cracker",
+      "tags": [
+        "dates",
+        "strings"
+      ],
+      "source": {
+        "title": "SQLite: date and time functions",
+        "url": "https://www.sqlite.org/lang_datefunc.html"
+      }
+    },
+    {
+      "id": "sql-bug-not-in-null",
+      "skill": "sql",
+      "type": "spot_the_bug",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "This should list employees who manage nobody, but it returns no rows. Which line is to blame?",
+      "code": {
+        "language": "sql",
+        "text": "SELECT name\nFROM employees\nWHERE id NOT IN (\n    SELECT manager_id FROM employees\n);"
+      },
+      "lines": [
+        4
+      ],
+      "explanation": "The boss has manager_id NULL. x NOT IN (..., NULL) is never true, only false or unknown. Add WHERE manager_id IS NOT NULL, or use NOT EXISTS.",
+      "food": "cracker",
+      "tags": [
+        "nulls",
+        "subqueries"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: NOT IN",
+        "url": "https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-NOTIN"
+      }
+    },
+    {
+      "id": "sql-logical-order",
+      "skill": "sql",
+      "type": "sort_it",
+      "difficulty": 2,
+      "seconds": 25,
+      "prompt": "Logically, does each step run before or after the SELECT list is computed?",
+      "sort": {
+        "buckets": [
+          "Before SELECT",
+          "After SELECT"
+        ],
+        "items": [
+          {
+            "text": "WHERE",
+            "bucket": 0
+          },
+          {
+            "text": "GROUP BY",
+            "bucket": 0
+          },
+          {
+            "text": "HAVING",
+            "bucket": 0
+          },
+          {
+            "text": "DISTINCT",
+            "bucket": 1
+          },
+          {
+            "text": "ORDER BY",
+            "bucket": 1
+          },
+          {
+            "text": "LIMIT",
+            "bucket": 1
+          }
+        ]
+      },
+      "explanation": "FROM, WHERE, GROUP BY, HAVING, then SELECT (window functions too), then DISTINCT, ORDER BY, LIMIT. That's why ORDER BY can use a SELECT alias and WHERE can't.",
+      "food": "cracker",
+      "tags": [
+        "query-order"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: SELECT",
+        "url": "https://www.postgresql.org/docs/current/sql-select.html"
+      }
+    },
+    {
+      "id": "sql-true-false-basics",
+      "skill": "sql",
+      "type": "lightning",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "NULLs, joins and aggregates: true or false?",
+      "sort": {
+        "buckets": [
+          "True",
+          "False"
+        ],
+        "items": [
+          {
+            "text": "COUNT(col) skips NULLs",
+            "bucket": 0
+          },
+          {
+            "text": "NULL = NULL is true",
+            "bucket": 1
+          },
+          {
+            "text": "UNION removes duplicate rows",
+            "bucket": 0
+          },
+          {
+            "text": "A LEFT JOIN can return more rows than the left table has",
+            "bucket": 0
+          },
+          {
+            "text": "WHERE can filter on a window function",
+            "bucket": 1
+          },
+          {
+            "text": "ORDER BY in a subquery fixes the outer query's order",
+            "bucket": 1
+          },
+          {
+            "text": "AVG ignores NULLs",
+            "bucket": 0
+          }
+        ]
+      },
+      "explanation": "NULL = NULL is unknown, not true. A left row with two matches appears twice. Only the outermost ORDER BY guarantees order.",
+      "food": "cracker",
+      "tags": [
+        "nulls",
+        "joins",
+        "aggregates"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: comparison operators",
         "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
       }
     },
     {
-      "id": "sql-having-count",
+      "id": "sql-sargable",
       "skill": "sql",
-      "type": "multiple_choice",
-      "difficulty": 2,
-      "seconds": 15,
-      "prompt": "Find customers with more than 3 orders. Which keyword fills the blank?",
-      "code": { "language": "sql", "text": "SELECT customer_id\nFROM orders\nGROUP BY customer_id\n____ COUNT(*) > 3;" },
-      "choices": ["HAVING", "WHERE", "ON"],
-      "answer": 0,
-      "explanation": "HAVING filters groups after aggregation, so it can test COUNT(*). WHERE can't use aggregates because it runs before grouping.",
+      "type": "sort_it",
+      "difficulty": 4,
+      "seconds": 40,
+      "prompt": "orders has an index on order_date. Can SQLite seek with the index for each WHERE clause?",
+      "sort": {
+        "buckets": [
+          "Uses the index",
+          "Can't"
+        ],
+        "items": [
+          {
+            "text": "order_date = '2026-03-01'",
+            "bucket": 0
+          },
+          {
+            "text": "order_date >= '2026-03-01'",
+            "bucket": 0
+          },
+          {
+            "text": "order_date BETWEEN '2026-03-01' AND '2026-03-31'",
+            "bucket": 0
+          },
+          {
+            "text": "strftime('%Y', order_date) = '2026'",
+            "bucket": 1
+          },
+          {
+            "text": "order_date || '' = '2026-03-01'",
+            "bucket": 1
+          },
+          {
+            "text": "date(order_date, '+1 day') = '2026-03-02'",
+            "bucket": 1
+          }
+        ]
+      },
+      "explanation": "An index on a column only helps when the column stands alone on one side. Wrapping it in a function or expression hides it; rewrite as a range on the bare column.",
       "food": "cracker",
-      "tags": ["aggregation", "filtering"],
+      "tags": [
+        "indexes",
+        "performance"
+      ],
       "source": {
-        "title": "PostgreSQL docs: The GROUP BY and HAVING Clauses",
-        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUP"
+        "title": "SQLite: the query optimizer",
+        "url": "https://www.sqlite.org/optoverview.html"
+      }
+    },
+    {
+      "id": "sql-pick-composite-index",
+      "skill": "sql",
+      "type": "scenario",
+      "difficulty": 4,
+      "seconds": 30,
+      "prompt": "There is one index, on orders(customer_id, order_date). Which query can NOT use it to seek?",
+      "choices": [
+        "WHERE order_date = ?",
+        "WHERE customer_id = ?",
+        "WHERE customer_id = ? AND order_date > ?"
+      ],
+      "answer": 0,
+      "explanation": "A composite index is sorted by its leftmost column first. Without customer_id there's no prefix to seek on, so order_date alone means a scan.",
+      "food": "cracker",
+      "tags": [
+        "indexes",
+        "performance"
+      ],
+      "source": {
+        "title": "SQLite: the query optimizer",
+        "url": "https://www.sqlite.org/optoverview.html"
+      }
+    },
+    {
+      "id": "sql-pick-scan-fix",
+      "skill": "sql",
+      "type": "scenario",
+      "difficulty": 3,
+      "seconds": 30,
+      "prompt": "EXPLAIN QUERY PLAN shows \"SCAN orders\" for SELECT * FROM orders WHERE customer_id = ?, and it runs thousands of times a minute. Best fix?",
+      "choices": [
+        "CREATE INDEX ON orders(customer_id)",
+        "Add LIMIT 100 to the query",
+        "Rewrite it as SELECT * FROM (SELECT * FROM orders) WHERE customer_id = ?"
+      ],
+      "answer": 0,
+      "explanation": "SCAN means every row is read. An index on the filtered column turns it into a SEARCH. LIMIT doesn't help when matches are rare, and the subquery changes nothing.",
+      "food": "cracker",
+      "tags": [
+        "indexes",
+        "performance"
+      ],
+      "source": {
+        "title": "SQLite: EXPLAIN QUERY PLAN",
+        "url": "https://www.sqlite.org/eqp.html"
+      }
+    },
+    {
+      "id": "sql-null-equals",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 1,
+      "seconds": 15,
+      "prompt": "What does this return? Type NULL for a null.",
+      "code": {
+        "language": "sql",
+        "text": "SELECT NULL = NULL;"
+      },
+      "accept": [
+        "NULL",
+        "null"
+      ],
+      "explanation": "Any comparison with NULL is unknown, which SQL shows as NULL. Use IS NULL, or IS (NOT) DISTINCT FROM / SQLite's IS to compare nullable values.",
+      "food": "cracker",
+      "tags": [
+        "nulls"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: comparison operators",
+        "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+      }
+    },
+    {
+      "id": "sql-count-variants",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 20,
+      "prompt": "What does this return? Type the three numbers.",
+      "code": {
+        "language": "sql",
+        "text": "WITH t(x) AS (VALUES (1), (1), (NULL))\nSELECT COUNT(*), COUNT(x), COUNT(DISTINCT x) FROM t;"
+      },
+      "accept": [
+        "3 2 1",
+        "3,2,1",
+        "3|2|1"
+      ],
+      "explanation": "COUNT(*) counts rows, COUNT(x) counts non-NULL values, and COUNT(DISTINCT x) counts different non-NULL values.",
+      "food": "cracker",
+      "tags": [
+        "aggregates",
+        "nulls"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: aggregate functions",
+        "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
       }
     },
     {
       "id": "sql-integer-division",
       "skill": "sql",
       "type": "what_does_this_print",
-      "difficulty": 3,
-      "seconds": 10,
-      "prompt": "In PostgreSQL or SQLite, what does this return?",
-      "code": { "language": "sql", "text": "SELECT 7 / 2;" },
-      "choices": ["3", "3.5", "4"],
-      "answer": 0,
-      "explanation": "Both integers, so PostgreSQL and SQLite do integer division and drop the fraction. MySQL differs: it returns 3.5000. Write 7.0 / 2 to get 3.5 everywhere.",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "What does SQLite return? Type both values.",
+      "code": {
+        "language": "sql",
+        "text": "SELECT 7 / 2, 7 / 2.0;"
+      },
+      "accept": [
+        "3 3.5",
+        "3,3.5",
+        "3|3.5"
+      ],
+      "explanation": "Two integers divide as integers in SQLite (and PostgreSQL). Make one side real, 7 / 2.0 or CAST(x AS REAL), to get 3.5.",
       "food": "cracker",
-      "tags": ["portability", "math"],
+      "tags": [
+        "numbers"
+      ],
       "source": {
-        "title": "PostgreSQL docs: Mathematical Functions and Operators",
-        "url": "https://www.postgresql.org/docs/current/functions-math.html"
+        "title": "SQLite: expressions",
+        "url": "https://www.sqlite.org/lang_expr.html"
       }
     },
     {
-      "id": "sql-dense-rank",
+      "id": "sql-avg-ignores-null",
       "skill": "sql",
-      "type": "multiple_choice",
+      "type": "what_does_this_print",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "What does this return?",
+      "code": {
+        "language": "sql",
+        "text": "WITH t(x) AS (VALUES (2), (4), (NULL))\nSELECT AVG(x) FROM t;"
+      },
+      "accept": [
+        "3",
+        "3.0"
+      ],
+      "explanation": "AVG skips NULLs: (2 + 4) / 2 = 3. If NULL should count as 0, write AVG(COALESCE(x, 0)), which gives 2.",
+      "food": "cracker",
+      "tags": [
+        "aggregates",
+        "nulls"
+      ],
+      "source": {
+        "title": "SQLite: aggregate functions",
+        "url": "https://www.sqlite.org/lang_aggfunc.html"
+      }
+    },
+    {
+      "id": "sql-nullif-coalesce",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 20,
+      "prompt": "What does this return?",
+      "code": {
+        "language": "sql",
+        "text": "SELECT COALESCE(NULLIF(0, 0), 'none');"
+      },
+      "accept": [
+        "none"
+      ],
+      "explanation": "NULLIF(a, b) gives NULL when a = b, so NULLIF(0, 0) is NULL, and COALESCE falls through to 'none'. NULLIF(x, 0) is the classic guard against dividing by zero.",
+      "food": "cracker",
+      "tags": [
+        "nulls",
+        "functions"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: COALESCE and NULLIF",
+        "url": "https://www.postgresql.org/docs/current/functions-conditional.html"
+      }
+    },
+    {
+      "id": "sql-rank-dense-rank",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "On the row with score 80, what are r and d? Type them as: r d",
+      "code": {
+        "language": "sql",
+        "text": "WITH s(score) AS (VALUES (90), (90), (80))\nSELECT score,\n       RANK()       OVER (ORDER BY score DESC) AS r,\n       DENSE_RANK() OVER (ORDER BY score DESC) AS d\nFROM s;"
+      },
+      "accept": [
+        "3 2",
+        "3,2",
+        "3|2"
+      ],
+      "explanation": "Both 90s tie at 1. RANK skips the places used by ties, so 80 is 3; DENSE_RANK doesn't skip, so 80 is 2.",
+      "food": "cracker",
+      "tags": [
+        "window-functions"
+      ],
+      "source": {
+        "title": "SQLite: window functions",
+        "url": "https://www.sqlite.org/windowfunctions.html#builtins"
+      }
+    },
+    {
+      "id": "sql-left-join-count",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 3,
+      "seconds": 25,
+      "prompt": "How many rows does this join produce?",
+      "code": {
+        "language": "sql",
+        "text": "WITH a(id) AS (VALUES (1), (2), (3)),\n     b(id) AS (VALUES (2), (2), (4))\nSELECT COUNT(*) FROM a LEFT JOIN b USING (id);"
+      },
+      "accept": [
+        "4"
+      ],
+      "explanation": "id 1 and 3 have no match and appear once each with NULLs; id 2 matches two rows in b and appears twice. 1 + 2 + 1 = 4.",
+      "food": "cracker",
+      "tags": [
+        "joins"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: joined tables",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN"
+      }
+    },
+    {
+      "id": "sql-not-in-null-list",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 4,
+      "seconds": 25,
+      "prompt": "What count does this return?",
+      "code": {
+        "language": "sql",
+        "text": "WITH t(x) AS (VALUES (1), (2), (NULL))\nSELECT COUNT(*) FROM t WHERE x NOT IN (2, NULL);"
+      },
+      "accept": [
+        "0"
+      ],
+      "explanation": "x NOT IN (2, NULL) means x <> 2 AND x <> NULL. The second part is unknown for every x, so no row is ever true.",
+      "food": "cracker",
+      "tags": [
+        "nulls",
+        "subqueries"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: NOT IN",
+        "url": "https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-NOTIN"
+      }
+    },
+    {
+      "id": "sql-union-precedence",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 4,
+      "seconds": 25,
+      "prompt": "How many rows?",
+      "code": {
+        "language": "sql",
+        "text": "SELECT COUNT(*) FROM (\n  SELECT 1 UNION SELECT 1 UNION ALL SELECT 1\n);"
+      },
+      "accept": [
+        "2"
+      ],
+      "explanation": "Compound selects run left to right: 1 UNION 1 removes the duplicate (one row), then UNION ALL 1 keeps the new one. Two rows.",
+      "food": "cracker",
+      "tags": [
+        "set-operations"
+      ],
+      "source": {
+        "title": "SQLite: compound SELECT",
+        "url": "https://www.sqlite.org/lang_select.html#compound"
+      }
+    },
+    {
+      "id": "sql-window-default-frame",
+      "skill": "sql",
+      "type": "what_does_this_print",
+      "difficulty": 5,
+      "seconds": 30,
+      "prompt": "What is running on the row where d = 2 and v = 10?",
+      "code": {
+        "language": "sql",
+        "text": "WITH t(d, v) AS (VALUES (1, 10), (2, 10), (2, 5), (3, 1))\nSELECT d, v, SUM(v) OVER (ORDER BY d) AS running\nFROM t;"
+      },
+      "accept": [
+        "25"
+      ],
+      "explanation": "With ORDER BY and no frame, the default RANGE frame includes every peer with the same d, so both d = 2 rows get 10 + 10 + 5 = 25. ROWS gives a true running sum.",
+      "food": "cracker",
+      "tags": [
+        "window-functions"
+      ],
+      "source": {
+        "title": "SQLite: window frames",
+        "url": "https://www.sqlite.org/windowfunctions.html#frame_specifications"
+      }
+    },
+    {
+      "id": "sql-name-having",
+      "skill": "sql",
+      "type": "name_it",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "Which clause filters groups after GROUP BY?",
+      "accept": [
+        "HAVING"
+      ],
+      "explanation": "WHERE filters rows before grouping; HAVING filters the groups after, so it can use aggregates like COUNT(*).",
+      "food": "cracker",
+      "tags": [
+        "having",
+        "aggregates"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: GROUP BY and HAVING",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUP"
+      }
+    },
+    {
+      "id": "sql-name-coalesce",
+      "skill": "sql",
+      "type": "name_it",
+      "difficulty": 1,
+      "seconds": 10,
+      "prompt": "Which function returns its first non-NULL argument?",
+      "accept": [
+        "COALESCE",
+        "COALESCE()",
+        "IFNULL"
+      ],
+      "explanation": "COALESCE(a, b, c) returns the first argument that isn't NULL. Handy for defaults: COALESCE(nickname, name).",
+      "food": "cracker",
+      "tags": [
+        "nulls",
+        "functions"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: COALESCE",
+        "url": "https://www.postgresql.org/docs/current/functions-conditional.html"
+      }
+    },
+    {
+      "id": "sql-name-lag",
+      "skill": "sql",
+      "type": "name_it",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Which window function gives the value from the previous row?",
+      "accept": [
+        "LAG",
+        "LAG()"
+      ],
+      "explanation": "LAG(x) OVER (ORDER BY ...) looks one row back; LEAD looks forward. Both take an offset and a default.",
+      "food": "cracker",
+      "tags": [
+        "window-functions"
+      ],
+      "source": {
+        "title": "SQLite: window functions",
+        "url": "https://www.sqlite.org/windowfunctions.html#builtins"
+      }
+    },
+    {
+      "id": "sql-name-cte",
+      "skill": "sql",
+      "type": "name_it",
+      "difficulty": 2,
+      "seconds": 15,
+      "prompt": "Which keyword starts a named subquery you can refer to later in the same statement, even recursively?",
+      "accept": [
+        "WITH",
+        "WITH RECURSIVE",
+        "CTE"
+      ],
+      "explanation": "WITH name AS (...) defines a common table expression. WITH RECURSIVE lets it refer to itself, for trees and sequences.",
+      "food": "cracker",
+      "tags": [
+        "cte"
+      ],
+      "source": {
+        "title": "SQLite: WITH clause",
+        "url": "https://www.sqlite.org/lang_with.html"
+      }
+    },
+    {
+      "id": "sql-name-explain",
+      "skill": "sql",
+      "type": "name_it",
       "difficulty": 3,
       "seconds": 15,
-      "prompt": "Scores 90, 90, 80. Which window function numbers them 1, 1, 2?",
-      "choices": ["DENSE_RANK()", "RANK()", "ROW_NUMBER()"],
-      "answer": 0,
-      "explanation": "DENSE_RANK gives ties the same rank and leaves no gap. RANK gives 1, 1, 3; ROW_NUMBER gives 1, 2, 3.",
+      "prompt": "In SQLite, which two words before a SELECT show whether it scans or uses an index?",
+      "accept": [
+        "EXPLAIN QUERY PLAN"
+      ],
+      "explanation": "EXPLAIN QUERY PLAN prints SCAN (reads every row) or SEARCH ... USING INDEX. In PostgreSQL it's EXPLAIN, or EXPLAIN ANALYZE to run it.",
       "food": "cracker",
-      "tags": ["window-functions"],
+      "tags": [
+        "performance",
+        "indexes"
+      ],
       "source": {
-        "title": "PostgreSQL docs: Window Functions",
+        "title": "SQLite: EXPLAIN QUERY PLAN",
+        "url": "https://www.sqlite.org/eqp.html"
+      }
+    },
+    {
+      "id": "sql-fix-having",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 45,
+      "prompt": "Departments with more than 3 employees. Fix the query and run it.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT department, COUNT(*) AS n\nFROM employees\nWHERE COUNT(*) > 3\nGROUP BY department;",
+        "solution": "SELECT department, COUNT(*) AS n FROM employees GROUP BY department HAVING COUNT(*) > 3",
+        "ordered": false
+      },
+      "explanation": "Aggregates can't appear in WHERE, which runs before grouping. HAVING filters the groups afterwards.",
+      "food": "cracker",
+      "tags": [
+        "aggregates",
+        "having",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: GROUP BY and HAVING",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUP"
+      }
+    },
+    {
+      "id": "sql-fix-is-null",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 1,
+      "seconds": 30,
+      "prompt": "Find the employee with no manager. This returns nothing; fix it.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT name\nFROM employees\nWHERE manager_id = NULL;",
+        "solution": "SELECT name FROM employees WHERE manager_id IS NULL",
+        "ordered": false
+      },
+      "explanation": "= NULL is never true. Test for missing values with IS NULL.",
+      "food": "cracker",
+      "tags": [
+        "nulls",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: comparison operators",
+        "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+      }
+    },
+    {
+      "id": "sql-fix-on-not-where",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 60,
+      "prompt": "Every customer with their number of delivered orders, including customers with 0. Columns: name, delivered. Fix it.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT c.name, COUNT(o.id) AS delivered\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'delivered'\nGROUP BY c.id, c.name;",
+        "solution": "SELECT c.name, COUNT(o.id) AS delivered FROM customers c LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'delivered' GROUP BY c.id, c.name",
+        "ordered": false
+      },
+      "explanation": "A WHERE on the right table throws away the NULL rows a LEFT JOIN keeps. Put the filter in ON so unmatched customers survive with a count of 0.",
+      "food": "cracker",
+      "tags": [
+        "joins",
+        "nulls",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: joined tables",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN"
+      }
+    },
+    {
+      "id": "sql-fix-distinct-count",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 30,
+      "prompt": "How many different customers placed an order? Column: customers. Fix it.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT COUNT(customer_id) AS customers\nFROM orders;",
+        "solution": "SELECT COUNT(DISTINCT customer_id) AS customers FROM orders",
+        "ordered": false
+      },
+      "explanation": "COUNT(customer_id) counts orders (30). COUNT(DISTINCT customer_id) counts customers (11).",
+      "food": "cracker",
+      "tags": [
+        "aggregates",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: aggregate expressions",
+        "url": "https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES"
+      }
+    },
+    {
+      "id": "sql-fix-timestamp-day",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 45,
+      "prompt": "Signups created on 2025-11-19 (created_at holds a date and a time). Columns: id, email. Fix it.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT id, email\nFROM signups\nWHERE created_at = '2025-11-19';",
+        "solution": "SELECT id, email FROM signups WHERE date(created_at) = '2025-11-19'",
+        "ordered": false
+      },
+      "explanation": "created_at is '2025-11-19 18:40', which never equals a bare date. Compare date(created_at), or better for an index: created_at >= '2025-11-19' AND created_at < '2025-11-20'.",
+      "food": "cracker",
+      "tags": [
+        "dates",
+        "terminal"
+      ],
+      "source": {
+        "title": "SQLite: date and time functions",
+        "url": "https://www.sqlite.org/lang_datefunc.html"
+      }
+    },
+    {
+      "id": "sql-fix-real-division",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 45,
+      "prompt": "Each department's share of all employees, as a percentage with one decimal. Columns: department, pct. Fix it.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT department,\n       ROUND(COUNT(*) / (SELECT COUNT(*) FROM employees) * 100, 1) AS pct\nFROM employees\nGROUP BY department;",
+        "solution": "SELECT department, ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM employees), 1) AS pct FROM employees GROUP BY department",
+        "ordered": false
+      },
+      "explanation": "COUNT(*) / COUNT(*) is integer division, 0 for every department. Multiply by 100.0 first so the maths is done in real numbers.",
+      "food": "cracker",
+      "tags": [
+        "numbers",
+        "aggregates",
+        "terminal"
+      ],
+      "source": {
+        "title": "SQLite: expressions",
+        "url": "https://www.sqlite.org/lang_expr.html"
+      }
+    },
+    {
+      "id": "sql-fix-latest-order",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 90,
+      "prompt": "Each customer's most recent order: customer_id, order_date. The AI's attempt errors; make it work.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT customer_id, order_date,\n       ROW_NUMBER() OVER (PARTITION BY customer_id\n                          ORDER BY order_date DESC) AS rn\nFROM orders\nWHERE rn = 1;",
+        "solution": "SELECT customer_id, order_date FROM (SELECT customer_id, order_date, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, id DESC) AS rn FROM orders) WHERE rn = 1",
+        "ordered": false
+      },
+      "explanation": "Window functions run after WHERE, so filter on rn one level up: in a subquery or CTE. Ordering by id too makes ties on the same date deterministic.",
+      "food": "cracker",
+      "tags": [
+        "window-functions",
+        "terminal"
+      ],
+      "source": {
+        "title": "SQLite: window functions",
+        "url": "https://www.sqlite.org/windowfunctions.html"
+      }
+    },
+    {
+      "id": "sql-fix-fan-out",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 90,
+      "prompt": "What each customer spent on delivered orders: customer_id, spent. The total is far too high; fix it.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT o.customer_id,\n       SUM(i.quantity * i.unit_price) AS spent\nFROM orders o\nJOIN order_items i ON i.order_id = o.id\nJOIN logins l ON l.customer_id = o.customer_id\nWHERE o.status = 'delivered'\nGROUP BY o.customer_id;",
+        "solution": "SELECT o.customer_id, SUM(i.quantity * i.unit_price) AS spent FROM orders o JOIN order_items i ON i.order_id = o.id WHERE o.status = 'delivered' GROUP BY o.customer_id",
+        "ordered": false
+      },
+      "explanation": "Joining logins repeats every item row once per login. The query doesn't need logins at all; when it does, aggregate it in its own subquery first.",
+      "food": "cracker",
+      "tags": [
+        "joins",
+        "aggregates",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: joined tables",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN"
+      }
+    },
+    {
+      "id": "sql-gap-lag",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 60,
+      "prompt": "Fill the gap: each delivered order with the previous delivered order's date for the same customer (prev_date, NULL for the first). Columns: id, customer_id, order_date, prev_date.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT id, customer_id, order_date,\n       ___(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, id) AS prev_date\nFROM orders\nWHERE status = 'delivered';",
+        "solution": "SELECT id, customer_id, order_date, LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, id) AS prev_date FROM orders WHERE status = 'delivered'",
+        "ordered": false
+      },
+      "explanation": "LAG looks one row back within the partition, in the window's order. The first row of each customer has nothing before it, so it gets NULL.",
+      "food": "cracker",
+      "tags": [
+        "window-functions",
+        "terminal"
+      ],
+      "source": {
+        "title": "SQLite: window functions",
+        "url": "https://www.sqlite.org/windowfunctions.html#builtins"
+      }
+    },
+    {
+      "id": "sql-gap-anti-join",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 45,
+      "prompt": "Fill the gap: products that have never been ordered. Column: name.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT p.name\nFROM products p\nWHERE ___ (\n  SELECT 1 FROM order_items i WHERE i.product_id = p.id\n);",
+        "solution": "SELECT p.name FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items i WHERE i.product_id = p.id)",
+        "ordered": false
+      },
+      "explanation": "NOT EXISTS is the safest anti-join: unlike NOT IN, a NULL in the subquery can't make it return nothing.",
+      "food": "cracker",
+      "tags": [
+        "subqueries",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: EXISTS",
+        "url": "https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-EXISTS"
+      }
+    },
+    {
+      "id": "sql-live-never-ordered",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "List the names of customers who have never placed an order.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT c.name\nFROM customers c\n",
+        "solution": "SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL",
+        "ordered": false
+      },
+      "explanation": "An anti-join: LEFT JOIN keeps every customer, and WHERE o.id IS NULL keeps only those with no matching order. NOT EXISTS works too.",
+      "food": "cracker",
+      "tags": [
+        "joins",
+        "anti-join",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Table expressions (joins)",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+      }
+    },
+    {
+      "id": "sql-live-never-sold",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Which products have never been sold? Return their names.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT name FROM products\n",
+        "solution": "SELECT p.name FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id)",
+        "ordered": false
+      },
+      "explanation": "NOT EXISTS finds rows with no match. Prefer it to NOT IN, which returns nothing if the subquery yields a NULL.",
+      "food": "cracker",
+      "tags": [
+        "subqueries",
+        "anti-join",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Subquery expressions (EXISTS)",
+        "url": "https://www.postgresql.org/docs/current/functions-subquery.html"
+      }
+    },
+    {
+      "id": "sql-live-dept-avg",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Departments whose average salary is above 100000. Return department and avg_salary.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT department, AVG(salary) AS avg_salary\nFROM employees\n",
+        "solution": "SELECT department, AVG(salary) AS avg_salary FROM employees GROUP BY department HAVING AVG(salary) > 100000",
+        "ordered": false
+      },
+      "explanation": "WHERE filters rows before grouping; HAVING filters groups after aggregation, so the average condition belongs in HAVING.",
+      "food": "cracker",
+      "tags": [
+        "aggregation",
+        "having",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Aggregate functions tutorial",
+        "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+      }
+    },
+    {
+      "id": "sql-live-second-salary",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 120,
+      "prompt": "Return the second-highest distinct salary as second_highest.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT MAX(salary) AS second_highest\nFROM employees\n",
+        "solution": "SELECT MAX(salary) AS second_highest FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)",
+        "ordered": false
+      },
+      "explanation": "Take the maximum below the maximum. DENSE_RANK() = 2 also works and extends to the Nth highest.",
+      "food": "cracker",
+      "tags": [
+        "subqueries",
+        "ranking",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Aggregate functions",
+        "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+      }
+    },
+    {
+      "id": "sql-live-manager-names",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Every employee's name with their manager's name (manager). The boss has no manager: keep her, with NULL.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT e.name, m.name AS manager\nFROM employees e\n",
+        "solution": "SELECT e.name, m.name AS manager FROM employees e LEFT JOIN employees m ON m.id = e.manager_id",
+        "ordered": false
+      },
+      "explanation": "A self-join: the same table twice under two aliases. LEFT JOIN keeps the employee with no manager.",
+      "food": "cracker",
+      "tags": [
+        "joins",
+        "self-join",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Table expressions (joins)",
+        "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+      }
+    },
+    {
+      "id": "sql-live-revenue-category",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Revenue (quantity * unit_price) per category name for delivered orders only, highest first. Columns: category, revenue.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT cat.name AS category, SUM(oi.quantity * oi.unit_price) AS revenue\nFROM order_items oi\n",
+        "solution": "SELECT cat.name AS category, SUM(oi.quantity * oi.unit_price) AS revenue FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id JOIN categories cat ON cat.id = p.category_id WHERE o.status = 'delivered' GROUP BY cat.name ORDER BY revenue DESC",
+        "ordered": true
+      },
+      "explanation": "Join items to orders (for status) and to products and categories (for the name), filter, group, then sort by the aggregate.",
+      "food": "cracker",
+      "tags": [
+        "joins",
+        "aggregation",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Aggregate functions tutorial",
+        "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+      }
+    },
+    {
+      "id": "sql-live-status-pivot",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Per customer_id, count delivered orders (delivered) and cancelled orders (cancelled) in one row each.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT customer_id\nFROM orders\nGROUP BY customer_id\n",
+        "solution": "SELECT customer_id, SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered, SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled FROM orders GROUP BY customer_id",
+        "ordered": false
+      },
+      "explanation": "Conditional aggregation pivots rows into columns: SUM(CASE WHEN ... THEN 1 ELSE 0 END). Postgres also has COUNT(*) FILTER (WHERE ...).",
+      "food": "cracker",
+      "tags": [
+        "aggregation",
+        "pivot",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Aggregate expressions (FILTER)",
+        "url": "https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES"
+      }
+    },
+    {
+      "id": "sql-live-cancel-rate",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 120,
+      "prompt": "The share of orders that were cancelled, as a percentage rounded to 1 decimal place (cancel_pct).",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT ROUND(100 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*), 1) AS cancel_pct\nFROM orders\n",
+        "solution": "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*), 1) AS cancel_pct FROM orders",
+        "ordered": false
+      },
+      "explanation": "Integer divided by integer truncates in SQLite and Postgres. 100.0 makes it decimal arithmetic. The starter returns 6.0 instead of 6.7.",
+      "food": "cracker",
+      "tags": [
+        "integer-division",
+        "sqlite-vs-postgres",
+        "terminal"
+      ],
+      "source": {
+        "title": "SQLite: Datatypes (type affinity)",
+        "url": "https://www.sqlite.org/datatype3.html"
+      }
+    },
+    {
+      "id": "sql-live-first-order-march",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Names of customers whose first-ever order was in March 2026.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT c.name\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\n",
+        "solution": "SELECT c.name FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name HAVING MIN(o.order_date) >= '2026-03-01' AND MIN(o.order_date) < '2026-04-01'",
+        "ordered": false
+      },
+      "explanation": "Find each customer's first order with MIN, then filter the group. Dates are ISO text in SQLite, so string comparison sorts them correctly.",
+      "food": "cracker",
+      "tags": [
+        "aggregation",
+        "dates",
+        "sqlite-vs-postgres",
+        "terminal"
+      ],
+      "source": {
+        "title": "SQLite: Date and time functions",
+        "url": "https://www.sqlite.org/lang_datefunc.html"
+      }
+    },
+    {
+      "id": "sql-live-top3-spenders",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "The 3 customers who spent most on delivered orders: name and spent, biggest first.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT c.name, SUM(oi.quantity * oi.unit_price) AS spent\nFROM customers c\n",
+        "solution": "SELECT c.name, SUM(oi.quantity * oi.unit_price) AS spent FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id WHERE o.status = 'delivered' GROUP BY c.id, c.name ORDER BY spent DESC LIMIT 3",
+        "ordered": true
+      },
+      "explanation": "Group, sort by the total, then LIMIT 3. LIMIT is SQLite and Postgres; SQL Server uses TOP and standard SQL has FETCH FIRST 3 ROWS ONLY.",
+      "food": "cracker",
+      "tags": [
+        "aggregation",
+        "top-n",
+        "sqlite-vs-postgres",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: LIMIT and OFFSET",
+        "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+      }
+    },
+    {
+      "id": "sql-live-best-product-per-category",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 300,
+      "prompt": "The best-selling product (most units) in each category: category, product, units. Keep ties.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "WITH units AS (\n  SELECT p.category_id, p.name, SUM(oi.quantity) AS units\n  FROM order_items oi JOIN products p ON p.id = oi.product_id\n  GROUP BY p.id\n)\nSELECT * FROM units\n",
+        "solution": "WITH units AS (SELECT p.category_id, p.name, SUM(oi.quantity) AS units FROM order_items oi JOIN products p ON p.id = oi.product_id GROUP BY p.id), ranked AS (SELECT category_id, name, units, RANK() OVER (PARTITION BY category_id ORDER BY units DESC) AS r FROM units) SELECT cat.name AS category, ranked.name AS product, units FROM ranked JOIN categories cat ON cat.id = ranked.category_id WHERE r = 1",
+        "ordered": false
+      },
+      "explanation": "Top N per group: rank inside each partition, then filter in an outer query. RANK keeps ties; ROW_NUMBER would pick one arbitrarily.",
+      "food": "cracker",
+      "tags": [
+        "window-functions",
+        "top-n-per-group",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Window functions",
         "url": "https://www.postgresql.org/docs/current/functions-window.html"
       }
     },
     {
-      "id": "sql-not-in-null",
+      "id": "sql-live-monthly-running",
       "skill": "sql",
-      "type": "what_does_this_print",
+      "type": "sql_query",
       "difficulty": 4,
-      "seconds": 20,
-      "prompt": "The subquery's results include one NULL. How many rows come back?",
-      "code": { "language": "sql", "text": "SELECT * FROM a\nWHERE id NOT IN (SELECT a_id FROM b);" },
-      "choices": ["Zero", "Every row of a with no match in b", "An error"],
-      "answer": 0,
-      "explanation": "id NOT IN (…, NULL) is never true: each row ends up NULL or false. Use NOT EXISTS, or filter out NULLs in the subquery.",
+      "seconds": 300,
+      "prompt": "Revenue per month (YYYY-MM) for orders not cancelled or returned, plus a running total. Columns: month, revenue, running_total, by month.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT substr(o.order_date, 1, 7) AS month, SUM(oi.quantity * oi.unit_price) AS revenue\nFROM orders o JOIN order_items oi ON oi.order_id = o.id\nWHERE o.status NOT IN ('cancelled', 'returned')\nGROUP BY month\nORDER BY month\n",
+        "solution": "SELECT month, revenue, SUM(revenue) OVER (ORDER BY month) AS running_total FROM (SELECT substr(o.order_date, 1, 7) AS month, SUM(oi.quantity * oi.unit_price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.id WHERE o.status NOT IN ('cancelled', 'returned') GROUP BY month) ORDER BY month",
+        "ordered": true
+      },
+      "explanation": "A window SUM over the monthly totals, ordered by month, gives the running total. In Postgres you'd use date_trunc or to_char for the month.",
       "food": "cracker",
-      "tags": ["nulls", "subqueries"],
+      "tags": [
+        "window-functions",
+        "running-total",
+        "sqlite-vs-postgres",
+        "terminal"
+      ],
       "source": {
-        "title": "PostgreSQL docs: Subquery Expressions, NOT IN",
-        "url": "https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-NOTIN"
+        "title": "SQLite: Window functions",
+        "url": "https://www.sqlite.org/windowfunctions.html"
+      }
+    },
+    {
+      "id": "sql-live-mom-growth",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 300,
+      "prompt": "For each month (YYYY-MM) count orders, and the change from the month before (change; NULL for the first). By month.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT substr(order_date, 1, 7) AS month, COUNT(*) AS orders\nFROM orders\nGROUP BY month\nORDER BY month\n",
+        "solution": "SELECT month, orders, orders - LAG(orders) OVER (ORDER BY month) AS change FROM (SELECT substr(order_date, 1, 7) AS month, COUNT(*) AS orders FROM orders GROUP BY month) ORDER BY month",
+        "ordered": true
+      },
+      "explanation": "LAG(x) reads the previous row's value in the window order. The first row has no previous one, so the difference is NULL.",
+      "food": "cracker",
+      "tags": [
+        "window-functions",
+        "lag",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Window functions (lag)",
+        "url": "https://www.postgresql.org/docs/current/functions-window.html"
+      }
+    },
+    {
+      "id": "sql-live-dedupe-signups",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 300,
+      "prompt": "Signups has duplicate emails. Keep only each email's earliest signup: id, email, created_at.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT id, email, created_at\nFROM signups\n",
+        "solution": "SELECT id, email, created_at FROM (SELECT id, email, created_at, ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_at) AS rn FROM signups) WHERE rn = 1",
+        "ordered": false
+      },
+      "explanation": "De-duplication is top-1 per group: number rows per email by time with ROW_NUMBER and keep rn = 1.",
+      "food": "cracker",
+      "tags": [
+        "window-functions",
+        "dedupe",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Window functions (row_number)",
+        "url": "https://www.postgresql.org/docs/current/functions-window.html"
+      }
+    },
+    {
+      "id": "sql-live-login-streaks",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 5,
+      "seconds": 420,
+      "prompt": "Each customer's longest run of consecutive login days: customer_id, longest.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "SELECT customer_id, login_date,\n  julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) AS grp\nFROM logins\n",
+        "solution": "WITH g AS (SELECT customer_id, julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) AS grp FROM logins), runs AS (SELECT customer_id, grp, COUNT(*) AS len FROM g GROUP BY customer_id, grp) SELECT customer_id, MAX(len) AS longest FROM runs GROUP BY customer_id",
+        "ordered": false
+      },
+      "explanation": "Gaps and islands: day number minus row number is constant within a run of consecutive days. Group by it, count, take the max.",
+      "food": "cracker",
+      "tags": [
+        "window-functions",
+        "gaps-and-islands",
+        "terminal"
+      ],
+      "source": {
+        "title": "SQLite: Window functions",
+        "url": "https://www.sqlite.org/windowfunctions.html"
+      }
+    },
+    {
+      "id": "sql-live-org-levels",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 5,
+      "seconds": 300,
+      "prompt": "Every employee with their level in the org chart (the boss is level 1): name, level.",
+      "sql": {
+        "dataset": "shop",
+        "starter": "WITH RECURSIVE chain(id, name, level) AS (\n  SELECT id, name, 1 FROM employees WHERE manager_id IS NULL\n  -- add the recursive step here\n)\nSELECT name, level FROM chain\n",
+        "solution": "WITH RECURSIVE chain(id, name, level) AS (SELECT id, name, 1 FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.id, e.name, c.level + 1 FROM employees e JOIN chain c ON e.manager_id = c.id) SELECT name, level FROM chain",
+        "ordered": false
+      },
+      "explanation": "A recursive CTE starts from the anchor row (the boss) and repeatedly joins children to rows found so far, adding 1 to the level.",
+      "food": "cracker",
+      "tags": [
+        "cte",
+        "recursive",
+        "terminal"
+      ],
+      "source": {
+        "title": "SQLite: The WITH clause (recursive CTEs)",
+        "url": "https://www.sqlite.org/lang_with.html"
+      }
+    },
+    {
+      "id": "sql-live-constantinople",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 1,
+      "seconds": 90,
+      "prompt": "Name and start_year of every council held in Constantinople, earliest first.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT name, start_year\nFROM councils\n",
+        "solution": "SELECT c.name, c.start_year FROM councils c JOIN places p ON p.id = c.place_id WHERE p.name = 'Constantinople' ORDER BY c.start_year",
+        "ordered": true
+      },
+      "explanation": "The place lives in its own table, so join on place_id and filter by name. Four of the 21 councils met there.",
+      "food": "cracker",
+      "tags": [
+        "joins",
+        "history",
+        "terminal"
+      ],
+      "source": {
+        "title": "Wikipedia: Catholic ecumenical councils",
+        "url": "https://en.wikipedia.org/wiki/Catholic_ecumenical_councils"
+      }
+    },
+    {
+      "id": "sql-live-councils-per-country",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "How many councils met in each modern country? Columns country, councils, most first, then country A to Z.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT p.country, COUNT(*) AS councils\nFROM councils c JOIN places p ON p.id = c.place_id\n",
+        "solution": "SELECT p.country, COUNT(*) AS councils FROM councils c JOIN places p ON p.id = c.place_id GROUP BY p.country ORDER BY councils DESC, p.country",
+        "ordered": true
+      },
+      "explanation": "Group by the joined column, count, and sort by the count with a tie-breaker so the order is fully defined.",
+      "food": "cracker",
+      "tags": [
+        "aggregation",
+        "history",
+        "terminal"
+      ],
+      "source": {
+        "title": "Wikipedia: Catholic ecumenical councils",
+        "url": "https://en.wikipedia.org/wiki/Catholic_ecumenical_councils"
+      }
+    },
+    {
+      "id": "sql-live-long-councils",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 2,
+      "seconds": 120,
+      "prompt": "Councils that ran across more than one calendar year: name and years (end_year - start_year), longest first, then by name.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT name, end_year - start_year AS years\nFROM councils\n",
+        "solution": "SELECT name, end_year - start_year AS years FROM councils WHERE end_year > start_year ORDER BY years DESC, name",
+        "ordered": true
+      },
+      "explanation": "Compute the difference in the SELECT and repeat the condition in WHERE (column aliases can't be used in WHERE in standard SQL).",
+      "food": "cracker",
+      "tags": [
+        "expressions",
+        "history",
+        "terminal"
+      ],
+      "source": {
+        "title": "Wikipedia: Council of Trent",
+        "url": "https://en.wikipedia.org/wiki/Council_of_Trent"
+      }
+    },
+    {
+      "id": "sql-live-texts-where",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Each text's title, year, the council's name (council) and the modern place name (place), oldest first, then by title.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT t.title, t.year\nFROM texts t\n",
+        "solution": "SELECT t.title, t.year, c.name AS council, p.modern_name AS place FROM texts t JOIN councils c ON c.id = t.council_id JOIN places p ON p.id = c.place_id ORDER BY t.year, t.title",
+        "ordered": true
+      },
+      "explanation": "Chain two joins: texts to councils, councils to places. Sorting by year then title makes ties deterministic.",
+      "food": "cracker",
+      "tags": [
+        "joins",
+        "history",
+        "terminal"
+      ],
+      "source": {
+        "title": "Wikipedia: Second Vatican Council",
+        "url": "https://en.wikipedia.org/wiki/Second_Vatican_Council"
+      }
+    },
+    {
+      "id": "sql-live-translations-century",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "Number of Bible translations per century (the 1500s are century 16). Columns century, translations, by century.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT year / 100 AS century, COUNT(*) AS translations\nFROM translations\nGROUP BY century\nORDER BY century\n",
+        "solution": "SELECT (year - 1) / 100 + 1 AS century, COUNT(*) AS translations FROM translations GROUP BY century ORDER BY century",
+        "ordered": true
+      },
+      "explanation": "Centuries start at year 1: 1501-1600 is the 16th. (year - 1) / 100 + 1 uses integer division to land each year in the right one.",
+      "food": "cracker",
+      "tags": [
+        "integer-division",
+        "history",
+        "terminal"
+      ],
+      "source": {
+        "title": "Wikipedia: Bible translations into English",
+        "url": "https://en.wikipedia.org/wiki/Bible_translations_into_English"
+      }
+    },
+    {
+      "id": "sql-live-earliest-per-language",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 3,
+      "seconds": 180,
+      "prompt": "The earliest translation in each language: language, name, year.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT language, name, year\nFROM translations\n",
+        "solution": "SELECT language, name, year FROM (SELECT language, name, year, ROW_NUMBER() OVER (PARTITION BY language ORDER BY year) AS rn FROM translations) WHERE rn = 1",
+        "ordered": false
+      },
+      "explanation": "Selecting a bare column next to MIN works in SQLite by a quirk but fails in Postgres. A window function picks the whole row portably.",
+      "food": "cracker",
+      "tags": [
+        "window-functions",
+        "sqlite-vs-postgres",
+        "history",
+        "terminal"
+      ],
+      "source": {
+        "title": "SQLite: SELECT (bare columns in aggregate queries)",
+        "url": "https://www.sqlite.org/lang_select.html"
+      }
+    },
+    {
+      "id": "sql-live-council-gaps",
+      "skill": "sql",
+      "type": "sql_query",
+      "difficulty": 4,
+      "seconds": 300,
+      "prompt": "The 3 biggest gaps between one council's start and the next: council, next_council, gap_years, biggest first.",
+      "sql": {
+        "dataset": "history",
+        "starter": "SELECT name AS council,\n  LEAD(name) OVER (ORDER BY start_year) AS next_council\nFROM councils\n",
+        "solution": "SELECT council, next_council, gap_years FROM (SELECT name AS council, LEAD(name) OVER (ORDER BY start_year) AS next_council, LEAD(start_year) OVER (ORDER BY start_year) - start_year AS gap_years FROM councils) WHERE next_council IS NOT NULL ORDER BY gap_years DESC LIMIT 3",
+        "ordered": true
+      },
+      "explanation": "LEAD reads the next row in start-year order. Compute the gap in an inner query, then sort and limit outside it.",
+      "food": "cracker",
+      "tags": [
+        "window-functions",
+        "lead",
+        "history",
+        "terminal"
+      ],
+      "source": {
+        "title": "PostgreSQL docs: Window functions (lead)",
+        "url": "https://www.postgresql.org/docs/current/functions-window.html"
       }
     }
   ]

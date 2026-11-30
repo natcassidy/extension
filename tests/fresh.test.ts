@@ -152,8 +152,11 @@ describe('night mode', () => {
 describe('gradual unlocks', () => {
   it('opens card types and screens by level', () => {
     const l1 = openUnlocks(1, [], unlocks);
-    expect(lockedTypes(l1, unlocks).has('sql_query')).toBe(true);
-    expect(lockedTypes(l1, unlocks).has('multiple_choice')).toBe(false);
+    expect(lockedTypes(l1, unlocks).has('js_function')).toBe(true);
+    // Hands-on cards are open from the start (Stage 6).
+    for (const t of ['multiple_choice', 'sql_query', 'spot_the_bug', 'what_does_this_print', 'fill_in', 'sort_it'] as const) {
+      expect(lockedTypes(l1, unlocks).has(t)).toBe(false);
+    }
     expect(screenOpen('exam', l1, unlocks)).toBe(false);
     const l99 = openUnlocks(99, [], unlocks);
     expect(lockedTypes(l99, unlocks).size).toBe(0);
@@ -161,15 +164,15 @@ describe('gradual unlocks', () => {
   });
 
   it('lists what is new until shown, and what comes next', () => {
-    expect(pendingUnlocks(3, [], unlocks).map((u) => u.id)).toEqual(['typed-answers', 'exam-screen', 'listening']);
-    const shown: PipEvent[] = [{ v: 1, ts: 1, type: 'feature_unlocked', ids: ['typed-answers', 'exam-screen', 'listening'] }];
+    expect(pendingUnlocks(3, [], unlocks).map((u) => u.id)).toEqual(['exam-screen', 'listening']);
+    const shown: PipEvent[] = [{ v: 1, ts: 1, type: 'feature_unlocked', ids: ['exam-screen', 'listening'] }];
     expect(pendingUnlocks(3, shown, unlocks)).toEqual([]);
     expect(nextUnlock(3, shown, unlocks)?.level).toBe(4);
   });
 
   it('a found unlock stays open even below its level', () => {
     const ev: PipEvent[] = [{ v: 1, ts: 1, type: 'feature_unlocked', ids: ['live-code'] }];
-    expect(lockedTypes(openUnlocks(1, ev, unlocks), unlocks).has('sql_query')).toBe(false);
+    expect(lockedTypes(openUnlocks(1, ev, unlocks), unlocks).has('js_function')).toBe(false);
   });
 });
 

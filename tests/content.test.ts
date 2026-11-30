@@ -55,7 +55,7 @@ describe('content', () => {
     expect(cardSchema.safeParse({ ...base, type: 'fill_in', accept: ['x'] }).success).toBe(false); // typed cards don't take choices
     const sql = { dataset: 'shop', starter: '', solution: 'SELECT 1 AS one', ordered: false };
     expect(cardSchema.safeParse({ ...noChoices, id: 'sql-k', skill: 'sql', food: 'cracker', type: 'sql_query', seconds: 120, sql }).success).toBe(true);
-    expect(cardSchema.safeParse({ ...noChoices, id: 'sql-k', skill: 'sql', food: 'cracker', type: 'sql_query', seconds: 20, sql }).success).toBe(false); // live code takes a minute or more
+    expect(cardSchema.safeParse({ ...noChoices, id: 'sql-k', skill: 'sql', food: 'cracker', type: 'sql_query', seconds: 10, sql }).success).toBe(false); // terminal cards take 20 seconds or more
     expect(cardSchema.safeParse({ ...noChoices, type: 'research_quest' }).success).toBe(false); // quests come from the user's questions
   });
 });

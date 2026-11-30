@@ -19,7 +19,7 @@ const required = [
   manifest.background.service_worker,
   ...manifest.web_accessible_resources.flatMap((w) => w.resources),
   ...Object.values(manifest.icons),
-  'fonts/vt323-latin-400-normal.woff2',
+  'fonts/departure-mono-regular.woff2',
   'fonts/pixelify-sans-latin-700-normal.woff2',
 ];
 const missing = required.filter((f) => !existsSync(join(dist, f)));
